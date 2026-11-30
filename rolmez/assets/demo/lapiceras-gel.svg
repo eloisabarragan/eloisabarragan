@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000"><rect width="800" height="1000" fill="#DDEEFB"/><path d="M0 640c160-110 300-70 430 0s260 60 370-30v390H0z" fill="#EFF7FD"/><path transform="translate(680 150) rotate(0)" fill="#FFFFFF" d="M0.0 -28.0L6.3 -6.3L28.0 0.0L6.3 6.3L0.0 28.0L-6.3 6.3L-28.0 0.0L-6.3 -6.3Z"/><path transform="translate(110 240) rotate(-14) scale(1)" fill="#FFFFFF" d="M0 17C-15 6-19-1-19-7.5c0-6 4.600000000000001-10.5 10.2-10.5 3.6 0 6.800000000000001 1.8 8.8 4.800000000000001C2-16.2 5.2-18 8.8-18 14.4-18 19-13.5 19-7.5 19-1 15 6 0 17z"/><ellipse cx="400" cy="800" rx="240" ry="22" fill="#3A2233" opacity=".09"/><g transform="translate(280 520) rotate(-18)">
+      <rect x="-20" y="-270" width="40" height="470" rx="18" fill="#A9D3F2"/>
+      <rect x="-20" y="-270" width="40" height="120" rx="18" fill="#7BB6E3"/>
+      <rect x="14" y="-250" width="12" height="130" rx="6" fill="#3F7DAE"/>
+      <path d="M-20 196h40l-14 60a6 6 0 0 1-12 0z" fill="#3F7DAE"/>
+      <circle cx="0" cy="-290" r="26" fill="#7BB6E3"/><path transform="translate(0 -290) rotate(0) scale(0.65)" fill="#FFFFFF" d="M0 17C-15 6-19-1-19-7.5c0-6 4.600000000000001-10.5 10.2-10.5 3.6 0 6.800000000000001 1.8 8.8 4.800000000000001C2-16.2 5.2-18 8.8-18 14.4-18 19-13.5 19-7.5 19-1 15 6 0 17z"/></g><g transform="translate(400 520) rotate(0)">
+      <rect x="-20" y="-270" width="40" height="470" rx="18" fill="#A9DFC8"/>
+      <rect x="-20" y="-270" width="40" height="120" rx="18" fill="#7CC7A8"/>
+      <rect x="14" y="-250" width="12" height="130" rx="6" fill="#3F8F70"/>
+      <path d="M-20 196h40l-14 60a6 6 0 0 1-12 0z" fill="#3F8F70"/>
+      <circle cx="0" cy="-290" r="26" fill="#7CC7A8"/><path transform="translate(0 -290) rotate(0) scale(0.65)" fill="#FFFFFF" d="M0 17C-15 6-19-1-19-7.5c0-6 4.600000000000001-10.5 10.2-10.5 3.6 0 6.800000000000001 1.8 8.8 4.800000000000001C2-16.2 5.2-18 8.8-18 14.4-18 19-13.5 19-7.5 19-1 15 6 0 17z"/></g><g transform="translate(520 520) rotate(18)">
+      <rect x="-20" y="-270" width="40" height="470" rx="18" fill="#C9B5F2"/>
+      <rect x="-20" y="-270" width="40" height="120" rx="18" fill="#A48BE0"/>
+      <rect x="14" y="-250" width="12" height="130" rx="6" fill="#6B54A8"/>
+      <path d="M-20 196h40l-14 60a6 6 0 0 1-12 0z" fill="#6B54A8"/>
+      <circle cx="0" cy="-290" r="26" fill="#A48BE0"/><path transform="translate(0 -290) rotate(0) scale(0.65)" fill="#FFFFFF" d="M0 17C-15 6-19-1-19-7.5c0-6 4.600000000000001-10.5 10.2-10.5 3.6 0 6.800000000000001 1.8 8.8 4.800000000000001C2-16.2 5.2-18 8.8-18 14.4-18 19-13.5 19-7.5 19-1 15 6 0 17z"/></g></svg>

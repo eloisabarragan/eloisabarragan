@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000"><rect width="800" height="1000" fill="#EBE3FA"/><circle cx="400" cy="520" r="330" fill="#F6F1FD"/><path transform="translate(120 170) rotate(0)" fill="#FFFFFF" d="M0.0 -26.0L5.9 -5.9L26.0 0.0L5.9 5.9L0.0 26.0L-5.9 5.9L-26.0 0.0L-5.9 -5.9Z"/><path transform="translate(690 250) rotate(0)" fill="#FFFFFF" d="M0.0 -18.0L4.1 -4.1L18.0 0.0L4.1 4.1L0.0 18.0L-4.1 4.1L-18.0 0.0L-4.1 -4.1Z"/><path transform="translate(680 860) rotate(14) scale(1.1)" fill="#FFFFFF" d="M0 17C-15 6-19-1-19-7.5c0-6 4.600000000000001-10.5 10.2-10.5 3.6 0 6.800000000000001 1.8 8.8 4.800000000000001C2-16.2 5.2-18 8.8-18 14.4-18 19-13.5 19-7.5 19-1 15 6 0 17z"/><ellipse cx="400" cy="800" rx="220" ry="22" fill="#3A2233" opacity=".09"/>
+      <g transform="translate(320 520) rotate(-12)">
+      <rect x="-17" y="-280" width="34" height="280" rx="8" fill="#FFB1CE"/>
+      <path d="M-17 -280h34l-17-46z" fill="#FFF2F7"/><path d="M-6 -308h12l-6-18z" fill="#B46490"/></g><g transform="translate(380 520) rotate(-3)">
+      <rect x="-17" y="-330" width="34" height="330" rx="8" fill="#A9DFC8"/>
+      <path d="M-17 -330h34l-17-46z" fill="#EFFAF5"/><path d="M-6 -358h12l-6-18z" fill="#3F8F70"/></g><g transform="translate(440 520) rotate(6)">
+      <rect x="-17" y="-300" width="34" height="300" rx="8" fill="#C9B5F2"/>
+      <path d="M-17 -300h34l-17-46z" fill="#F6F1FD"/><path d="M-6 -328h12l-6-18z" fill="#6B54A8"/></g><g transform="translate(494 520) rotate(14)">
+      <rect x="-17" y="-250" width="34" height="250" rx="8" fill="#FFB1CE"/>
+      <path d="M-17 -250h34l-17-46z" fill="#FFF2F7"/><path d="M-6 -278h12l-6-18z" fill="#B46490"/></g>
+      <path d="M250 470h300l-26 300a26 26 0 0 1-26 24H302a26 26 0 0 1-26-24z" fill="#C9B5F2"/>
+      <rect x="240" y="452" width="320" height="42" rx="21" fill="#A48BE0"/>
+      <circle cx="400" cy="640" r="70" fill="#FFFFFF" opacity=".9"/><path transform="translate(400 646) rotate(0) scale(2)" fill="#FFB1CE" d="M0 17C-15 6-19-1-19-7.5c0-6 4.600000000000001-10.5 10.2-10.5 3.6 0 6.800000000000001 1.8 8.8 4.800000000000001C2-16.2 5.2-18 8.8-18 14.4-18 19-13.5 19-7.5 19-1 15 6 0 17z"/></svg>

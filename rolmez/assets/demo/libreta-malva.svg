@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000"><rect width="800" height="1000" fill="#F1DCE8"/><circle cx="400" cy="520" r="330" fill="#F9EDF4"/><path transform="translate(120 170) rotate(0)" fill="#FFFFFF" d="M0.0 -26.0L5.9 -5.9L26.0 0.0L5.9 5.9L0.0 26.0L-5.9 5.9L-26.0 0.0L-5.9 -5.9Z"/><path transform="translate(690 250) rotate(0)" fill="#FFFFFF" d="M0.0 -18.0L4.1 -4.1L18.0 0.0L4.1 4.1L0.0 18.0L-4.1 4.1L-18.0 0.0L-4.1 -4.1Z"/><path transform="translate(680 860) rotate(14) scale(1.1)" fill="#FFFFFF" d="M0 17C-15 6-19-1-19-7.5c0-6 4.600000000000001-10.5 10.2-10.5 3.6 0 6.800000000000001 1.8 8.8 4.800000000000001C2-16.2 5.2-18 8.8-18 14.4-18 19-13.5 19-7.5 19-1 15 6 0 17z"/><ellipse cx="400" cy="800" rx="200" ry="22" fill="#3A2233" opacity=".09"/>
+      <rect x="250" y="282" width="320" height="500" rx="30" fill="#8E4A70"/>
+      <rect x="236" y="270" width="320" height="500" rx="30" fill="#B46490"/>
+      <rect x="486" y="270" width="26" height="500" fill="#5E2F49" opacity=".8"/>
+      <path d="M300 770v70l22-20 22 20v-70z" fill="#F083AF"/>
+      <circle cx="372" cy="470" r="76" fill="#FFFFFF" opacity=".92"/>
+      <circle cx="372.0" cy="444.0" r="18.72" fill="#FFB1CE"/><circle cx="396.7" cy="462.0" r="18.72" fill="#FFB1CE"/><circle cx="387.3" cy="491.0" r="18.72" fill="#FFB1CE"/><circle cx="356.7" cy="491.0" r="18.72" fill="#FFB1CE"/><circle cx="347.3" cy="462.0" r="18.72" fill="#FFB1CE"/><circle cx="372" cy="470" r="14.3" fill="#8E4A70"/>
+      <rect x="296" y="600" width="150" height="12" rx="6" fill="#FFFFFF" opacity=".7"/>
+      <rect x="296" y="630" width="96" height="12" rx="6" fill="#FFFFFF" opacity=".45"/></svg>

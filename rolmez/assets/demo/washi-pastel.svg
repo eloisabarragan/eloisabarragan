@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000"><rect width="800" height="1000" fill="#FFE3EE"/><rect x="110" y="150" width="580" height="760" rx="290" fill="#FFF2F7"/><path transform="translate(110 860) rotate(0)" fill="#FFFFFF" d="M0.0 -24.0L5.4 -5.4L24.0 0.0L5.4 5.4L0.0 24.0L-5.4 5.4L-24.0 0.0L-5.4 -5.4Z"/><path transform="translate(700 130) rotate(0)" fill="#FFFFFF" d="M0.0 -20.0L4.5 -4.5L20.0 0.0L4.5 4.5L0.0 20.0L-4.5 4.5L-20.0 0.0L-4.5 -4.5Z"/><ellipse cx="400" cy="800" rx="270" ry="22" fill="#3A2233" opacity=".09"/>
+      <circle cx="290" cy="400" r="130" fill="#FFB1CE"/>
+      <circle cx="290" cy="400" r="130" fill="none" stroke="#F083AF" stroke-width="26" stroke-dasharray="18 18" opacity=".7"/>
+      <circle cx="290" cy="400" r="67.60000000000001" fill="#FFFFFF"/><circle cx="290" cy="400" r="49.4" fill="#FFF2F7"/><circle cx="520" cy="470" r="110" fill="#C9B5F2"/>
+      <circle cx="520" cy="470" r="110" fill="none" stroke="#A48BE0" stroke-width="22" stroke-dasharray="6 16" opacity=".7"/>
+      <circle cx="520" cy="470" r="57.2" fill="#FFFFFF"/><circle cx="520" cy="470" r="41.8" fill="#F6F1FD"/><circle cx="360" cy="640" r="150" fill="#A9DFC8"/>
+      <circle cx="360" cy="640" r="150" fill="none" stroke="#7CC7A8" stroke-width="30" stroke-dasharray="30 14" opacity=".7"/>
+      <circle cx="360" cy="640" r="78" fill="#FFFFFF"/><circle cx="360" cy="640" r="57" fill="#EFFAF5"/>
+      <path d="M470 760l150-30v44l-150 30z" fill="#A9DFC8" opacity=".9"/></svg>
