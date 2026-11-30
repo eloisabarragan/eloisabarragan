@@ -164,9 +164,9 @@
       while (row.length < 1200) row += row;
       bar.innerHTML = '<div class="anuncios__track"><div>' + row + '</div><div aria-hidden="true">' + row + '</div></div>';
       $$('.anuncios__track > div', bar).forEach(function (d) { d.style.display = 'inline-flex'; });
-      // velocidad constante y cómoda de leer (unos 40 px por segundo), sin importar cuántos mensajes haya
+      // velocidad constante y cómoda de leer (unos 22 px por segundo), sin importar cuántos mensajes haya
       var ancho = $('.anuncios__track > div', bar).offsetWidth;
-      if (ancho) $('.anuncios__track', bar).style.animationDuration = Math.round(ancho / 40) + 's';
+      if (ancho) $('.anuncios__track', bar).style.animationDuration = Math.round(ancho / 22) + 's';
     }
     // navegación
     var haySale = cat.productos.some(function (p) { return p.oferta != null; });
