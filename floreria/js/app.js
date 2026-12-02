@@ -107,7 +107,7 @@
     coupon: store.get('coupon', null),
     zones: (C.zones || []).slice(),
     payments: { card: true, paypal: false, rate: null },
-    f: { cat: 'all', occasions: new Set(), colors: new Set(), maxPrice: 6000, sameDay: false, offer: false, sort: 'featured' }
+    f: { cat: 'all', occasions: new Set(), colors: new Set(), maxPrice: null, sameDay: false, offer: false, sort: 'featured' }
   };
   const LOCAL = D.products.slice(); // catálogo de respaldo (ilustraciones de adorno)
   const localArt = id => artFor(LOCAL.find(p => p.id === id));
@@ -301,8 +301,13 @@
       return `<label class="check"><input type="checkbox" value="${o.id}" ${state.f.occasions.has(o.id) ? 'checked' : ''}>${o.name}<span class="n">${n}</span></label>`;
     }).join('');
     $('#fColors').innerHTML = D.colors.map(c => `<button class="swatch" style="background:${c.hex}" aria-label="${c.name}" title="${c.name}" aria-pressed="${state.f.colors.has(c.id)}" data-color="${c.id}"></button>`).join('');
-    $('#fPrice').value = state.f.maxPrice;
-    $('#priceOut').textContent = money(state.f.maxPrice);
+    // El rango del filtro de precio sigue a los productos (sin tope: se ven todos)
+    const prices = D.products.map(p => p.price).filter(v => v > 0);
+    const cap = Math.max(1000, Math.ceil(Math.max(0, ...prices) / 100) * 100);
+    $('#fPrice').min = Math.min(cap - 100, Math.floor(Math.min(cap, ...prices) / 100) * 100);
+    $('#fPrice').max = cap;
+    $('#fPrice').value = state.f.maxPrice ?? cap;
+    $('#priceOut').textContent = money(state.f.maxPrice ?? cap);
     $('#fSameDay').checked = state.f.sameDay;
     $('#fOffer').checked = state.f.offer;
     $('#sort').value = state.f.sort;
@@ -316,12 +321,12 @@
     const v = b.dataset.color; state.f.colors.has(v) ? state.f.colors.delete(v) : state.f.colors.add(v);
     b.setAttribute('aria-pressed', state.f.colors.has(v)); renderGrid(); renderActiveFilters();
   });
-  $('#fPrice').addEventListener('input', e => { state.f.maxPrice = +e.target.value; $('#priceOut').textContent = money(state.f.maxPrice); renderGrid(); renderActiveFilters(); });
+  $('#fPrice').addEventListener('input', e => { const v = +e.target.value; state.f.maxPrice = v >= +e.target.max ? null : v; $('#priceOut').textContent = money(v); renderGrid(); renderActiveFilters(); });
   $('#fSameDay').addEventListener('change', e => { state.f.sameDay = e.target.checked; renderGrid(); renderActiveFilters(); });
   $('#fOffer').addEventListener('change', e => { state.f.offer = e.target.checked; renderGrid(); renderActiveFilters(); });
   $('#sort').addEventListener('change', e => { state.f.sort = e.target.value; renderGrid(); });
   function clearFilters() {
-    Object.assign(state.f, { cat: 'all', occasions: new Set(), colors: new Set(), maxPrice: 6000, sameDay: false, offer: false });
+    Object.assign(state.f, { cat: 'all', occasions: new Set(), colors: new Set(), maxPrice: null, sameDay: false, offer: false });
     renderAllShop(); renderOccasions();
   }
   $('#clearFilters').addEventListener('click', clearFilters);
@@ -333,7 +338,7 @@
     const chips = [];
     state.f.occasions.forEach(id => chips.push([`occ:${id}`, occName(id)]));
     state.f.colors.forEach(id => chips.push([`col:${id}`, D.colors.find(c => c.id === id).name]));
-    if (state.f.maxPrice < 6000) chips.push(['price', 'Hasta ' + money(state.f.maxPrice)]);
+    if (state.f.maxPrice != null) chips.push(['price', 'Hasta ' + money(state.f.maxPrice)]);
     if (state.f.sameDay) chips.push(['sameDay', 'Entrega hoy']);
     if (state.f.offer) chips.push(['offer', 'Ofertas']);
     $('#activeFilters').innerHTML = chips.map(([k, l]) => `<button class="chip chip--sm" data-rm="${k}" aria-label="Quitar filtro ${esc(l)}">${esc(l)}${icon('close')}</button>`).join('');
@@ -343,7 +348,7 @@
     const [k, v] = b.dataset.rm.split(':');
     if (k === 'occ') state.f.occasions.delete(v);
     if (k === 'col') state.f.colors.delete(v);
-    if (k === 'price') state.f.maxPrice = 6000;
+    if (k === 'price') state.f.maxPrice = null;
     if (k === 'sameDay') state.f.sameDay = false;
     if (k === 'offer') state.f.offer = false;
     renderAllShop(); renderOccasions();
@@ -355,7 +360,7 @@
       (f.cat === 'all' || p.cat === f.cat) &&
       (!f.occasions.size || p.occasions.some(o => f.occasions.has(o))) &&
       (!f.colors.size || f.colors.has(p.color)) &&
-      p.price <= f.maxPrice &&
+      (f.maxPrice == null || p.price <= f.maxPrice) &&
       (!f.sameDay || p.sameDay) &&
       (!f.offer || p.oldPrice));
     const sorters = {
