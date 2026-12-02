@@ -21,6 +21,8 @@ productos y el total. Abajo tiene dos listas:
 - **Programado:** si el cliente eligió día y horario, el pedido lo muestra en una etiqueta
   amarilla, por ejemplo "Programado: viernes 27 de noviembre, Tarde (15 a 19 h)". Si no la
   tiene, lo quiere lo antes posible.
+- **Imprimir etiqueta:** abre una etiqueta de 10 × 15 cm lista para imprimir, con los datos
+  de entrega y si hay que cobrar o no.
 - **Estado del pedido:** Recibido → En preparación → En camino → Entregado (o Cancelado).
   El cliente ve este estado en la página de su pedido.
 - **Estado del pago:** cuando te llega una transferencia, cambialo a "Pago aprobado".

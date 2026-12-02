@@ -60,6 +60,35 @@ export function scheduleText(date, slot) {
   return `${formatDate(date)}${slot ? `, ${slot}` : ''}`;
 }
 
+// ---------- Etiquetas de pedido ----------
+// Los datos del pedido viajan en el enlace de la etiqueta (/etiqueta#…), en base64 seguro para direcciones.
+
+const LABEL_TEXTS = { numero: 20, nombre: 80, telefono: 25, entrega: 200, cuando: 80, pago: 60, aclaraciones: 300 };
+
+export function encodeLabel(order) {
+  const bytes = new TextEncoder().encode(JSON.stringify(order));
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// Devuelve el pedido o null si el enlace está roto. Todo se trata como texto y se recorta.
+export function decodeLabel(hash) {
+  try {
+    const binary = atob(String(hash).replace(/-/g, '+').replace(/_/g, '/'));
+    const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (ch) => ch.charCodeAt(0))));
+    if (!raw || typeof raw !== 'object' || !raw.nombre) return null;
+    const order = { total: Math.round(Number(raw.total) || 0), socio: raw.socio === true };
+    for (const [key, max] of Object.entries(LABEL_TEXTS)) order[key] = String(raw[key] ?? '').slice(0, max);
+    order.productos = (Array.isArray(raw.productos) ? raw.productos : [])
+      .slice(0, 100)
+      .map((p) => ({ cantidad: String(p?.cantidad ?? '').slice(0, 30), nombre: String(p?.nombre ?? '').slice(0, 60) }));
+    return order;
+  } catch {
+    return null;
+  }
+}
+
 export const STATUS_LABELS = {
   nuevo: 'Recibido',
   preparando: 'En preparación',

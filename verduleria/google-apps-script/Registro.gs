@@ -13,7 +13,7 @@
 
 var HOJA_PEDIDOS = 'Pedidos';
 var HOJA_SOCIOS = 'Socios';
-var COLUMNAS_PEDIDOS = ['Fecha', 'N.º de pedido', 'Estado', 'Nombre', 'Teléfono', 'Entrega', 'Para cuándo', 'Pago', 'Productos', 'Subtotal', 'Envío', 'Total', 'Socio del Club', 'Aclaraciones'];
+var COLUMNAS_PEDIDOS = ['Fecha', 'N.º de pedido', 'Estado', 'Nombre', 'Teléfono', 'Entrega', 'Para cuándo', 'Pago', 'Productos', 'Subtotal', 'Envío', 'Total', 'Socio del Club', 'Aclaraciones', 'Etiqueta'];
 var COLUMNAS_SOCIOS = ['Fecha de alta', 'Estado', 'Pago hasta', 'Nombre', 'Teléfono', 'Dirección', 'Pago'];
 var ESTADOS_PEDIDO = ['Nuevo', 'En preparación', 'En camino', 'Entregado', 'Cancelado'];
 var ESTADOS_SOCIO = ['Pendiente de pago', 'Activa', 'Cancelada'];
@@ -63,6 +63,8 @@ function registrarPedido_(d) {
     return texto_(p.cantidad, 30) + ' de ' + texto_(p.nombre, 60) + ': $ ' + numero_(p.importe);
   });
   var fila = [new Date(), texto_(d.numero, 20), 'Nuevo', texto_(d.nombre, 80), texto_(d.telefono, 25), texto_(d.entrega, 200), texto_(d.cuando, 80), texto_(d.pago, 60), productos.join('\n'), numero_(d.subtotal), numero_(d.envio), numero_(d.total), d.socio ? 'Sí' : 'No', texto_(d.aclaraciones, 300)];
+  var etiqueta = enlaceEtiqueta_(d, fila, productos.length ? d.productos.slice(0, 100) : []);
+  fila.push(etiqueta);
   agregarFila_(prepararHoja_(HOJA_PEDIDOS, COLUMNAS_PEDIDOS, 3, ESTADOS_PEDIDO), fila);
   avisar_('Pedido nuevo ' + fila[1] + ' · ' + fila[3] + ' · $ ' + fila[11], [
     'Pedido ' + fila[1],
@@ -81,7 +83,36 @@ function registrarPedido_(d) {
     'Subtotal: $ ' + fila[9],
     'Envío: $ ' + fila[10],
     'TOTAL: $ ' + fila[11],
+    '',
+    etiqueta ? 'Imprimir etiqueta: ' + etiqueta : '',
   ]);
+}
+
+/**
+ * Enlace a la etiqueta para imprimir, en la web de la tienda. Los datos van dentro del enlace.
+ * La dirección de la web se toma del primer pedido que llega y queda guardada, así un pedido
+ * falso no puede hacer que el enlace apunte a otro sitio. Para cambiarla, correr olvidarWeb().
+ */
+function enlaceEtiqueta_(d, fila, productos) {
+  var propiedades = PropertiesService.getScriptProperties();
+  var web = propiedades.getProperty('web');
+  if (!web) {
+    web = String(d.web || '');
+    if (!/^https:\/\/[a-z0-9.-]+$/.test(web)) return '';
+    propiedades.setProperty('web', web);
+  }
+  var datos = {
+    numero: fila[1], nombre: String(fila[3]).replace(/^'/, ''), telefono: fila[4], entrega: fila[5], cuando: fila[6], pago: fila[7],
+    productos: productos.map(function (p) { return { cantidad: texto_(p.cantidad, 30), nombre: texto_(p.nombre, 60) }; }),
+    total: fila[11], socio: fila[12] === 'Sí', aclaraciones: fila[13],
+  };
+  var codigo = Utilities.base64EncodeWebSafe(JSON.stringify(datos), Utilities.Charset.UTF_8).replace(/=+$/, '');
+  return web + '/etiqueta#' + codigo;
+}
+
+/** Correr desde el editor si la tienda cambia de dirección (por ejemplo, al estrenar dominio). */
+function olvidarWeb() {
+  PropertiesService.getScriptProperties().deleteProperty('web');
 }
 
 function registrarSocio_(d) {

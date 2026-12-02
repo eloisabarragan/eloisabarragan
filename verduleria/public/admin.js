@@ -1,4 +1,4 @@
-import { h, api, moneyFormatter, formatQty, scheduleText, STATUS_LABELS, PAYMENT_LABELS, METHOD_LABELS, SUBSCRIPTION_LABELS } from './common.js';
+import { h, api, moneyFormatter, formatQty, scheduleText, encodeLabel, STATUS_LABELS, PAYMENT_LABELS, METHOD_LABELS, SUBSCRIPTION_LABELS } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 let money = (n) => `$${n}`;
@@ -77,6 +77,27 @@ function orderCard(o) {
     h(
       'div',
       { class: 'order-controls' },
+      h(
+        'a',
+        {
+          class: 'btn btn-ghost',
+          target: '_blank',
+          rel: 'noopener',
+          href: `/etiqueta#${encodeLabel({
+            numero: String(o.id),
+            nombre: o.customer_name,
+            telefono: o.phone,
+            entrega: o.delivery_method === 'envio' ? o.address : 'Retira en el local',
+            cuando: scheduleText(o.delivery_date, o.delivery_slot) || 'Lo antes posible',
+            pago: METHOD_LABELS[o.payment_method] || o.payment_method,
+            productos: o.items.map((i) => ({ cantidad: formatQty(i.qty, i.unit), nombre: i.name })),
+            total: o.total,
+            socio: !!o.member,
+            aclaraciones: o.notes,
+          })}`,
+        },
+        'Imprimir etiqueta'
+      ),
       h('label', {}, 'Estado del pedido', select(STATUS_LABELS, o.status, (status) => update({ status }))),
       h('label', {}, 'Estado del pago', select(PAYMENT_LABELS, o.payment_status, (payment_status) => update({ payment_status })))
     )

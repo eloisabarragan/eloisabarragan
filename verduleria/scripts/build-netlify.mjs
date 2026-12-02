@@ -124,7 +124,7 @@ privacy = privacy
   .replace(' Si pagás el Club con Mercado Pago, también tu correo electrónico, porque Mercado Pago lo necesita para el débito mensual.', ' Esos datos nos llegan por WhatsApp y quedan anotados en un registro privado del negocio.');
 fs.writeFileSync(privacyPath, privacy);
 
-fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /etiqueta\n');
 // Cabeceras de seguridad y de caché (Netlify lee el archivo _headers de la carpeta publicada).
 fs.writeFileSync(
   path.join(out, '_headers'),

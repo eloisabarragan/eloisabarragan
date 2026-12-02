@@ -406,6 +406,7 @@ function orderByWhatsApp(data) {
   const when = data.date ? scheduleText(data.date, data.slot) : 'Lo antes posible';
   recordInSheet({
     tipo: 'pedido',
+    web: location.origin, // para que el registro arme el enlace de la etiqueta
     numero: number,
     nombre: data.name.trim(),
     telefono: data.phone.trim(),

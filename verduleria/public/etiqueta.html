@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Etiqueta de pedido · Huerta Orgánica</title>
+  <link rel="icon" href="/img/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/etiqueta.css">
+</head>
+<body>
+  <div class="tools" id="tools">
+    <button type="button" id="print">Imprimir etiqueta</button>
+    <label><input type="checkbox" id="with-items" checked> Incluir la lista de productos</label>
+    <span>Tamaño 10 × 15 cm. En una impresora común, sale en la esquina de la hoja.</span>
+  </div>
+
+  <main class="label" id="label" hidden>
+    <header>
+      <img src="/img/logo-icono.png" alt="">
+      <div>
+        <strong>Huerta Orgánica</strong>
+        <span id="l-number"></span>
+      </div>
+    </header>
+
+    <section class="to">
+      <small>Entregar a</small>
+      <p class="name" id="l-name"></p>
+      <p class="address" id="l-address"></p>
+      <p class="phone" id="l-phone"></p>
+    </section>
+
+    <section class="facts">
+      <div><small>Cuándo</small><p id="l-when"></p></div>
+      <div><small>Pago</small><p id="l-pay"></p></div>
+    </section>
+
+    <p class="collect" id="l-collect"></p>
+    <p class="notes" id="l-notes" hidden></p>
+
+    <section class="items" id="l-items-box">
+      <small>Contenido</small>
+      <ul id="l-items"></ul>
+    </section>
+
+    <footer>
+      <span id="l-club" hidden>Socio del Club Huerta</span>
+      <span id="l-total"></span>
+    </footer>
+  </main>
+
+  <p class="problem" id="problem" hidden>Este enlace de etiqueta no es válido. Abrilo desde el mail del pedido o desde la planilla de pedidos.</p>
+
+  <script src="/etiqueta.js" type="module"></script>
+</body>
+</html>

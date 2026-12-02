@@ -34,6 +34,12 @@ que aparece en la pestaña Pedidos y que llega el mail.
 cuándo lo quiere, forma de pago, productos y total. La columna **Estado** es para el
 negocio: Nuevo → En preparación → En camino → Entregado.
 
+**Etiquetas.** Cada pedido trae un enlace "Imprimir etiqueta", en el mail y en la última
+columna de la pestaña Pedidos. Abre una etiqueta de 10 × 15 cm con el número de pedido,
+nombre, dirección, teléfono, horario, contenido y un recuadro que dice si hay que cobrar
+(efectivo) o no. Se imprime con el botón de la página; en una impresora común sale en la
+esquina de la hoja. Los datos del pedido van dentro del enlace: no hay que compartirlo.
+
 **Pestaña Socios.** Una fila por cada persona que pidió entrar al Club, en estado
 "Pendiente de pago". Cuando paga:
 
@@ -56,5 +62,7 @@ al Club Huerta". Google permite unos 100 por día en cuentas gratuitas.
   pero un pedido raro hay que confirmarlo por WhatsApp antes de prepararlo.
 - Si se cambia el código más adelante, hay que publicar de nuevo: Implementar → Gestionar
   implementaciones → editar → Versión: Nueva. La URL no cambia.
+- Si la tienda cambia de dirección (por ejemplo, al estrenar el dominio), correr una vez la
+  función `olvidarWeb` desde el editor para que las etiquetas nuevas usen la dirección nueva.
 - Si el registro no responde, la web sigue funcionando: el pedido sale igual por WhatsApp
   y el socio puede marcar a mano que es del Club.
