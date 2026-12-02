@@ -39,13 +39,15 @@ export function parseCsv(text) {
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
-// "$ 1.290" -> 1290 · "95,50" -> 96 · "750" -> 750
+// "$ 1.290" -> 1290 · "1,650" -> 1650 · "95,50" -> 96 · "750" -> 750
+// Sirve para planillas configuradas con punto o con coma como separador de miles.
 export function parsePrice(value) {
-  let s = String(value ?? '').replace(/[^\d.,]/g, '');
-  if (!s) return NaN;
-  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
-  return Math.round(Number(s));
+  const s = String(value ?? '').replace(/[^\d.,]/g, '');
+  if (!/\d/.test(s)) return NaN;
+  const last = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+  // Si después del último separador hay exactamente tres cifras, es un separador de miles.
+  if (last < 0 || s.length - last - 1 === 3) return Number(s.replace(/[.,]/g, ''));
+  return Math.round(Number(`${s.slice(0, last).replace(/[.,]/g, '')}.${s.slice(last + 1)}`));
 }
 
 const isYes = (value, byDefault = false) => {

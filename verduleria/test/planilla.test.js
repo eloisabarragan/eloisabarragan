@@ -14,6 +14,11 @@ test('entiende los precios como los muestra la planilla', () => {
   assert.equal(parsePrice('95,50'), 96);
   assert.equal(parsePrice('1.290,00'), 1290);
   assert.equal(parsePrice('$U 60'), 60);
+  assert.equal(parsePrice('1,650'), 1650);
+  assert.equal(parsePrice('$ 1,290.00'), 1290);
+  assert.equal(parsePrice('12.345.678'), 12345678);
+  assert.equal(parsePrice('0.5'), 1);
+  assert.ok(Number.isNaN(parsePrice('')));
   assert.ok(Number.isNaN(parsePrice('consultar')));
 });
 
