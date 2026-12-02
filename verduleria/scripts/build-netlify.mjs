@@ -37,6 +37,7 @@ if (!fs.existsSync(dataFile)) {
     envioGratisDesde: 1000,
     cuotaClub: 290,
     horariosDeEntrega: ['Mañana (9 a 12 h)', 'Mediodía (12 a 15 h)', 'Tarde (15 a 19 h)'],
+    linkDePagoMercadoPago: '',
     planillaProductos: '',
     planillaAjustes: '',
     productos,
@@ -66,6 +67,12 @@ function sheetUrl(value, field) {
   return url;
 }
 
+function payLink(value) {
+  const url = String(value || '').trim();
+  if (url && !/^https:\/\/[^\s"'<>]+$/.test(url)) throw new Error('linkDePagoMercadoPago tiene que ser un enlace https.');
+  return url;
+}
+
 const config = {
   static: true,
   store: { name: 'Huerta Orgánica', phone: datos.local.telefono, whatsapp: String(datos.local.whatsapp).replace(/\D/g, ''), instagram: String(datos.local.instagram || '').replace(/^@/, ''), address: datos.local.direccion || '', hours: datos.local.horarios },
@@ -75,6 +82,8 @@ const config = {
   clubPrice: datos.cuotaClub,
   pickup: !!datos.local.retiroEnLocal,
   slots: datos.horariosDeEntrega || [],
+  // Link de cobro de Mercado Pago (público). El Access Token NUNCA va en esta versión.
+  payLink: payLink(datos.linkDePagoMercadoPago),
   // Direcciones CSV de la planilla publicada (pestañas Productos y Ajustes). Vacías = se usan los datos de este archivo.
   sheetProducts: sheetUrl(datos.planillaProductos, 'planillaProductos'),
   sheetSettings: sheetUrl(datos.planillaAjustes, 'planillaAjustes'),

@@ -49,6 +49,17 @@ En la columna Foto va el enlace de la imagen:
 - También sirve cualquier dirección `https://…` que termine en una imagen.
 - Si la celda queda vacía, se muestra un dibujo.
 
+## Mercado Pago
+
+En la pestaña Ajustes hay una fila **Link de pago de Mercado Pago**. Ahí va el link de
+cobro del negocio (un enlace `https://…`). Quien elige pagar con tarjeta o Mercado Pago ve
+un botón "Pagar con Mercado Pago" al confirmar el pedido. Si la celda queda vacía, el link
+de pago se coordina por WhatsApp.
+
+**El Access Token y las claves de Mercado Pago nunca van en la planilla ni en esta versión
+de la web:** la planilla es pública y cualquiera podría leerlos. Las credenciales solo se
+usan en la versión completa (con servidor), como variable `MP_ACCESS_TOKEN` del hosting.
+
 ## Qué pasa si la planilla falla
 
 Si Google no responde o alguien borra los títulos por error, la web muestra la última lista

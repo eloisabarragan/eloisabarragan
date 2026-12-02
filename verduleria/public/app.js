@@ -378,6 +378,8 @@ async function submitOrder() {
 function orderByWhatsApp(data) {
   const lines = cartLines();
   const t = totals();
+  // Si el negocio cargó su link de pago de Mercado Pago, quien elige tarjeta paga ahí.
+  const byLink = data.payment === 'mercadopago' && !!config.payLink;
   const text = [
     `¡Hola ${config.store.name}! Quiero hacer este pedido:`,
     '',
@@ -393,7 +395,7 @@ function orderByWhatsApp(data) {
     data.notes.trim() ? `Aclaraciones: ${data.notes.trim()}` : null,
     member ? 'Soy del Club Huerta (envío gratis).' : null,
     '',
-    PAYMENT_ASKS[data.payment] || PAYMENT_ASKS.transferencia,
+    byLink ? 'Pago con Mercado Pago por el link de pago.' : PAYMENT_ASKS[data.payment] || PAYMENT_ASKS.transferencia,
   ]
     .filter((l) => l !== null)
     .join('\n');
@@ -413,8 +415,15 @@ function orderByWhatsApp(data) {
       { class: 'done-card' },
       h('p', { class: 'eyebrow' }, 'Último paso'),
       h('h3', {}, `¡Gracias, ${data.name.trim().split(' ')[0]}!`),
-      h('p', {}, `Tu pedido por ${money(t.total)} ya está armado. Envialo por WhatsApp para confirmarlo y coordinar el pago.`),
+      h(
+        'p',
+        {},
+        byLink
+          ? `Tu pedido por ${money(t.total)} ya está armado. Envialo por WhatsApp y pagá ${money(t.total)} con Mercado Pago.`
+          : `Tu pedido por ${money(t.total)} ya está armado. Envialo por WhatsApp para confirmarlo y coordinar el pago.`
+      ),
       h('a', { class: 'btn btn-whatsapp', href: link, target: '_blank', rel: 'noopener' }, 'Enviar pedido por WhatsApp'),
+      byLink && h('a', { class: 'btn btn-primary', href: config.payLink, target: '_blank', rel: 'noopener' }, `Pagar ${money(t.total)} con Mercado Pago`),
       h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => openDrawer(false) }, 'Seguir mirando')
     )
   );
@@ -628,6 +637,7 @@ async function init() {
     $('pay-mp-hint').textContent = 'Pagás ahora, en la página de Mercado Pago.';
     form.elements.payment.value = 'mercadopago';
   }
+  if (config.payLink) $('pay-mp-hint').textContent = 'Al confirmar te mostramos el botón para pagar con Mercado Pago.';
   $('club-pay-mp').hidden = !config.mpEnabled;
   setClubPayment();
 

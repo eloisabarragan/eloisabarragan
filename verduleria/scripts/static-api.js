@@ -122,7 +122,10 @@ export function applySettingsSheet(config, rows) {
       if (digits.length >= 8) result.store.whatsapp = digits;
     } else if (key.startsWith('telefono')) result.store.phone = value;
     else if (key.startsWith('instagram')) result.store.instagram = value.replace(/^@/, '').replace(/[^\w.]/g, '');
-    else if (key.startsWith('horarios de atencion')) result.store.hours = value;
+    else if (key.startsWith('link de pago')) {
+      // Solo un enlace https: acá nunca van claves ni tokens.
+      if (/^https:\/\/[^\s"'<>]+$/.test(value)) result.payLink = value;
+    } else if (key.startsWith('horarios de atencion')) result.store.hours = value;
     else if (key.startsWith('horarios de entrega')) result.slots = value.split(/[;\n]/).map((s) => s.trim()).filter(Boolean);
     else {
       const amount = parsePrice(value);
