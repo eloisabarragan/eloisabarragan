@@ -5,7 +5,7 @@
  *  - Hoja "Productos": la tienda muestra lo que hay acá (agregar, sacar, precios, stock y fotos).
  *  - Hoja "Pedidos": cada compra queda registrada con los datos del cliente y el estado del pago.
  *  - Hoja "Envios": zonas de envío y su precio (se suma al total que se cobra).
- *  - Hojas "Portada", "Arma tu ramo", "Tamaños", "Extras", "Ocasiones" y "Destacados": lo que se ve en
+ *  - Hojas "Portada", "Textos", "Preguntas", "Suscripciones", "Arma tu ramo", "Tamaños", "Extras", "Ocasiones" y "Destacados": lo que se ve en
  *    esas partes de la web (flores con precio y colores, tamaños, extras de regalo, etc.).
  *  - Crea el pago en Mercado Pago (Checkout Pro) con el precio calculado acá, nunca el del navegador.
  *  - Cuando Mercado Pago aprueba un pago: descuenta el stock y manda un email a la florería
@@ -25,6 +25,9 @@ const COL_EXTRAS = ['extra', 'precio', 'activo'];
 const COL_OCASIONES = ['ocasion', 'foto', 'activo'];
 const COL_DESTACADOS = ['titulo', 'texto', 'activo'];
 const HOJA_PORTADA = 'Portada', COL_PORTADA = ['dato', 'valor'];
+const HOJA_TEXTOS = 'Textos', HOJA_PREGUNTAS = 'Preguntas', HOJA_SUSCRIPCIONES = 'Suscripciones';
+const COL_PREGUNTAS = ['pregunta', 'respuesta', 'activo'];
+const COL_SUSCRIPCIONES = ['plan', 'frecuencia', 'precio', 'incluye', 'destacado', 'activo'];
 const COL_PRODUCTOS = ['id', 'nombre', 'categoria', 'precio', 'precio_anterior', 'stock', 'activo', 'descripcion', 'composicion', 'ocasiones', 'color', 'etiqueta', 'entrega_hoy', 'foto', 'orden'];
 const COL_PEDIDOS = ['id', 'fecha', 'estado', 'pago', 'total', 'cliente', 'email', 'telefono', 'destinatario', 'tel_destinatario', 'tipo_entrega', 'fecha_entrega', 'franja', 'direccion', 'barrio', 'indicaciones', 'dedicatoria', 'firma', 'anonimo', 'productos', 'subtotal', 'descuento', 'cupon', 'envio', 'mp_pago_id', 'actualizado', 'items_json'];
 const NOMBRE_TIENDA = 'FlorLatte';
@@ -79,7 +82,8 @@ function instalar() {
 
   // Hojas de la web: se crean con lo que se ve hoy, y no se tocan si ya existen
   [[HOJA_RAMO, COL_RAMO, SEMILLA_RAMO], [HOJA_TAMANOS, COL_TAMANOS, SEMILLA_TAMANOS], [HOJA_EXTRAS, COL_EXTRAS, SEMILLA_EXTRAS],
-   [HOJA_OCASIONES, COL_OCASIONES, SEMILLA_OCASIONES], [HOJA_DESTACADOS, COL_DESTACADOS, SEMILLA_DESTACADOS]].forEach(function (x) {
+   [HOJA_OCASIONES, COL_OCASIONES, SEMILLA_OCASIONES], [HOJA_DESTACADOS, COL_DESTACADOS, SEMILLA_DESTACADOS],
+   [HOJA_PREGUNTAS, COL_PREGUNTAS, SEMILLA_PREGUNTAS], [HOJA_SUSCRIPCIONES, COL_SUSCRIPCIONES, SEMILLA_SUSCRIPCIONES]].forEach(function (x) {
     let h = ss.getSheetByName(x[0]);
     if (!h) h = ss.insertSheet(x[0]);
     if (h.getLastRow() === 0) {
@@ -98,6 +102,17 @@ function instalar() {
     portada.setColumnWidth(2, 520);
   }
   formatear(portada, COL_PORTADA.length);
+  let textos = ss.getSheetByName(HOJA_TEXTOS);
+  if (!textos) {
+    textos = ss.insertSheet(HOJA_TEXTOS, 1);
+    textos.appendRow(COL_PORTADA);
+    textos.getRange(2, 1, SEMILLA_TEXTOS.length, 2).setValues(SEMILLA_TEXTOS);
+    textos.setColumnWidth(1, 300);
+    textos.setColumnWidth(2, 520);
+  }
+  formatear(textos, COL_PORTADA.length);
+  const destacado = ss.getSheetByName(HOJA_SUSCRIPCIONES);
+  if (destacado) destacado.getRange(2, COL_SUSCRIPCIONES.indexOf('destacado') + 1, 100, 1).setDataValidation(siNo);
 
   console.log('Listo. Los avisos de compra llegan a: ' + props.getProperty('EMAIL_AVISOS'));
 }
@@ -156,7 +171,8 @@ function doGet(e) {
       const pp = configPayPal();
       const r = reglas();
       return salida({ products: leerProductos(), zones: leerZonas(), sizes: r.desdePlanilla.sizes ? r.sizes : null, addons: r.desdePlanilla.addons ? r.addons : null,
-        builder: r.desdePlanilla.flowers ? { flowers: r.flowers, base: r.base } : null, occasions: leerOcasiones(), perks: leerDestacados(), hero: leerPortada(), payments: { card: !!PropertiesService.getScriptProperties().getProperty('MP_ACCESS_TOKEN'), paypal: payPalActivo(), rate: payPalActivo() ? pp.rate : null } });
+        builder: r.desdePlanilla.flowers ? { flowers: r.flowers, base: r.base } : null, occasions: leerOcasiones(), perks: leerDestacados(), hero: leerPortada(), texts: leerTextos(), faqs: leerPreguntas(),
+        plans: r.desdePlanilla.plans ? r.plans : null, payments: { card: !!PropertiesService.getScriptProperties().getProperty('MP_ACCESS_TOKEN'), paypal: payPalActivo(), rate: payPalActivo() ? pp.rate : null } });
     }
     if (q.action === 'order') {
       if (q.payment_id && /^\d+$/.test(q.payment_id)) { try { syncPago(q.payment_id); } catch (err) { console.error(err); } }
@@ -441,6 +457,19 @@ function reglas() {
     });
     if (fl.length) { r.flowers = fl; r.base = base; r.desdePlanilla.flowers = true; }
   }
+  r.plans = TIENDA.plans;
+  const su = leerHoja(HOJA_SUSCRIPCIONES);
+  if (su) {
+    const usados = {};
+    r.plans = su.filter(function (f) { const p = aNumero(f.precio); return txt(f.plan) && p !== null && p > 0 && estaActivo(f.activo); }).map(function (f) {
+      return {
+        id: idUnico(slug(f.plan), usados), name: txt(f.plan, 40), freq: txt(f.frecuencia, 40), price: Math.round(aNumero(f.precio)),
+        perks: String(f.incluye === undefined || f.incluye === null ? '' : f.incluye).split(/[,;\n]/).map(function (x) { return txt(x, 80); }).filter(String).slice(0, 8),
+        featured: /^(si|sí|yes|1|true|x)$/.test(normTxt(f.destacado))
+      };
+    });
+    r.desdePlanilla.plans = true;
+  }
   return r;
 }
 function leerOcasiones() {
@@ -463,6 +492,28 @@ function leerPortada() {
     if (clave && v) out[clave] = v;
   });
   return out;
+}
+// Textos sueltos (dirección, carteles de entrega, textos de la ficha del producto)
+const CLAVES_TEXTOS = [['direccion', 'address'], ['ciudad', 'city'], ['horario', 'hours'], ['link de google maps', 'mapsUrl'],
+  ['cartel de entrega', 'cutoffPill'], ['entrega en la ficha (con', 'pmSameDay'], ['entrega en la ficha (sin', 'pmOther'],
+  ['tarjeta en la ficha', 'pmCard'], ['cuidados (ramos', 'careFlowers'], ['cuidados (plantas', 'carePlants'],
+  ['envio y entrega', 'shipInfo'], ['garantia', 'guarantee']];
+function leerTextos() {
+  const filas = leerHoja(HOJA_TEXTOS);
+  if (!filas) return null;
+  const out = {};
+  filas.forEach(function (f) {
+    const k = normTxt(f.dato);
+    const hit = k && CLAVES_TEXTOS.filter(function (c) { return k.indexOf(c[0]) === 0; })[0];
+    if (hit) out[hit[1]] = txtLargo(f.valor, 600);
+  });
+  return out;
+}
+function leerPreguntas() {
+  const filas = leerHoja(HOJA_PREGUNTAS);
+  if (!filas) return null;
+  return filas.filter(function (f) { return txt(f.pregunta) && txtLargo(f.respuesta) && estaActivo(f.activo); })
+    .map(function (f) { return { q: txt(f.pregunta, 200), a: txtLargo(f.respuesta, 1000) }; });
 }
 function leerDestacados() {
   const d = leerHoja(HOJA_DESTACADOS);
@@ -529,7 +580,7 @@ function calcular(items, cupon, metodo, zona, cat, zonas, fecha, R) {
       const unit = suma + R.base;
       lineas.push({ kind: 'custom', id: 'custom', name: 'Ramo de autor (armado por el cliente)', opts: partes.join(', ') + ' · papel ' + papel.name.toLowerCase(), qty: qty, unit: unit, total: unit * qty });
     } else if (it.kind === 'plan') {
-      const pl = TIENDA.plans.filter(function (x) { return x.id === it.id; })[0];
+      const pl = R.plans.filter(function (x) { return x.id === it.id; })[0];
       if (!pl) { errores.push('El plan de suscripción elegido no existe.'); return; }
       lineas.push({ kind: 'plan', id: pl.id, name: 'Suscripción ' + pl.name, opts: pl.freq + ' · primer envío', qty: 1, unit: pl.price, total: pl.price });
     } else {
@@ -1085,6 +1136,34 @@ const SEMILLA_PORTADA = [
   ["Dato 1", "Floristería / & vivero"],
   ["Dato 2", "Novias / ramos a medida"],
   ["Dato 3", "Hecho a mano / con amor en nuestro espacio"]
+];
+const SEMILLA_TEXTOS = [
+  ["Dirección del local", "Av. Instrucciones del Año XVII 472, Las Piedras"],
+  ["Ciudad", "Las Piedras, Canelones, Uruguay"],
+  ["Horario", ""],
+  ["Link de Google Maps", "https://maps.app.goo.gl/9gU6WRop4YNqKrVt9"],
+  ["Cartel de entrega (debajo de los botones de la portada)", "automático"],
+  ["Entrega en la ficha (con entrega en el día)", "automático"],
+  ["Entrega en la ficha (sin entrega en el día)", "Entrega en 24 a 48 h"],
+  ["Tarjeta en la ficha", "Tarjeta con dedicatoria incluida"],
+  ["Cuidados (ramos)", "Cortá 2 cm de los tallos en diagonal, cambiá el agua cada dos días y alejá el ramo del sol directo y la fruta madura. Así dura hasta 10 días."],
+  ["Cuidados (plantas)", "Ubicala con luz indirecta y regá cuando el sustrato esté seco al tacto. Evitá el sol directo del mediodía."],
+  ["Envío y entrega", "Envío a domicilio con costo según tu barrio: lo ves al elegirlo en el checkout, antes de pagar. También podés retirar sin costo en nuestro local."],
+  ["Garantía de frescura", "Si algo no llega perfecto, mandanos una foto dentro de las 48 h y lo reponemos sin costo."]
+];
+const SEMILLA_PREGUNTAS = [
+  ["¿Hacen ramos de novia?", "Sí, es una de nuestras especialidades. Escribinos con al menos 3 semanas de anticipación: coordinamos una charla para conocer tu vestido, tu paleta y tu estilo, y diseñamos el ramo a tu medida.", "sí"],
+  ["¿Hasta qué hora puedo pedir para que llegue hoy?", "Los pedidos confirmados antes de las 16:00 se entregan el mismo día, todos los días de la semana, según disponibilidad.", "sí"],
+  ["¿Cuánto cuesta el envío?", "Depende del barrio: lo elegís en el checkout y ves el costo antes de pagar. Si la entrega es en el día se suman $20. También podés retirar sin costo en nuestro local.", "sí"],
+  ["¿Puedo elegir la fecha y el horario de entrega?", "Sí. En el checkout elegís el día (hasta 10 días adelante) y una franja horaria de 3 horas.", "sí"],
+  ["¿Las flores pueden ser distintas a la foto?", "Trabajamos con flor fresca de estación. Si alguna variedad no está disponible la reemplazamos por otra de igual o mayor valor, respetando la paleta.", "sí"],
+  ["¿Qué pasa si el destinatario no está?", "Te avisamos por WhatsApp y coordinamos una segunda entrega sin costo, o lo dejamos con portería si nos autorizás.", "sí"],
+  ["¿Cuánto duran las flores?", "Garantizamos 7 días de frescura. Si algo no está bien, mandanos una foto en las primeras 48 horas y lo reponemos.", "sí"]
+];
+const SEMILLA_SUSCRIPCIONES = [
+  ["Esencial", "Cada 15 días", 1690, "Ramo de estación mediano, Envío incluido, Pausá cuando quieras", "no", "sí"],
+  ["Florista", "Cada semana", 1490, "Ramo de estación grande, Envío incluido, Florero de regalo en el 1er envío", "sí", "sí"],
+  ["Detalle", "Una vez al mes", 1890, "Ramo de autor premium, Envío incluido, Tarjeta personalizada", "no", "sí"]
 ];
 const SEMILLA_DESTACADOS = [
   ["Entrega en el día", "Pedí antes de las 16:00", "sí"],

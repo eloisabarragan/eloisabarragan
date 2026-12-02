@@ -22,6 +22,8 @@
   const occName = id => (D.occasions.find(c => c.id === id) || {}).name || '';
   const stars = r => '★★★★★'.slice(0, Math.round(r)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(r));
   const round10 = v => Math.round(v / 10) * 10;
+  const TX = {};
+  const isAuto = v => v === undefined || /^autom[aá]tico$/i.test(String(v).trim());
 
   const ICONS = {
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -232,6 +234,8 @@
   function renderCutoff() {
     const { open, ms } = sameDayInfo();
     const el = $('#cutoff');
+    el.hidden = TX.cutoffPill === '';
+    if (!isAuto(TX.cutoffPill)) { if (TX.cutoffPill) el.innerHTML = `<span class="pulse"></span>${rich(TX.cutoffPill, 'strong')}`; return; }
     if (open) {
       const h = Math.floor(ms / 3.6e6), m = Math.floor((ms % 3.6e6) / 6e4);
       el.innerHTML = `<span class="pulse"></span>Pedí en las próximas <strong>${h ? h + ' h ' : ''}${m} min</strong> y llega hoy`;
@@ -582,6 +586,7 @@
   }
 
   /* ---------- Ficha de producto ---------- */
+  const acc = (title, txt, def) => { const t = txt === undefined ? def : txt; return t ? `<details><summary>${title} ${icon('plus')}</summary><p>${esc(t)}</p></details>` : ''; };
   function openProduct(id) {
     const p = byId(id); if (!p) return;
     pushRecent(id);
@@ -610,14 +615,16 @@
           <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de' : 'Agregar a'} favoritos">${icon('heart')}</button>
         </div>
         <div class="pm__notes">
-          ${p.sameDay ? `<div>${icon('zap')}<span>${sameDayInfo().open ? 'Pedilo ahora y <b>llega hoy</b>' : 'Llega <b>mañana</b> a primera hora'}</span></div>` : `<div>${icon('truck')}<span>Entrega en 24 a 48 h</span></div>`}
-          <div>${icon('card')}<span>Tarjeta con dedicatoria incluida</span></div>
+          ${p.sameDay
+            ? (isAuto(TX.pmSameDay) ? `<div>${icon('zap')}<span>${sameDayInfo().open ? 'Pedilo ahora y <b>llega hoy</b>' : 'Llega <b>mañana</b> a primera hora'}</span></div>` : TX.pmSameDay ? `<div>${icon('zap')}<span>${rich(TX.pmSameDay, 'b')}</span></div>` : '')
+            : (TX.pmOther === undefined ? `<div>${icon('truck')}<span>Entrega en 24 a 48 h</span></div>` : TX.pmOther ? `<div>${icon('truck')}<span>${rich(TX.pmOther, 'b')}</span></div>` : '')}
+          ${TX.pmCard === undefined ? `<div>${icon('card')}<span>Tarjeta con dedicatoria incluida</span></div>` : TX.pmCard ? `<div>${icon('card')}<span>${rich(TX.pmCard, 'b')}</span></div>` : ''}
           ${soldOut(p) ? `<div>${icon('info')}<span class="low">Agotado por ahora. Escribinos y te avisamos cuando vuelva.</span></div>` : isLow(p) ? `<div>${icon('info')}<span class="low">¡Últimas ${p.stock} unidades!</span></div>` : ''}
         </div>
         <div class="pm__acc">
-          <details><summary>Cuidados ${icon('plus')}</summary><p>${isPlant ? 'Ubicala con luz indirecta y regá cuando el sustrato esté seco al tacto. Evitá el sol directo del mediodía.' : 'Cortá 2 cm de los tallos en diagonal, cambiá el agua cada dos días y alejá el ramo del sol directo y la fruta madura. Así dura hasta 10 días.'}</p></details>
-          <details><summary>Envío y entrega ${icon('plus')}</summary><p>Envío a domicilio con costo según tu barrio: lo ves al elegirlo en el checkout, antes de pagar. Retiro sin costo en ${esc(C.address)}.</p></details>
-          <details><summary>Garantía de frescura ${icon('plus')}</summary><p>Si algo no llega perfecto, mandanos una foto dentro de las 48 h y lo reponemos sin costo.</p></details>
+          ${acc('Cuidados', isPlant ? TX.carePlants : TX.careFlowers, isPlant ? 'Ubicala con luz indirecta y regá cuando el sustrato esté seco al tacto. Evitá el sol directo del mediodía.' : 'Cortá 2 cm de los tallos en diagonal, cambiá el agua cada dos días y alejá el ramo del sol directo y la fruta madura. Así dura hasta 10 días.')}
+          ${acc('Envío y entrega', TX.shipInfo, `Envío a domicilio con costo según tu barrio: lo ves al elegirlo en el checkout, antes de pagar. Retiro sin costo en ${C.address}.`)}
+          ${acc('Garantía de frescura', TX.guarantee, 'Si algo no llega perfecto, mandanos una foto dentro de las 48 h y lo reponemos sin costo.')}
         </div>
       </div>`;
     const mult = () => isPlant ? 1 : (D.sizes.find(s => s.id === size) || D.sizes[0]).mult;
@@ -751,13 +758,14 @@
 
   /* ---------- Suscripción ---------- */
   function renderPlans() {
+    const sec = $('#suscripcion'); if (sec && FEAT.suscripcion) sec.hidden = !D.plans.length;
     $('#plans').innerHTML = D.plans.map(pl => `
       <article class="plan${pl.featured ? ' plan--featured' : ''}">
         ${pl.featured ? '<span class="plan__tag">El más elegido</span>' : ''}
-        <div><p class="plan__freq">${pl.freq}</p><h3>${pl.name}</h3></div>
+        <div><p class="plan__freq">${esc(pl.freq)}</p><h3>${esc(pl.name)}</h3></div>
         <p class="plan__price">${money(pl.price)}<small>por envío</small></p>
-        <ul>${pl.perks.map(k => `<li>${icon('check')}${k}</li>`).join('')}</ul>
-        <button class="btn ${pl.featured ? 'btn--primary' : 'btn--ghost'} btn--block" data-plan="${pl.id}">Suscribirme</button>
+        <ul>${pl.perks.map(k => `<li>${icon('check')}${esc(k)}</li>`).join('')}</ul>
+        <button class="btn ${pl.featured ? 'btn--primary' : 'btn--ghost'} btn--block" data-plan="${esc(pl.id)}">Suscribirme</button>
       </article>`).join('');
   }
   $('#plans').addEventListener('click', e => {
@@ -800,6 +808,7 @@
 
   /* ---------- FAQ, footer, newsletter ---------- */
   function renderFaq() {
+    const sec = $('#faq').closest('section'); if (sec) sec.hidden = !D.faqs.length;
     $('#faq').innerHTML = D.faqs.map((f, i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(f.q)}${icon('plus')}</summary><p>${esc(f.a)}</p></details>`).join('');
   }
   function renderFooter() {
@@ -1286,7 +1295,19 @@
     };
   }
   // Tamaños, extras, flores de "Armá tu ramo", ocasiones y destacados que vienen de la planilla
-  function applySheetContent({ sizes, addons, bld, occasions, perks }) {
+  function applySheetContent({ sizes, addons, bld, occasions, perks, texts, faqs, plans }) {
+    if (texts && typeof texts === 'object') {
+      Object.keys(texts).forEach(k => { TX[k] = String(texts[k] ?? '').trim(); });
+      ['address', 'city', 'mapsUrl'].forEach(k => { if (TX[k]) C[k] = TX[k]; });
+      if (TX.hours !== undefined) C.hours = TX.hours;
+      renderFooter(); renderAtelier(); renderCutoff();
+    }
+    if (Array.isArray(faqs)) { D.faqs = faqs.filter(f => f && f.q && f.a); renderFaq(); }
+    if (Array.isArray(plans)) {
+      D.plans = plans.filter(x => x && x.id && x.price > 0).map(x => Object.assign({ perks: [] }, x));
+      state.cart = state.cart.filter(i => i.kind !== 'plan' || D.plans.some(x => x.id === i.id));
+      renderPlans();
+    }
     if (Array.isArray(sizes) && sizes.length) D.sizes = sizes.filter(x => x && x.id && x.mult > 0);
     if (Array.isArray(addons)) D.addons = addons.filter(x => x && x.id && x.price >= 0);
     if (bld && Array.isArray(bld.flowers) && bld.flowers.length) {
@@ -1316,8 +1337,8 @@
   async function loadRemoteProducts() {
     if (DEMO || !API) return;
     try {
-      const { products: rows, zones, payments, sizes, addons, builder: bld, occasions, perks, hero } = await planilla({ action: 'products' });
-      applySheetContent({ sizes, addons, bld, occasions, perks });
+      const { products: rows, zones, payments, sizes, addons, builder: bld, occasions, perks, hero, texts, faqs, plans } = await planilla({ action: 'products' });
+      applySheetContent({ sizes, addons, bld, occasions, perks, texts, faqs, plans });
       if (hero) renderHero(hero);
       if (payments) { state.payments = Object.assign({ card: true, paypal: false, rate: null }, payments); if (!state.payments.paypal && co.pay === 'paypal') co.pay = 'mp'; }
       if (Array.isArray(zones) && zones.length) state.zones = zones.filter(z => z && z.name && z.price >= 0);

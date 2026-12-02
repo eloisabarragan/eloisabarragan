@@ -45,7 +45,7 @@ const DATA = {
     lowStockFrom: 3,                // mostrar "¡Quedan N!" desde esta cantidad
     // Secciones que se pueden prender o apagar (true = se muestra)
     features: {
-      suscripcion: false,           // planes de suscripción
+      suscripcion: true,           // planes de suscripción
       resenas: false,               // reseñas de clientes y estrellas en los productos
       newsletter: false             // franja de newsletter y pop-up de bienvenida con descuento
     },
