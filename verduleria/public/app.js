@@ -1,4 +1,4 @@
-import { h, api, moneyFormatter, formatQty, scheduleText, PAYMENT_ASKS } from './common.js';
+import { h, api, moneyFormatter, formatQty, scheduleText, PAYMENT_ASKS, METHOD_LABELS } from './common.js';
 
 const $ = (id) => document.getElementById(id);
 const CART_KEY = 'huerta-carrito';
@@ -305,18 +305,24 @@ function openDrawer(open) {
 // Consulta si el teléfono es de un socio del Club, para mostrar el envío gratis.
 let memberTimer;
 function checkMember() {
-  if (config.static) return; // sin servidor, el cliente marca la casilla "Soy del Club"
+  // Sin servidor ni registro, el cliente marca la casilla "Soy del Club".
+  if (config.static && !config.ordersUrl) return;
   clearTimeout(memberTimer);
   memberTimer = setTimeout(async () => {
     const phone = $('f-phone').value.replace(/\D/g, '');
     let result = false;
     if (phone.length >= 6) {
       try {
-        result = (await api(`/api/members/check?phone=${phone}`)).member;
+        result = config.static
+          ? (await (await fetch(`${config.ordersUrl}?telefono=${phone}`)).json()).socio === true
+          : (await api(`/api/members/check?phone=${phone}`)).member;
       } catch {
-        result = false; // si falla la consulta, el servidor igual lo aplica al confirmar
+        result = false; // con servidor, igual se aplica al confirmar
+        // Si el registro de Google no responde, dejamos que el socio lo marque a mano.
+        if (config.static) $('club-check').hidden = false;
       }
     }
+    if ($('f-club').checked) return; // ya lo marcó a mano
     if (result !== member) {
       member = result;
       renderCart();
@@ -374,14 +380,47 @@ async function submitOrder() {
   }
 }
 
+// Anota el pedido o el alta al Club en la planilla privada del negocio (Google Apps Script),
+// que además le manda un mail de aviso. No esperamos la respuesta: el WhatsApp sale igual.
+function recordInSheet(payload) {
+  if (!config.ordersUrl) return;
+  // "text/plain" evita la consulta previa del navegador, que Apps Script no contesta.
+  fetch(config.ordersUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    keepalive: true,
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+  }).catch(() => {});
+}
+
 // Versión estática (sin servidor): el pedido viaja completo por WhatsApp.
 function orderByWhatsApp(data) {
   const lines = cartLines();
   const t = totals();
   // Si el negocio cargó su link de pago de Mercado Pago, quien elige tarjeta paga ahí.
   const byLink = data.payment === 'mercadopago' && !!config.payLink;
+  // Número corto para ubicar el pedido en el WhatsApp, el mail y la planilla.
+  const now = new Date();
+  const number = `P-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+  const when = data.date ? scheduleText(data.date, data.slot) : 'Lo antes posible';
+  recordInSheet({
+    tipo: 'pedido',
+    numero: number,
+    nombre: data.name.trim(),
+    telefono: data.phone.trim(),
+    entrega: t.delivery === 'envio' ? data.address.trim() : 'Retiro en el local',
+    cuando: when,
+    pago: METHOD_LABELS[data.payment] || data.payment,
+    productos: lines.map((l) => ({ cantidad: formatQty(l.qty, l.p.unit), nombre: l.p.name, importe: Math.round(l.p.price * l.qty) })),
+    subtotal: t.subtotal,
+    envio: t.shipping,
+    total: t.total,
+    socio: member,
+    aclaraciones: data.notes.trim(),
+  });
   const text = [
-    `¡Hola ${config.store.name}! Quiero hacer este pedido:`,
+    `¡Hola ${config.store.name}! Quiero hacer este pedido (N.º ${number}):`,
     '',
     ...lines.map((l) => `• ${formatQty(l.qty, l.p.unit)} de ${l.p.name}: ${money(Math.round(l.p.price * l.qty))}`),
     '',
@@ -391,7 +430,7 @@ function orderByWhatsApp(data) {
     `Nombre: ${data.name.trim()}`,
     `Teléfono: ${data.phone.trim()}`,
     t.delivery === 'envio' ? `Entrega en: ${data.address.trim()}` : 'Retiro en el local',
-    data.date ? `Para el: ${scheduleText(data.date, data.slot)}` : 'Lo antes posible',
+    data.date ? `Para el: ${when}` : when,
     data.notes.trim() ? `Aclaraciones: ${data.notes.trim()}` : null,
     member ? 'Soy del Club Huerta (envío gratis).' : null,
     '',
@@ -413,7 +452,7 @@ function orderByWhatsApp(data) {
     h(
       'li',
       { class: 'done-card' },
-      h('p', { class: 'eyebrow' }, 'Último paso'),
+      h('p', { class: 'eyebrow' }, `Pedido N.º ${number}`),
       h('h3', {}, `¡Gracias, ${data.name.trim().split(' ')[0]}!`),
       h(
         'p',
@@ -471,6 +510,9 @@ async function submitClub(event) {
   button.disabled = true;
   try {
     const sub = config.static ? {} : await api('/api/subscriptions', { method: 'POST', body: data });
+    if (config.static) {
+      recordInSheet({ tipo: 'club', nombre: data.name.trim(), telefono: data.phone.trim(), direccion: data.address.trim(), pago: 'Transferencia' });
+    }
     if (sub.payUrl) {
       location.href = sub.payUrl; // Mercado Pago pide autorizar el débito mensual
       return;
@@ -577,11 +619,13 @@ function fillStoreInfo() {
   if (!config.mpEnabled) {
     $('club-small').textContent = 'Pagás por transferencia, coordinando por WhatsApp.';
   }
-  if (config.static) {
+  // Sin registro donde consultar a los socios, el envío gratis se marca a mano.
+  const manualClub = config.static && !config.ordersUrl;
+  if (manualClub) {
     $('club-check').hidden = false;
     $('club-auto').replaceChildren(h('strong', {}, 'Fácil de usar.'), ' Al comprar marcás que sos del Club y el envío queda en $0.');
   }
-  const clubHow = config.static
+  const clubHow = manualClub
     ? 'Te sumás desde esta página por WhatsApp; cuando registramos tu pago, al comprar marcás que sos del Club y no pagás envío.'
     : 'Te sumás desde esta página; cuando registramos tu pago, el beneficio se activa y se aplica solo al comprar con tu número de teléfono.';
   $('faq-club').textContent = `Es una suscripción de ${money(config.clubPrice)} por mes: todos tus pedidos llegan con envío gratis, sin mínimo de compra, y además tenés beneficios especiales, prioridad en stock y recetas exclusivas. ${clubHow}`;

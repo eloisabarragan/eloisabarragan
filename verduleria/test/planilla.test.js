@@ -74,5 +74,10 @@ test('aplica la pestaña Ajustes sobre los datos guardados', () => {
   for (const bad of ['APP_USR-1234567890-abcdef', 'javascript:alert(1)', 'http://sin-https.com']) {
     assert.equal(applySettingsSheet(base, [['Link de pago de Mercado Pago', bad]]).payLink, undefined);
   }
+  const exec = 'https://script.google.com/macros/s/AKfycbx_abc-123/exec';
+  assert.equal(applySettingsSheet(base, [['Registro de pedidos', exec]]).ordersUrl, exec);
+  for (const bad of ['https://otro-sitio.com/macros/s/x/exec', 'https://script.google.com/macros/s/x/dev', 'cualquier cosa']) {
+    assert.equal(applySettingsSheet(base, [['Registro de pedidos', bad]]).ordersUrl, undefined);
+  }
   assert.equal(base.shippingCost, 90, 'no modifica los datos originales');
 });

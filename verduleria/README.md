@@ -97,10 +97,10 @@ Genera la carpeta `netlify-sitio/`, que se arrastra a https://app.netlify.com/dr
 | | Versión completa (servidor) | Versión estática (Netlify) |
 | --- | --- | --- |
 | Tienda, carrito, favoritos | Sí | Sí |
-| Pedidos | Se guardan y se ven en el panel | Llegan solo por WhatsApp |
+| Pedidos | Se guardan y se ven en el panel | Por WhatsApp, y anotados en una planilla privada con aviso por mail (ver `GUIA-DEL-REGISTRO.md`) |
 | Panel de administración | Sí | No |
 | Pago con tarjeta o Mercado Pago | En el momento (con credenciales) o por link | Por link enviado por WhatsApp |
-| Club Huerta | Envío gratis automático por teléfono | El cliente marca que es socio; se verifica a mano |
+| Club Huerta | Envío gratis automático por teléfono | Igual, con el registro instalado; sin él, el cliente lo marca a mano |
 | Programar pedidos (fecha y horario) | Sí, queda en el pedido y en el panel | Sí, viaja en el mensaje de WhatsApp |
 | Editar productos y precios | Desde el panel | Desde una planilla de Google Sheets, sin volver a subir el sitio |
 

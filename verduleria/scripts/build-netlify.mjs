@@ -38,6 +38,7 @@ if (!fs.existsSync(dataFile)) {
     cuotaClub: 290,
     horariosDeEntrega: ['Mañana (9 a 12 h)', 'Mediodía (12 a 15 h)', 'Tarde (15 a 19 h)'],
     linkDePagoMercadoPago: '',
+    registroDePedidos: '',
     planillaProductos: '',
     planillaAjustes: '',
     productos,
@@ -67,6 +68,14 @@ function sheetUrl(value, field) {
   return url;
 }
 
+function ordersUrl(value) {
+  const url = String(value || '').trim();
+  if (url && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
+    throw new Error('registroDePedidos tiene que ser la dirección …/exec de la aplicación web de Apps Script.');
+  }
+  return url;
+}
+
 function payLink(value) {
   const url = String(value || '').trim();
   if (url && !/^https:\/\/[^\s"'<>]+$/.test(url)) throw new Error('linkDePagoMercadoPago tiene que ser un enlace https.');
@@ -84,6 +93,8 @@ const config = {
   slots: datos.horariosDeEntrega || [],
   // Link de cobro de Mercado Pago (público). El Access Token NUNCA va en esta versión.
   payLink: payLink(datos.linkDePagoMercadoPago),
+  // Aplicación web de Apps Script que anota pedidos y socios (ver GUIA-DEL-REGISTRO.md).
+  ordersUrl: ordersUrl(datos.registroDePedidos),
   // Direcciones CSV de la planilla publicada (pestañas Productos y Ajustes). Vacías = se usan los datos de este archivo.
   sheetProducts: sheetUrl(datos.planillaProductos, 'planillaProductos'),
   sheetSettings: sheetUrl(datos.planillaAjustes, 'planillaAjustes'),
@@ -110,7 +121,7 @@ fs.writeFileSync(commonPath, withoutApi + '\n' + fs.readFileSync(path.join(root,
 const privacyPath = path.join(out, 'privacidad.html');
 let privacy = fs.readFileSync(privacyPath, 'utf8');
 privacy = privacy
-  .replace(' Si pagás el Club con Mercado Pago, también tu correo electrónico, porque Mercado Pago lo necesita para el débito mensual.', ' Esos datos nos llegan por WhatsApp cuando enviás el pedido; esta web no los guarda.');
+  .replace(' Si pagás el Club con Mercado Pago, también tu correo electrónico, porque Mercado Pago lo necesita para el débito mensual.', ' Esos datos nos llegan por WhatsApp y quedan anotados en un registro privado del negocio.');
 fs.writeFileSync(privacyPath, privacy);
 
 fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\n');
@@ -121,7 +132,7 @@ fs.writeFileSync(
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://docs.google.com https://script.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
 
 /datos/*
   Cache-Control: public, max-age=0, must-revalidate
