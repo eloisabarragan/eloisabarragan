@@ -18,8 +18,8 @@
   ],
   "linkDePagoMercadoPago": "",
   "registroDePedidos": "",
-  "planillaProductos": "",
-  "planillaAjustes": "",
+  "planillaProductos": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOvcbOuOenR6e7PhslLkbNx-ExMRfzpTxCHlRN8Ux98OhZfjtBz8HNwVVg-NspcoHMKUHlHR92tHCy/pub?gid=0&single=true&output=csv",
+  "planillaAjustes": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOvcbOuOenR6e7PhslLkbNx-ExMRfzpTxCHlRN8Ux98OhZfjtBz8HNwVVg-NspcoHMKUHlHR92tHCy/pub?gid=1001&single=true&output=csv",
   "productos": [
     {
       "id": 1,
