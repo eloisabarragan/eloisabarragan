@@ -46,6 +46,8 @@ function prepararHoja_(nombre, columnas, columnaEstado, estados) {
     var desde = hoja.getLastColumn() + 1;
     hoja.getRange(1, desde, 1, columnas.length - desde + 1).setValues([columnas.slice(desde - 1)]).setFontWeight('bold').setBackground('#4a7332').setFontColor('#ffffff');
   }
+  // Los teléfonos se guardan como texto, para que no pierdan el cero inicial.
+  hoja.getRange(2, 5, hoja.getMaxRows() - 1, 1).setNumberFormat('@');
   return hoja;
 }
 

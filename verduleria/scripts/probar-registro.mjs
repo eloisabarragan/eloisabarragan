@@ -16,7 +16,7 @@ const hoja = (n) => T[n] && ({
   getRange: (r, c, nr = 1, nc = 1) => ({
     getValues: () => T[n].slice(r - 1, r - 1 + nr).map((f) => { const o = f.slice(c - 1, c - 1 + nc); while (o.length < nc) o.push(''); return o; }),
     setValues: (v) => { v.forEach((f, i) => f.forEach((x, j) => { (T[n][r - 1 + i] ||= [])[c - 1 + j] = x; })); return fmt(); },
-    setValue: (v) => { T[n][r - 1][c - 1] = v; }, setDataValidation() {},
+    setValue: (v) => { T[n][r - 1][c - 1] = v; }, setDataValidation() {}, setNumberFormat() {},
   }),
 });
 const props = {}; const mails = []; const mp = { pagos: {}, pedidos: [] };
