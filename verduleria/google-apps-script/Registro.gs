@@ -1,11 +1,11 @@
 /**
  * Registro de pedidos y socios de Huerta Orgánica.
  *
- * Va pegado en el editor de Apps Script de una planilla PRIVADA del negocio
- * (Extensiones → Apps Script). La web le avisa cada pedido y cada alta al Club, y este
+ * Va pegado en el editor de Apps Script de una planilla del negocio (Extensiones → Apps
+ * Script). Crea ahí las pestañas "Pedidos" y "Socios", que NO tienen que estar publicadas. La web le avisa cada pedido y cada alta al Club, y este
  * código:
  *   1. lo anota en la pestaña "Pedidos" o "Socios" de esa planilla,
- *   2. manda un mail de aviso a la cuenta dueña de la planilla,
+ *   2. manda un mail de aviso a la dueña de la planilla (aunque lo instale otra persona),
  *   3. le responde a la web si un teléfono es de un socio al día (envío gratis).
  *
  * Puesta en marcha: ver GUIA-DEL-REGISTRO.md.
@@ -156,10 +156,16 @@ function agregarFila_(hoja, fila) {
 function avisar_(asunto, lineas) {
   try {
     var cuerpo = lineas.filter(function (l, i) { return l !== '' || lineas[i - 1] !== ''; }).join('\n');
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), asunto, cuerpo);
+    MailApp.sendEmail(destinatario_(), asunto, cuerpo);
   } catch (error) {
     console.error('No se pudo mandar el mail de aviso: ' + error); // el pedido ya quedó anotado
   }
+}
+
+/** Los avisos van a la dueña de la planilla (el negocio), la instale quien la instale. */
+function destinatario_() {
+  var duenio = SpreadsheetApp.getActiveSpreadsheet().getOwner();
+  return duenio ? duenio.getEmail() : Session.getEffectiveUser().getEmail();
 }
 
 /** "+598 99 123 456", "099123456" y "99 123 456" son el mismo teléfono. */
