@@ -661,6 +661,38 @@ textarea { resize: vertical; }
 .schedule label { min-width: 0; }
 .form-error { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: #fbeae6; color: var(--rojo); font-size: 0.9rem; }
 
+/* ---------- Detalle del producto ---------- */
+.card-art { width: 100%; padding: 0; border: 0; font: inherit; cursor: zoom-in; }
+.card-name { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.card-name:hover { color: var(--verde); text-decoration: underline; text-underline-offset: 3px; }
+.product-dialog {
+  width: min(940px, 100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--grano), var(--crema);
+  color: var(--tinta);
+  box-shadow: 0 30px 80px rgba(20, 30, 20, 0.4);
+  overflow: auto;
+}
+.product-dialog[open] { display: grid; grid-template-columns: 1.1fr 1fr; }
+.product-dialog::backdrop { background: rgba(20, 30, 20, 0.6); backdrop-filter: blur(2px); }
+.product-dialog .dialog-close { z-index: 2; background: rgba(255, 253, 247, 0.92); }
+.pd-art { display: grid; place-items: center; min-height: 320px; background: #f0ecdb; }
+.pd-art img { width: 100%; height: 100%; max-height: min(78vh, 760px); object-fit: contain; }
+.pd-art .emoji { font-size: 150px; line-height: 1; filter: drop-shadow(0 14px 14px rgba(40, 60, 30, 0.2)); }
+.pd-info { display: flex; flex-direction: column; gap: 12px; padding: 48px 32px 32px; min-width: 0; }
+.pd-info .eyebrow { margin-bottom: 0; }
+.pd-info h2 { font-size: clamp(1.8rem, 3.6vw, 2.5rem); }
+.pd-price { font-size: 0.95rem; color: var(--gris); }
+.pd-price strong { font-size: 1.6rem; font-weight: 600; color: var(--tinta); }
+/* pre-line respeta los saltos de línea escritos en la planilla (un renglón por producto del combo) */
+.pd-text { white-space: pre-line; color: var(--gris); font-size: 1.02rem; overflow-wrap: anywhere; }
+.pd-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 12px; }
+.pd-buy .stepper { font-size: 0.95rem; }
+.pd-buy .stepper button { width: 44px; height: 46px; }
+
 /* ---------- Alta al Club ---------- */
 .club-dialog { width: min(520px, 100% - 24px); max-height: calc(100% - 24px); padding: 30px 28px; border: 0; border-radius: 26px; background: var(--grano), var(--crema); color: var(--tinta); box-shadow: 0 30px 80px rgba(20, 30, 20, 0.4); }
 .club-dialog::backdrop { background: rgba(20, 30, 20, 0.55); backdrop-filter: blur(2px); }
@@ -772,6 +804,12 @@ textarea { resize: vertical; }
   .steps, .about, .footer-inner, .club-inner, .faq-inner { grid-template-columns: 1fr; }
   .wholesale-card { flex-direction: column; align-items: stretch; }
   .schedule { grid-template-columns: 1fr; }
+  /* en celular va apilado: la foto arriba, a su tamaño, y el texto abajo */
+  .product-dialog[open] { display: block; }
+  .pd-art { min-height: 0; }
+  .pd-art img { height: auto; max-height: 56vh; }
+  .pd-art .emoji { padding-block: 34px; font-size: 110px; }
+  .pd-info { padding: 22px 20px 24px; }
   .about-art svg { width: 200px; }
   .club-card { transform: none; }
   .js .club-card.reveal.is-in { transform: none; }

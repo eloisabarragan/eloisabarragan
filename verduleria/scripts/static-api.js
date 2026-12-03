@@ -77,7 +77,7 @@ export function productsFromSheet(rows) {
   if (rows.length < 2) return [];
   const header = rows[0].map(clean);
   const col = (...names) => header.findIndex((h) => names.some((n) => h.startsWith(n)));
-  const at = { name: col('nombre', 'producto'), category: col('categoria'), price: col('precio'), unit: col('se vende por', 'unidad'), step: col('se pide de a', 'paso'), image: col('foto', 'imagen'), emoji: col('dibujo', 'emoji'), featured: col('destacado'), organic: col('organico'), available: col('a la venta', 'disponible') };
+  const at = { name: col('nombre', 'producto'), category: col('categoria'), price: col('precio'), unit: col('se vende por', 'unidad'), step: col('se pide de a', 'paso'), image: col('foto', 'imagen'), emoji: col('dibujo', 'emoji'), featured: col('destacado'), organic: col('organico'), available: col('a la venta', 'disponible'), description: col('descripcion', 'detalle', 'que trae') };
   if (at.name < 0 || at.price < 0) return [];
   const get = (row, key) => (at[key] >= 0 ? String(row[at[key]] ?? '').trim() : '');
 
@@ -104,6 +104,7 @@ export function productsFromSheet(rows) {
       image: photoUrl(get(row, 'image')),
       featured: isYes(get(row, 'featured')),
       organic: isYes(get(row, 'organic')),
+      description: get(row, 'description').slice(0, 2000),
       available: true,
     });
   }
@@ -129,6 +130,7 @@ export function applySettingsSheet(config, rows) {
       // Solo un enlace https: acá nunca van claves ni tokens.
       if (/^https:\/\/[^\s"'<>]+$/.test(value)) result.payLink = value;
     } else if (key.startsWith('horarios de atencion')) result.store.hours = value;
+    else if (key.startsWith('texto para productos sin descripcion')) result.genericDescription = value.slice(0, 400);
     else if (key.startsWith('horarios de entrega')) result.slots = value.split(/[;\n]/).map((s) => s.trim()).filter(Boolean);
     else {
       const amount = parsePrice(value);

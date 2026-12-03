@@ -90,6 +90,7 @@ const config = {
   freeShippingFrom: datos.envioGratisDesde,
   clubPrice: datos.cuotaClub,
   pickup: !!datos.local.retiroEnLocal,
+  genericDescription: datos.textoParaProductosSinDescripcion || 'Producto fresco, elegido a mano el día de la entrega.',
   slots: datos.horariosDeEntrega || [],
   // Link de cobro de Mercado Pago (público). El Access Token NUNCA va en esta versión.
   payLink: payLink(datos.linkDePagoMercadoPago),
@@ -104,7 +105,7 @@ const config = {
 };
 const productos = datos.productos
   .filter((p) => p.available !== false)
-  .map((p) => ({ available: true, origin: '', emoji: '🥬', image: '', featured: false, organic: false, step: 1, ...p }))
+  .map((p) => ({ available: true, origin: '', emoji: '🥬', image: '', featured: false, organic: false, description: '', step: 1, ...p }))
   .sort((a, b) => b.featured - a.featured || a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
 fs.mkdirSync(path.join(out, 'datos'));
 fs.writeFileSync(path.join(out, 'datos', 'config.json'), JSON.stringify(config));

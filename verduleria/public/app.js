@@ -145,8 +145,12 @@ function card(p, zone) {
     { class: `card${inCart ? ' in-cart' : ''}` },
     p.organic && h('span', { class: 'badge' }, 'Orgánico'),
     heart(p, zone),
-    h('div', { class: 'card-art' }, productArt(p)),
-    h('h3', {}, p.name),
+    h(
+      'button',
+      { type: 'button', class: 'card-art', 'aria-label': `Ver detalle de ${p.name}`, dataset: { focusKey: `${zone}-${p.id}-open` }, onclick: () => openProduct(p.id) },
+      productArt(p)
+    ),
+    h('h3', {}, h('button', { type: 'button', class: 'card-name', onclick: () => openProduct(p.id) }, p.name)),
     h(
       'div',
       { class: 'card-foot' },
@@ -167,6 +171,62 @@ function card(p, zone) {
           )
     )
   );
+}
+
+// ---------- Detalle del producto ----------
+
+let openProductId = null;
+
+function openProduct(id) {
+  openProductId = id;
+  renderProduct();
+  if (!$('product-dialog').open) $('product-dialog').showModal();
+}
+
+function renderProduct() {
+  const p = byId(openProductId);
+  const dialog = $('product-dialog');
+  if (!p) {
+    if (dialog.open) dialog.close();
+    return;
+  }
+  // La foto se muestra entera y más grande, para que se lea lo que trae un combo.
+  let art = h('span', { class: 'emoji', 'aria-hidden': 'true' }, p.emoji);
+  if (p.image) {
+    art = h('img', { src: p.image.replace(/=w800$/, '=w1600'), alt: p.name });
+    art.addEventListener('error', () => art.replaceWith(h('span', { class: 'emoji', 'aria-hidden': 'true' }, p.emoji)));
+  }
+  $('pd-art').replaceChildren(art);
+  $('pd-category').textContent = p.organic ? `${p.category} · Orgánico` : p.category;
+  $('pd-name').textContent = p.name;
+  $('pd-price').replaceChildren(h('strong', {}, money(p.price)), ` / ${p.unit}`);
+  // Sin descripción propia, mostramos el texto general del negocio y cómo se vende.
+  const howSold = p.step < 1 ? `Se vende por ${p.unit}; podés pedir de a ${formatQty(p.step, p.unit)}.` : '';
+  $('pd-text').textContent = p.description || [config.genericDescription, howSold].filter(Boolean).join(' ');
+  const qty = cart[p.id] || 0;
+  const buy = [
+    qty > 0
+      ? stepper(p, 'd')
+      : h(
+          'button',
+          { type: 'button', class: 'btn btn-primary', dataset: { focusKey: `d-${p.id}-plus` }, onclick: () => setQty(p.id, p.step) },
+          'Agregar al carrito'
+        ),
+    qty > 0 &&
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn-ghost',
+          onclick: () => {
+            dialog.close();
+            openDrawer(true);
+          },
+        },
+        'Ver carrito'
+      )
+  ];
+  $('pd-buy').replaceChildren(...buy.filter(Boolean));
 }
 
 function renderShop() {
@@ -285,6 +345,7 @@ function renderCart() {
 function render() {
   renderShop();
   renderCart();
+  if ($('product-dialog').open) renderProduct();
 }
 
 function openDrawer(open) {
@@ -829,6 +890,10 @@ async function init() {
   $('club-form').addEventListener('change', setClubPayment);
   $('club-form').addEventListener('submit', submitClub);
   $('club-dialog').addEventListener('click', (e) => e.target === $('club-dialog') && $('club-dialog').close());
+
+  // Detalle del producto
+  $('pd-close').addEventListener('click', () => $('product-dialog').close());
+  $('product-dialog').addEventListener('click', (e) => e.target === $('product-dialog') && $('product-dialog').close());
 
   render();
   clubReturn();

@@ -40,6 +40,15 @@ Las instrucciones están en la pestaña **Cómo usar** de la misma planilla. En 
 - Producto nuevo: escribirlo en la primera fila vacía.
 - Los cambios tardan unos minutos en verse (Google actualiza la publicación cada ~5 minutos).
 
+## Descripción de los productos
+
+Al tocar un producto en la tienda se abre una ventana con la foto grande, el precio y un
+texto. Ese texto sale de la columna **Descripción** de la pestaña Productos. En los combos
+va ahí lo que trae, un renglón por cosa (Ctrl + Enter baja de renglón dentro de la celda).
+
+Si la celda está vacía se muestra el texto general, que se cambia en la pestaña Ajustes,
+fila **Texto para productos sin descripción**.
+
 ## Fotos
 
 En la columna Foto va el enlace de la imagen:
