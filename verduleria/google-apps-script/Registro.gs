@@ -98,7 +98,7 @@ function registrarPedido_(d) {
   var productos = (d.productos || []).slice(0, 100).map(function (p) {
     return texto_(p.cantidad, 30) + ' de ' + texto_(p.nombre, 60) + ': $ ' + numero_(p.importe);
   });
-  var fila = [new Date(), texto_(d.numero, 20), 'Nuevo', texto_(d.nombre, 80), texto_(d.telefono, 25), texto_(d.entrega, 200), texto_(d.cuando, 80), texto_(d.pago, 60), productos.join('\n'), numero_(d.subtotal), numero_(d.envio), numero_(d.total), d.socio ? 'Sí' : 'No', texto_(d.aclaraciones, 300)];
+  var fila = [new Date(), texto_(d.numero, 20), 'Nuevo', texto_(d.nombre, 80), telefono_(d.telefono), texto_(d.entrega, 200), texto_(d.cuando, 80), texto_(d.pago, 60), productos.join('\n'), numero_(d.subtotal), numero_(d.envio), numero_(d.total), d.socio ? 'Sí' : 'No', texto_(d.aclaraciones, 300)];
 
   // Pago con Mercado Pago: el total lo calcula este código con los precios de la planilla,
   // no con lo que manda el navegador.
@@ -259,6 +259,25 @@ function confirmarPago_(idPago, numeroEsperado) {
   return false;
 }
 
+/**
+ * Para diagnosticar: elegir esta función en el editor y tocar Ejecutar. Intenta crear un
+ * cobro de prueba de $ 10 (nadie lo paga) y muestra en el registro de ejecución qué
+ * contestó Mercado Pago. No muestra el token.
+ */
+function probarMercadoPago() {
+  if (!token_()) return console.log('Falta cargar la propiedad MP_ACCESS_TOKEN.');
+  console.log('El token empieza con "' + token_().slice(0, 8) + '" y tiene ' + token_().length + ' caracteres.');
+  try {
+    var prueba = mercadoPago_('post', '/checkout/preferences', {
+      items: [{ title: 'Prueba de conexión - Huerta Orgánica', quantity: 1, unit_price: 10, currency_id: MONEDA }],
+      external_reference: 'PRUEBA',
+    });
+    console.log('Mercado Pago respondió bien. Enlace de pago de prueba: ' + prueba.init_point);
+  } catch (error) {
+    console.log('Mercado Pago rechazó el pedido: ' + error.message);
+  }
+}
+
 function limpio_(valor) {
   return String(valor == null ? '' : valor).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
@@ -291,7 +310,7 @@ function olvidarWeb() {
 }
 
 function registrarSocio_(d) {
-  var fila = [new Date(), 'Pendiente de pago', '', texto_(d.nombre, 80), texto_(d.telefono, 25), texto_(d.direccion, 200), texto_(d.pago, 60)];
+  var fila = [new Date(), 'Pendiente de pago', '', texto_(d.nombre, 80), telefono_(d.telefono), texto_(d.direccion, 200), texto_(d.pago, 60)];
   agregarFila_(prepararHoja_(HOJA_SOCIOS, COLUMNAS_SOCIOS, 2, ESTADOS_SOCIO), fila);
   avisar_('Alta al Club Huerta · ' + fila[3], [
     'Nueva solicitud para el Club Huerta',
@@ -352,6 +371,11 @@ function claveTelefono_(valor) {
 function texto_(valor, maximo) {
   var t = String(valor == null ? '' : valor).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, maximo);
   return /^[=+\-@]/.test(t) ? "'" + t : t;
+}
+
+/** Un teléfono solo puede tener números, espacios y los signos + ( ) -. */
+function telefono_(valor) {
+  return String(valor == null ? '' : valor).replace(/[^\d\s+()-]/g, '').trim().slice(0, 25);
 }
 
 function numero_(valor) {
