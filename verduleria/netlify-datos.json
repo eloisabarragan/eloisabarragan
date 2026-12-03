@@ -17,7 +17,7 @@
     "Tarde (15 a 19 h)"
   ],
   "linkDePagoMercadoPago": "",
-  "registroDePedidos": "",
+  "registroDePedidos": "https://script.google.com/macros/s/AKfycbziNxJZlJKy6zO4VN262tDWrnecbR-eQyXnksO8hEOlLqDJQ2fh8ypNV0py77Ks8WZIuw/exec",
   "planillaProductos": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOvcbOuOenR6e7PhslLkbNx-ExMRfzpTxCHlRN8Ux98OhZfjtBz8HNwVVg-NspcoHMKUHlHR92tHCy/pub?gid=0&single=true&output=csv",
   "planillaAjustes": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSOvcbOuOenR6e7PhslLkbNx-ExMRfzpTxCHlRN8Ux98OhZfjtBz8HNwVVg-NspcoHMKUHlHR92tHCy/pub?gid=1001&single=true&output=csv",
   "productos": [
