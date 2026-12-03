@@ -394,17 +394,28 @@ function recordInSheet(payload) {
   }).catch(() => {});
 }
 
-// Versión estática (sin servidor): el pedido viaja completo por WhatsApp.
-function orderByWhatsApp(data) {
+// Manda el pedido al registro y espera la respuesta (hace falta para recibir el enlace de pago).
+async function sendToSheet(payload) {
+  const response = await fetch(config.ordersUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+  });
+  return response.json();
+}
+
+// Versión estática (sin servidor): el pedido se anota en el registro y sigue por
+// Mercado Pago (pago integrado) o por WhatsApp.
+async function orderByWhatsApp(data) {
   const lines = cartLines();
   const t = totals();
   // Si el negocio cargó su link de pago de Mercado Pago, quien elige tarjeta paga ahí.
-  const byLink = data.payment === 'mercadopago' && !!config.payLink;
+  const byLink = data.payment === 'mercadopago' && !!config.payLink && !config.mpCheckout;
   // Número corto para ubicar el pedido en el WhatsApp, el mail y la planilla.
   const now = new Date();
   const number = `P-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
   const when = data.date ? scheduleText(data.date, data.slot) : 'Lo antes posible';
-  recordInSheet({
+  const payload = {
     tipo: 'pedido',
     web: location.origin, // para que el registro arme el enlace de la etiqueta
     numero: number,
@@ -413,13 +424,38 @@ function orderByWhatsApp(data) {
     entrega: t.delivery === 'envio' ? data.address.trim() : 'Retiro en el local',
     cuando: when,
     pago: METHOD_LABELS[data.payment] || data.payment,
-    productos: lines.map((l) => ({ cantidad: formatQty(l.qty, l.p.unit), nombre: l.p.name, importe: Math.round(l.p.price * l.qty) })),
+    productos: lines.map((l) => ({ cantidad: formatQty(l.qty, l.p.unit), cantidadNumero: l.qty, nombre: l.p.name, importe: Math.round(l.p.price * l.qty) })),
     subtotal: t.subtotal,
     envio: t.shipping,
     total: t.total,
     socio: member,
     aclaraciones: data.notes.trim(),
-  });
+  };
+
+  // Pago integrado: el registro arma el cobro por el total y nos devuelve a dónde ir a pagar.
+  let payFailed = false;
+  if (data.payment === 'mercadopago' && config.mpCheckout) {
+    const button = $('cart-action');
+    button.disabled = true;
+    button.textContent = 'Abriendo Mercado Pago…';
+    try {
+      const answer = await sendToSheet({ ...payload, cobrar: 'mercadopago', registro: config.ordersUrl, retiro: t.delivery === 'retiro' });
+      if (/^https:\/\/[\w.-]*mercadopago\.[\w.]+\//.test(answer.pago || '')) {
+        cart = {};
+        saveCart();
+        location.href = answer.pago;
+        return;
+      }
+      payFailed = true; // el pedido quedó anotado, pero no se pudo armar el cobro
+    } catch {
+      payFailed = true;
+      recordInSheet(payload); // por si la respuesta se perdió antes de anotarlo
+    }
+    button.disabled = false;
+  } else {
+    recordInSheet(payload);
+  }
+
   const text = [
     `¡Hola ${config.store.name}! Quiero hacer este pedido (N.º ${number}):`,
     '',
@@ -440,7 +476,8 @@ function orderByWhatsApp(data) {
     .filter((l) => l !== null)
     .join('\n');
   const link = `https://wa.me/${config.store.whatsapp}?text=${encodeURIComponent(text)}`;
-  window.open(link, '_blank', 'noopener');
+  // Después de esperar a Mercado Pago el navegador ya no deja abrir ventanas solo: queda el botón.
+  if (!payFailed) window.open(link, '_blank', 'noopener');
 
   cart = {};
   saveCart();
@@ -458,12 +495,48 @@ function orderByWhatsApp(data) {
       h(
         'p',
         {},
-        byLink
+        payFailed
+          ? `No pudimos abrir Mercado Pago, pero tu pedido por ${money(t.total)} quedó anotado. Envialo por WhatsApp y te pasamos el link de pago.`
+          : byLink
           ? `Tu pedido por ${money(t.total)} ya está armado. Envialo por WhatsApp y pagá ${money(t.total)} con Mercado Pago.`
           : `Tu pedido por ${money(t.total)} ya está armado. Envialo por WhatsApp para confirmarlo y coordinar el pago.`
       ),
       h('a', { class: 'btn btn-whatsapp', href: link, target: '_blank', rel: 'noopener' }, 'Enviar pedido por WhatsApp'),
       byLink && h('a', { class: 'btn btn-primary', href: config.payLink, target: '_blank', rel: 'noopener' }, `Pagar ${money(t.total)} con Mercado Pago`),
+      h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => openDrawer(false) }, 'Seguir mirando')
+    )
+  );
+}
+
+// Al volver de pagar (…/?pago=P-1203-4821&status=approved&payment_id=…) mostramos cómo salió
+// y le pedimos al registro que confirme el pago, por si el aviso de Mercado Pago se demora.
+function paymentReturn() {
+  const params = new URLSearchParams(location.search);
+  const number = params.get('pago');
+  if (!number || !/^P-\d{4}-\d{4}$/.test(number)) return;
+  history.replaceState(null, '', location.pathname);
+  const paymentId = params.get('payment_id') || params.get('collection_id') || '';
+  const status = params.get('status') || params.get('collection_status') || '';
+  if (config.ordersUrl && /^\d{1,20}$/.test(paymentId)) {
+    fetch(`${config.ordersUrl}?pago=${encodeURIComponent(number)}&payment_id=${paymentId}`, { mode: 'no-cors' }).catch(() => {});
+  }
+  const texts = {
+    approved: ['¡Pago recibido!', 'Tu pedido está confirmado y ya lo estamos preparando. Si tenés alguna duda, escribinos.'],
+    pending: ['Tu pago está en proceso', 'Mercado Pago todavía lo está acreditando. Apenas se confirme preparamos tu pedido.'],
+    in_process: ['Tu pago está en proceso', 'Mercado Pago todavía lo está acreditando. Apenas se confirme preparamos tu pedido.'],
+  };
+  const [title, message] = texts[status] || ['No se completó el pago', 'Tu pedido quedó anotado pero sin pagar. Escribinos por WhatsApp y lo resolvemos, o volvé a hacerlo desde la tienda.'];
+  const ask = `¡Hola ${config.store.name}! Te escribo por mi pedido N.º ${number}.`;
+  openDrawer(true);
+  $('cart-empty').hidden = true;
+  $('cart-list').replaceChildren(
+    h(
+      'li',
+      { class: 'done-card' },
+      h('p', { class: 'eyebrow' }, `Pedido N.º ${number}`),
+      h('h3', {}, title),
+      h('p', {}, message),
+      h('a', { class: `btn ${texts[status] ? 'btn-ghost' : 'btn-whatsapp'}`, href: `https://wa.me/${config.store.whatsapp}?text=${encodeURIComponent(ask)}`, target: '_blank', rel: 'noopener' }, 'Escribir por WhatsApp'),
       h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => openDrawer(false) }, 'Seguir mirando')
     )
   );
@@ -759,6 +832,19 @@ async function init() {
 
   render();
   clubReturn();
+  paymentReturn();
+
+  // ¿El registro tiene Mercado Pago conectado? Si sí, el pago con tarjeta es en el momento.
+  if (config.static && config.ordersUrl) {
+    fetch(`${config.ordersUrl}?estado=1`)
+      .then((r) => r.json())
+      .then((estado) => {
+        if (estado.mercadopago !== true) return;
+        config.mpCheckout = true;
+        $('pay-mp-hint').textContent = 'Pagás ahora, en la página de Mercado Pago.';
+      })
+      .catch(() => {});
+  }
 }
 
 init();

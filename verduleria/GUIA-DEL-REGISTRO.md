@@ -28,6 +28,43 @@ Todo queda en la cuenta de Google del negocio. No tiene costo.
 En unos minutos la web empieza a anotar. Conviene hacer un pedido de prueba y confirmar
 que aparece en la pestaña Pedidos y que llega el mail.
 
+## Mercado Pago: cobro integrado
+
+Con Mercado Pago conectado, quien elige "Débito, crédito o Mercado Pago" paga en el momento
+por el total exacto del pedido. El total lo calcula el registro con los precios de la
+pestaña Productos, no con lo que manda el navegador. Cuando el pago se acredita, la columna
+**Estado del pago** del pedido pasa a "Pagado" y llega un mail "Pago recibido".
+
+Para conectarlo:
+
+1. **Conseguir el Access Token.** Con la cuenta de Mercado Pago del negocio, entrar a
+   https://www.mercadopago.com.uy/developers/panel/app, crear una aplicación (pagos online,
+   Checkout Pro) y copiar el **Access Token de producción** (empieza con `APP_USR-`).
+2. **Guardarlo en el registro.** En el editor de Apps Script: engranaje de la izquierda
+   (**Configuración del proyecto**) → abajo, **Propiedades de la secuencia de comandos** →
+   Agregar propiedad:
+   - Propiedad: `MP_ACCESS_TOKEN`
+   - Valor: el token
+   Guardar.
+
+Eso es todo: la web se da cuenta sola y empieza a cobrar. Para desconectarlo, borrar esa
+propiedad.
+
+**El token es como la clave de la cuenta.** Va solo en ese lugar. Nunca en la planilla (que
+está publicada), ni en un mail, ni en el código.
+
+Si Mercado Pago no responde o un producto no coincide con la planilla, el pedido queda
+anotado igual y el cliente ve el botón para seguir por WhatsApp.
+
+## Actualizar el código del registro
+
+Cuando cambia `Registro.gs` hay que volver a pegarlo y publicar una versión nueva:
+
+1. En el editor, borrar todo, pegar el código nuevo y guardar.
+2. Elegir `configurar` y tocar Ejecutar (si pide un permiso nuevo, aceptarlo).
+3. Implementar → **Gestionar implementaciones** → lápiz → Versión: **Nueva versión** →
+   Implementar. La dirección `/exec` no cambia.
+
 ## Uso diario
 
 **Pestaña Pedidos.** Una fila por pedido, con número, datos del cliente, dirección, para

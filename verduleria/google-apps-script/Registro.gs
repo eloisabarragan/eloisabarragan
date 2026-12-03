@@ -6,14 +6,21 @@
  * código:
  *   1. lo anota en la pestaña "Pedidos" o "Socios" de esa planilla,
  *   2. manda un mail de aviso a la dueña de la planilla (aunque lo instale otra persona),
- *   3. le responde a la web si un teléfono es de un socio al día (envío gratis).
+ *   3. le responde a la web si un teléfono es de un socio al día (envío gratis),
+ *   4. cobra con Mercado Pago: arma el pago por el total del pedido y, cuando Mercado Pago
+ *      avisa que se acreditó, marca el pedido como pagado.
+ *
+ * El Access Token de Mercado Pago NO va en este código ni en la planilla: se guarda en
+ * Configuración del proyecto → Propiedades de la secuencia de comandos, con el nombre
+ * MP_ACCESS_TOKEN.
  *
  * Puesta en marcha: ver GUIA-DEL-REGISTRO.md.
  */
 
 var HOJA_PEDIDOS = 'Pedidos';
 var HOJA_SOCIOS = 'Socios';
-var COLUMNAS_PEDIDOS = ['Fecha', 'N.º de pedido', 'Estado', 'Nombre', 'Teléfono', 'Entrega', 'Para cuándo', 'Pago', 'Productos', 'Subtotal', 'Envío', 'Total', 'Socio del Club', 'Aclaraciones', 'Etiqueta'];
+var COLUMNAS_PEDIDOS = ['Fecha', 'N.º de pedido', 'Estado', 'Nombre', 'Teléfono', 'Entrega', 'Para cuándo', 'Pago', 'Productos', 'Subtotal', 'Envío', 'Total', 'Socio del Club', 'Aclaraciones', 'Etiqueta', 'Estado del pago'];
+var MONEDA = 'UYU';
 var COLUMNAS_SOCIOS = ['Fecha de alta', 'Estado', 'Pago hasta', 'Nombre', 'Teléfono', 'Dirección', 'Pago'];
 var ESTADOS_PEDIDO = ['Nuevo', 'En preparación', 'En camino', 'Entregado', 'Cancelado'];
 var ESTADOS_SOCIO = ['Pendiente de pago', 'Activa', 'Cancelada'];
@@ -23,6 +30,7 @@ function configurar() {
   prepararHoja_(HOJA_PEDIDOS, COLUMNAS_PEDIDOS, 3, ESTADOS_PEDIDO);
   prepararHoja_(HOJA_SOCIOS, COLUMNAS_SOCIOS, 2, ESTADOS_SOCIO);
   MailApp.getRemainingDailyQuota(); // pide el permiso para mandar los mails de aviso
+  UrlFetchApp.getRequest('https://api.mercadopago.com/'); // y el permiso para hablar con Mercado Pago
 }
 
 function prepararHoja_(nombre, columnas, columnaEstado, estados) {
@@ -33,28 +41,54 @@ function prepararHoja_(nombre, columnas, columnaEstado, estados) {
     hoja.setFrozenRows(1);
     var regla = SpreadsheetApp.newDataValidation().requireValueInList(estados, true).build();
     hoja.getRange(2, columnaEstado, hoja.getMaxRows() - 1, 1).setDataValidation(regla);
+  } else if (hoja.getLastColumn() < columnas.length) {
+    // La planilla ya existía con menos columnas: agregamos los títulos que faltan.
+    var desde = hoja.getLastColumn() + 1;
+    hoja.getRange(1, desde, 1, columnas.length - desde + 1).setValues([columnas.slice(desde - 1)]).setFontWeight('bold').setBackground('#4a7332').setFontColor('#ffffff');
   }
   return hoja;
 }
 
-/** La web manda acá los pedidos y las altas al Club. */
+/** La web manda acá los pedidos y las altas al Club. Mercado Pago avisa acá los pagos. */
 function doPost(e) {
   try {
-    var datos = JSON.parse(e.postData.contents);
+    var parametros = (e && e.parameter) || {};
+    var datos = {};
+    try { datos = JSON.parse(e.postData.contents); } catch (sinCuerpo) { /* Mercado Pago a veces avisa solo por la dirección */ }
+
+    // Aviso de pago de Mercado Pago.
+    var idPago = (datos.type === 'payment' && datos.data && datos.data.id) || (parametros.topic === 'payment' && parametros.id) || (parametros.type === 'payment' && parametros['data.id']);
+    if (idPago) {
+      confirmarPago_(String(idPago), null);
+      return responder_({ ok: true });
+    }
+
     if (datos.sitio) return responder_({ ok: true }); // campo trampa: lo llenan los robots, no las personas
-    if (datos.tipo === 'pedido') registrarPedido_(datos);
-    else if (datos.tipo === 'club') registrarSocio_(datos);
-    else return responder_({ ok: false });
-    return responder_({ ok: true });
+    if (datos.tipo === 'pedido') return responder_(registrarPedido_(datos));
+    if (datos.tipo === 'club') {
+      registrarSocio_(datos);
+      return responder_({ ok: true });
+    }
+    return responder_({ ok: false });
   } catch (error) {
     console.error(error);
     return responder_({ ok: false });
   }
 }
 
-/** La web pregunta acá si un teléfono es de un socio: …/exec?telefono=099123456 */
+/**
+ * La web consulta acá:
+ *   …/exec?telefono=099123456            ¿es socio del Club?
+ *   …/exec?estado=1                      ¿está conectado Mercado Pago?
+ *   …/exec?pago=P-1203-4821&payment_id=… al volver de pagar, para confirmar el pago enseguida
+ */
 function doGet(e) {
-  var telefono = claveTelefono_(e && e.parameter && e.parameter.telefono);
+  var p = (e && e.parameter) || {};
+  if (p.estado) return responder_({ mercadopago: !!token_() });
+  if (p.pago && /^\d{1,20}$/.test(String(p.payment_id || ''))) {
+    return responder_({ pagado: confirmarPago_(String(p.payment_id), String(p.pago)) });
+  }
+  var telefono = claveTelefono_(p.telefono);
   return responder_({ socio: telefono.length >= 6 && esSocio_(telefono) });
 }
 
@@ -63,8 +97,23 @@ function registrarPedido_(d) {
     return texto_(p.cantidad, 30) + ' de ' + texto_(p.nombre, 60) + ': $ ' + numero_(p.importe);
   });
   var fila = [new Date(), texto_(d.numero, 20), 'Nuevo', texto_(d.nombre, 80), texto_(d.telefono, 25), texto_(d.entrega, 200), texto_(d.cuando, 80), texto_(d.pago, 60), productos.join('\n'), numero_(d.subtotal), numero_(d.envio), numero_(d.total), d.socio ? 'Sí' : 'No', texto_(d.aclaraciones, 300)];
+
+  // Pago con Mercado Pago: el total lo calcula este código con los precios de la planilla,
+  // no con lo que manda el navegador.
+  var cobro = null;
+  if (d.cobrar === 'mercadopago' && token_() && /^P-\d{4}-\d{4}$/.test(fila[1])) {
+    cobro = calcularCobro_(d);
+    if (cobro) {
+      fila[9] = cobro.subtotal;
+      fila[10] = cobro.envio;
+      fila[11] = cobro.total;
+      fila[12] = cobro.socio ? 'Sí' : 'No';
+    }
+  }
   var etiqueta = enlaceEtiqueta_(d, fila, productos.length ? d.productos.slice(0, 100) : []);
   fila.push(etiqueta);
+  var enlaceDePago = cobro ? crearPago_(d, fila) : '';
+  fila.push(enlaceDePago ? 'Esperando el pago (Mercado Pago)' : '');
   agregarFila_(prepararHoja_(HOJA_PEDIDOS, COLUMNAS_PEDIDOS, 3, ESTADOS_PEDIDO), fila);
   avisar_('Pedido nuevo ' + fila[1] + ' · ' + fila[3] + ' · $ ' + fila[11], [
     'Pedido ' + fila[1],
@@ -85,7 +134,131 @@ function registrarPedido_(d) {
     'TOTAL: $ ' + fila[11],
     '',
     etiqueta ? 'Imprimir etiqueta: ' + etiqueta : '',
+    enlaceDePago ? 'PAGO: el cliente fue a pagar con Mercado Pago. Te llega otro mail cuando se acredite.' : '',
   ]);
+  return { ok: true, pago: enlaceDePago };
+}
+
+// ---------- Mercado Pago ----------
+
+function token_() {
+  return PropertiesService.getScriptProperties().getProperty('MP_ACCESS_TOKEN') || '';
+}
+
+function mercadoPago_(metodo, ruta, cuerpo) {
+  var opciones = { method: metodo, headers: { Authorization: 'Bearer ' + token_() }, muteHttpExceptions: true };
+  if (cuerpo) {
+    opciones.contentType = 'application/json';
+    opciones.payload = JSON.stringify(cuerpo);
+  }
+  var respuesta = UrlFetchApp.fetch('https://api.mercadopago.com' + ruta, opciones);
+  if (respuesta.getResponseCode() >= 300) throw new Error('Mercado Pago respondió ' + respuesta.getResponseCode() + ': ' + respuesta.getContentText().slice(0, 300));
+  return JSON.parse(respuesta.getContentText());
+}
+
+/**
+ * Recalcula el pedido con los precios de la pestaña Productos y los ajustes de envío.
+ * Devuelve null si falta la pestaña o algún producto no se encuentra: en ese caso no se
+ * cobra online y el pedido sigue por WhatsApp.
+ */
+function calcularCobro_(d) {
+  var libro = SpreadsheetApp.getActiveSpreadsheet();
+  var hoja = libro.getSheetByName('Productos');
+  if (!hoja || hoja.getLastRow() < 2) return null;
+  var tabla = hoja.getDataRange().getValues();
+  var titulos = tabla[0].map(limpio_);
+  var col = function (nombre) { for (var i = 0; i < titulos.length; i++) if (titulos[i].indexOf(nombre) === 0) return i; return -1; };
+  var cNombre = col('nombre'), cPrecio = col('precio'), cVenta = col('a la venta');
+  if (cNombre < 0 || cPrecio < 0) return null;
+  var precios = {};
+  tabla.slice(1).forEach(function (f) {
+    var enVenta = cVenta < 0 || limpio_(f[cVenta]) !== 'no';
+    var precio = Math.round(Number(f[cPrecio]));
+    if (f[cNombre] && enVenta && precio > 0) precios[limpio_(f[cNombre])] = precio;
+  });
+
+  var subtotal = 0;
+  var lista = (d.productos || []).slice(0, 100);
+  if (!lista.length) return null;
+  for (var i = 0; i < lista.length; i++) {
+    var precio = precios[limpio_(lista[i].nombre)];
+    var cantidad = Number(lista[i].cantidadNumero);
+    if (!precio || !(cantidad > 0) || cantidad > 50) return null;
+    subtotal += Math.round(precio * cantidad);
+  }
+
+  var ajustes = {};
+  var hojaAjustes = libro.getSheetByName('Ajustes');
+  if (hojaAjustes) hojaAjustes.getDataRange().getValues().forEach(function (f) { ajustes[limpio_(f[0])] = f[1]; });
+  var costoEnvio = Math.round(Number(ajustes['costo de envio']));
+  var gratisDesde = Math.round(Number(ajustes['envio gratis desde']));
+  if (!(costoEnvio >= 0) || !(gratisDesde >= 0)) return null;
+  var socio = esSocio_(claveTelefono_(d.telefono));
+  var envio = d.retiro === true || socio || subtotal >= gratisDesde ? 0 : costoEnvio;
+  return { subtotal: subtotal, envio: envio, total: subtotal + envio, socio: socio };
+}
+
+/** Crea el pago en Mercado Pago y devuelve el enlace para pagar ('' si no se pudo). */
+function crearPago_(d, fila) {
+  try {
+    var web = PropertiesService.getScriptProperties().getProperty('web') || '';
+    var registro = String(d.registro || '');
+    if (!web || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(registro)) return '';
+    var vuelta = web + '/?pago=' + encodeURIComponent(fila[1]);
+    var preferencia = mercadoPago_('post', '/checkout/preferences', {
+      items: [{ title: 'Pedido ' + fila[1] + ' - Huerta Orgánica', quantity: 1, unit_price: fila[11], currency_id: MONEDA }],
+      external_reference: fila[1],
+      back_urls: { success: vuelta, pending: vuelta, failure: vuelta },
+      auto_return: 'approved',
+      notification_url: registro,
+    });
+    return /^https:\/\/[\w.-]*mercadopago\.[\w.]+\//.test(preferencia.init_point || '') ? preferencia.init_point : '';
+  } catch (error) {
+    console.error('No se pudo crear el pago: ' + error);
+    return '';
+  }
+}
+
+/**
+ * Le pregunta a Mercado Pago por un pago (no confía en el aviso) y, si está aprobado y el
+ * monto alcanza, marca el pedido como pagado. Devuelve true si el pedido queda pagado.
+ */
+function confirmarPago_(idPago, numeroEsperado) {
+  if (!token_() || !/^\d{1,20}$/.test(idPago)) return false;
+  var pago = mercadoPago_('get', '/v1/payments/' + idPago, null);
+  var numero = String(pago.external_reference || '');
+  if (numeroEsperado && numero !== numeroEsperado) return false;
+  var hoja = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_PEDIDOS);
+  if (!hoja || hoja.getLastRow() < 2) return false;
+
+  var candado = LockService.getScriptLock();
+  candado.waitLock(20000);
+  try {
+    var filas = hoja.getRange(2, 1, hoja.getLastRow() - 1, COLUMNAS_PEDIDOS.length).getValues();
+    for (var i = filas.length - 1; i >= 0; i--) {
+      if (String(filas[i][1]) !== numero) continue;
+      var celda = hoja.getRange(i + 2, COLUMNAS_PEDIDOS.length);
+      if (String(filas[i][15]).indexOf('Pagado') === 0) return true; // ya estaba anotado
+      if (pago.status === 'approved') {
+        if (Number(pago.transaction_amount) < Number(filas[i][11]) || pago.currency_id !== MONEDA) {
+          celda.setValue('REVISAR: llegó un pago de $ ' + pago.transaction_amount + ' que no coincide con el total');
+          return false;
+        }
+        celda.setValue('Pagado (Mercado Pago, pago ' + idPago + ')');
+        avisar_('Pago recibido ' + numero + ' · $ ' + filas[i][11], ['Mercado Pago acreditó el pago del pedido ' + numero + '.', '', 'Cliente: ' + filas[i][3], 'Total: $ ' + filas[i][11], 'Número de pago: ' + idPago]);
+        return true;
+      }
+      if (pago.status === 'rejected' || pago.status === 'cancelled') celda.setValue('Pago rechazado (Mercado Pago)');
+      return false;
+    }
+  } finally {
+    candado.releaseLock();
+  }
+  return false;
+}
+
+function limpio_(valor) {
+  return String(valor == null ? '' : valor).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
 
 /**
