@@ -74,6 +74,16 @@
     const m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/.exec(url);
     return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1000` : url;
   }
+  /* Video del producto: YouTube, Instagram, TikTok, Google Drive o un archivo .mp4 */
+  function videoHTML(url, title) {
+    let m;
+    const frame = src => `<iframe src="${esc(src)}" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+    if ((m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{6,})/.exec(url))) return frame(`https://www.youtube.com/embed/${m[1]}`);
+    if ((m = /instagram\.com\/(?:reel|p)\/([\w-]+)/.exec(url))) return frame(`https://www.instagram.com/p/${m[1]}/embed`);
+    if ((m = /tiktok\.com\/.*video\/(\d+)/.exec(url))) return frame(`https://www.tiktok.com/embed/v2/${m[1]}`);
+    if ((m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/.exec(url))) return frame(`https://drive.google.com/file/d/${m[1]}/preview`);
+    return `<video src="${esc(url)}" controls playsinline preload="metadata"></video>`;
+  }
   /* Ilustración para productos nuevos de la planilla que todavía no tienen foto */
   function defaultArt(p) {
     const hex = (D.colors.find(c => c.id === p.color) || {}).hex;
@@ -636,11 +646,20 @@
     const unit = () => round10(p.price * mult()) + Array.from(addons).reduce((s, a) => s + D.addons.find(x => x.id === a).price, 0);
     function paint() {
       const photos = p.imgs && p.imgs.length ? p.imgs : null;
-      const shot = v => photos ? `<img src="${esc(photoUrl(photos[v]))}" alt="${esc(p.name)} · foto ${v + 1}" loading="lazy">` : artFor(p, { mult: mult(), variant: v });
-      $('#pmMain').innerHTML = shot(view);
-      const views = photos ? photos.map((_, v) => v) : [0, 1, 2];
+      const vids = p.vids || [];
+      const nPics = photos ? photos.length : (vids.length ? 1 : 3);
+      const shot = v => v >= nPics ? null : photos ? `<img src="${esc(photoUrl(photos[v]))}" alt="${esc(p.name)} · foto ${v + 1}" loading="lazy">` : artFor(p, { mult: mult(), variant: v });
+      const views = Array.from({ length: nPics + vids.length }, (_, v) => v);
+      const key = view + '|' + (photos || view >= nPics ? '' : mult());
+      if ($('#pmMain').dataset.k !== key) {
+        $('#pmMain').dataset.k = key;
+        $('#pmMain').classList.toggle('pm__main--video', view >= nPics);
+        $('#pmMain').innerHTML = view >= nPics ? videoHTML(vids[view - nPics], p.name) : shot(view);
+      }
       $('#pmThumbs').hidden = views.length < 2;
-      $('#pmThumbs').innerHTML = views.map(v => `<button class="pm__thumb" data-view="${v}" aria-pressed="${v === view}" aria-label="Foto ${v + 1}">${shot(v)}</button>`).join('');
+      $('#pmThumbs').innerHTML = views.map(v => v >= nPics
+        ? `<button class="pm__thumb pm__thumb--video" data-view="${v}" aria-pressed="${v === view}" aria-label="Video ${v - nPics + 1}"><span>▶</span></button>`
+        : `<button class="pm__thumb" data-view="${v}" aria-pressed="${v === view}" aria-label="Foto ${v + 1}">${shot(v)}</button>`).join('');
       $('#pmPrice').innerHTML = `${money(unit())}${p.oldPrice && size === D.sizes[0].id ? `<s>${money(p.oldPrice)}</s><span class="save">Ahorrás ${money(p.oldPrice - p.price)}</span>` : ''}`;
       $('#pmAdd').disabled = left(p) < 1;
       $('#pmAdd').innerHTML = soldOut(p) ? 'Agotado' : left(p) < 1 ? 'Ya está todo en tu carrito' : `${icon('bag')}Agregar · ${money(unit() * qty)}`;
@@ -653,7 +672,7 @@
       if (v) { view = +v.dataset.view; paint(); return; }
       const q = e.target.closest('[data-pq]');
       if (q) { qty = Math.max(1, Math.min(20, left(p), qty + +q.dataset.pq)); paint(); return; }
-      if (e.target.closest('#pmMain')) $('#pmMain').classList.toggle('zoom');
+      if (e.target.closest('#pmMain') && !$('#pmMain').classList.contains('pm__main--video')) $('#pmMain').classList.toggle('zoom');
     };
     $('#pmAddons').onchange = e => { e.target.checked ? addons.add(e.target.value) : addons.delete(e.target.value); paint(); };
     $('#pmAdd').onclick = () => {
@@ -1283,6 +1302,10 @@
   const badgeText = v => typeof v === 'number' ? (Math.abs(v) <= 1 ? `${Math.round(v * 100)}%` : String(v)) : (String(v ?? '').trim() || null);
   function normalizeRow(row) {
     const r = normalizeRow0(row);
+    const links = s => String(s ?? '').split(/[\s,;]+/).map(x => x.trim()).filter(x => /^https?:\/\//i.test(x));
+    const isVid = u => /youtu\.?be|instagram\.com\/(reel|p)\/|tiktok\.com|\.(mp4|webm|mov)(\?|$)/i.test(u);
+    r.vids = r.imgs.filter(isVid).concat(links(row.video)).slice(0, 4);
+    r.imgs = r.imgs.filter(u => !isVid(u));
     r.img = r.imgs[0] || null;
     return r;
   }

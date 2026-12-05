@@ -28,7 +28,7 @@ const HOJA_PORTADA = 'Portada', COL_PORTADA = ['dato', 'valor'];
 const HOJA_TEXTOS = 'Textos', HOJA_PREGUNTAS = 'Preguntas', HOJA_SUSCRIPCIONES = 'Suscripciones';
 const COL_PREGUNTAS = ['pregunta', 'respuesta', 'activo'];
 const COL_SUSCRIPCIONES = ['plan', 'frecuencia', 'precio', 'incluye', 'destacado', 'activo'];
-const COL_PRODUCTOS = ['id', 'nombre', 'categoria', 'precio', 'precio_anterior', 'stock', 'activo', 'descripcion', 'composicion', 'ocasiones', 'color', 'etiqueta', 'entrega_hoy', 'foto', 'orden'];
+const COL_PRODUCTOS = ['id', 'nombre', 'categoria', 'precio', 'precio_anterior', 'stock', 'activo', 'descripcion', 'composicion', 'ocasiones', 'color', 'etiqueta', 'entrega_hoy', 'foto', 'orden', 'video'];
 const COL_PEDIDOS = ['id', 'fecha', 'estado', 'pago', 'total', 'cliente', 'email', 'telefono', 'destinatario', 'tel_destinatario', 'tipo_entrega', 'fecha_entrega', 'franja', 'direccion', 'barrio', 'indicaciones', 'dedicatoria', 'firma', 'anonimo', 'productos', 'subtotal', 'descuento', 'cupon', 'envio', 'mp_pago_id', 'actualizado', 'items_json'];
 const NOMBRE_TIENDA = 'FlorLatte';
 const MP_API = 'https://api.mercadopago.com';
@@ -59,9 +59,12 @@ function instalar() {
   if (!prod) prod = ss.insertSheet(HOJA_PRODUCTOS);
   if (prod.getLastRow() === 0) {
     prod.appendRow(COL_PRODUCTOS);
-    if (SEMILLA.length) prod.getRange(2, 1, SEMILLA.length, COL_PRODUCTOS.length).setValues(SEMILLA);
+    if (SEMILLA.length) prod.getRange(2, 1, SEMILLA.length, SEMILLA[0].length).setValues(SEMILLA);
   }
-  formatear(prod, COL_PRODUCTOS.length);
+  // Planillas que ya existían: se agregan al final las columnas nuevas (ej. "video") sin tocar nada más
+  const cabProd = prod.getRange(1, 1, 1, Math.max(1, prod.getLastColumn())).getValues()[0].map(function (c) { return String(c).trim().toLowerCase(); });
+  COL_PRODUCTOS.forEach(function (k) { if (cabProd.indexOf(k) < 0) { cabProd.push(k); prod.getRange(1, cabProd.length).setValue(k); } });
+  formatear(prod, cabProd.length);
   const siNo = SpreadsheetApp.newDataValidation().requireValueInList(['sí', 'no'], true).setAllowInvalid(false).build();
   prod.getRange(2, COL_PRODUCTOS.indexOf('activo') + 1, 500, 1).setDataValidation(siNo);
   prod.getRange(2, COL_PRODUCTOS.indexOf('entrega_hoy') + 1, 500, 1).setDataValidation(siNo);
