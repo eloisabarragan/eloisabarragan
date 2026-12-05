@@ -70,6 +70,12 @@ Cada fila es una zona: `zona` (ej. Zona E), `barrios` (separados por coma), `pre
 
 En la columna `foto` de Productos se pueden pegar varios links (separados por coma o uno por renglón, hasta 8). La primera es la de la tienda; al abrir el producto se ven todas en la galería.
 
+## Todo editable
+
+- **Todos los textos**: cada texto de la web (sale del diccionario de `floreria/js/i18n.js`) con columnas `texto nuevo`, `en inglés`, `en portugués`. Vacío = sin cambio; `(ocultar)` = no se muestra.
+- **Secciones**: `mostrar` sí/no por sección (oculta también el link del menú).
+- **Ajustes**: nombre, WhatsApp y su mensaje, Instagram, email, logo, colores (principal, acento, fondo), hora límite y recargo de entrega en el día (el recargo también lo usa el script al cobrar).
+
 ## Otras partes de la web que se editan desde la planilla
 
 Las crea **FlorLatte → Instalar o reparar hojas** (si ya existen, no las toca). Para sacar algo, poné `no` en `activo`. Los cambios se ven al recargar la web.

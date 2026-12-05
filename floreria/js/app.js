@@ -218,7 +218,7 @@
   // Si algún texto dice "antes de las 14:00", la entrega en el día se corta a esa hora
   function cutoffFrom(texts) {
     const m = texts.map(t => /antes de las (\d{1,2})/i.exec(t)).find(Boolean);
-    if (m && +m[1] >= 6 && +m[1] <= 22 && +m[1] !== C.sameDayCutoffHour) { C.sameDayCutoffHour = +m[1]; renderCutoff(); return true; }
+    if (m && !C.cutoffFromSettings && +m[1] >= 6 && +m[1] <= 22 && +m[1] !== C.sameDayCutoffHour) { C.sameDayCutoffHour = +m[1]; renderCutoff(); return true; }
     return false;
   }
   function renderHero(h) {
@@ -848,7 +848,7 @@
       C.email ? `<li>${icon('mail')}<span>${esc(C.email)}</span></li>` : '',
       `<li>${icon('instagram')}<a href="https://www.instagram.com/${esc(C.instagram)}/" target="_blank" rel="noopener">@${esc(C.instagram)}</a></li>`
     ].join('');
-    if (wa) $('#whatsapp').href = `https://wa.me/${wa}?text=${encodeURIComponent(`¡Hola ${C.storeName}! Quiero hacer un pedido 🌷`)}`;
+    if (wa) $('#whatsapp').href = `https://wa.me/${wa}?text=${encodeURIComponent(C.waMsg || `¡Hola ${C.storeName}! Quiero hacer un pedido 🌷`)}`;
     else $('#whatsapp').hidden = true;
     $('#year').textContent = new Date().getFullYear();
   }
@@ -1371,12 +1371,58 @@
     state.cart.forEach(i => { if (i.kind === 'custom' && i.build) i.unit = D.builderFlowers.reduce((s, f) => s + f.price * ((i.build.items[f.type] || {}).qty || 0), 0) + (D.builderBase ?? 350); });
   }
   const LOCAL_OCC = D.occasions.slice();
+  // Hoja "Ajustes": contacto, logo, colores y reglas de entrega en el día
+  function applySettings(a) {
+    const has = k => a[k] !== undefined && String(a[k]).trim() !== '';
+    ['whatsapp', 'instagram', 'storeName'].forEach(k => { if (has(k)) C[k] = String(a[k]).trim(); });
+    if (a.whatsapp !== undefined) C.whatsapp = String(a.whatsapp).trim();
+    if (a.email !== undefined) C.email = String(a.email).trim();
+    if (has('waMsg')) C.waMsg = String(a.waMsg).trim();
+    const h = Number(a.cutoffHour);
+    if (has('cutoffHour') && h >= 0 && h <= 23) { C.sameDayCutoffHour = Math.floor(h); C.cutoffFromSettings = true; }
+    const x = Number(String(a.sameDayExtra ?? '').replace(/[^\d.]/g, ''));
+    if (has('sameDayExtra') && x >= 0) C.sameDayExtra = Math.round(x);
+    if (has('logo')) {
+      const src = photoUrl(String(a.logo).trim());
+      $$('.logo__img').forEach(img => { img.src = src; });
+      const hero = $('.hero__frame img'); if (hero && /logo-florlatte/.test(hero.getAttribute('src'))) hero.src = src;
+      $$('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(l => { l.href = src; });
+    }
+    if (has('storeName')) $$('.logo__word').forEach(el => { el.textContent = C.storeName; });
+    const hex = v => /^#[0-9a-f]{6}$/i.test(String(v || '').trim()) ? String(v).trim() : null;
+    const vars = [];
+    if (hex(a.colorMain)) vars.push(`--green:${hex(a.colorMain)}`, `--band:${A.shade(hex(a.colorMain), -0.12)}`, `--band-line:${A.shade(hex(a.colorMain), 0.12)}`);
+    if (hex(a.colorAccent)) vars.push(`--accent:${hex(a.colorAccent)}`);
+    if (hex(a.colorBg)) vars.push(`--bg:${hex(a.colorBg)}`);
+    let st = $('#sheetColors');
+    if (!st) { st = document.createElement('style'); st.id = 'sheetColors'; document.head.appendChild(st); }
+    const css = vars.join(';');
+    st.textContent = css ? `@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){${css}}} :root[data-theme="light"]{${css}}` : '';
+    renderFooter(); renderAtelier(); renderCutoff();
+  }
+  // Hoja "Secciones": se puede ocultar cualquier parte de la página (y su link del menú)
+  const SECTION_SEL = {
+    'franja de avisos': '.announce', 'portada': '.hero', 'destacados': '.perks', 'ocasiones': '#ocasiones', 'tienda': '#tienda',
+    'arma tu ramo': '#arma-tu-ramo', 'suscripciones': '#suscripcion', 'significado de las flores': '#significados',
+    'el local': '#atelier', 'preguntas frecuentes': '#preguntas', 'boton de whatsapp': '#whatsapp'
+  };
+  function applySections(map) {
+    Object.keys(map).forEach(k => {
+      const sel = SECTION_SEL[normTxt(k)];
+      if (!sel || map[k]) return;
+      $$(sel).forEach(el => { el.hidden = true; el.style.display = 'none'; });
+      if (sel.startsWith('#')) $$(`a[href="${sel}"]`).forEach(a => { (a.closest('.footer li') || a).hidden = true; });
+    });
+  }
   async function loadRemoteProducts() {
     if (DEMO || !API) return;
     try {
-      const { products: rows, zones, payments, sizes, addons, builder: bld, occasions, perks, hero, texts, faqs, plans } = await planilla({ action: 'products' });
+      const { products: rows, zones, payments, sizes, addons, builder: bld, occasions, perks, hero, texts, faqs, plans, overrides, sections, settings } = await planilla({ action: 'products' });
+      if (settings) applySettings(settings);
       applySheetContent({ sizes, addons, bld, occasions, perks, texts, faqs, plans });
       if (hero) renderHero(hero);
+      if (sections) applySections(sections);
+      if (Array.isArray(overrides) && window.FL_I18N && window.FL_I18N.setOverrides) window.FL_I18N.setOverrides(overrides);
       if (payments) { state.payments = Object.assign({ card: true, paypal: false, rate: null }, payments); if (!state.payments.paypal && co.pay === 'paypal') co.pay = 'mp'; }
       if (Array.isArray(zones) && zones.length) state.zones = zones.filter(z => z && z.name && z.price >= 0);
       const products = (rows || []).map(normalizeRow).filter(p => p.id && p.name && p.price > 0 && p.active).sort((a, b) => a.order - b.order);

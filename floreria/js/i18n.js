@@ -658,12 +658,27 @@
     return null;
   }
 
+  // Textos cambiados por la florería en la hoja "Todos los textos" (tienen prioridad sobre lo de fábrica)
+  const OVR = { es: new Map(), en: new Map(), pt: new Map() };
+  const HIDE = /^\(ocultar\)$/i;
+  function setOverrides(rows) {
+    Object.keys(OVR).forEach(k => OVR[k].clear());
+    (rows || []).forEach(r => {
+      if (!r || !r.o) return;
+      const k = ws(r.o), val = v => (HIDE.test(ws(v)) ? '' : v);
+      if (r.es) OVR.es.set(k, val(r.es)).set(keyOf(k), val(r.es));
+      ['en', 'pt'].forEach(l => { const v = r[l] || r.es; if (v) OVR[l].set(k, val(v)).set(keyOf(k), val(v)); });
+    });
+    if (document.body) { document.title = t(document.__esTitle ?? document.title); apply(document.body); }
+  }
+
   let lang = 'es';
   function t(s, ctx) {
-    if (lang === 'es' || s == null) return s;
+    if (s == null || (lang === 'es' && !OVR.es.size)) return s;
     const str = String(s), core = ws(str);
     if (!core) return str;
-    const out = trCore(core, DICT[lang], 0, ctx);
+    let out = OVR[lang].size ? trCore(core, OVR[lang], 0, ctx) : null;
+    if (out == null && lang !== 'es') out = trCore(core, DICT[lang], 0, ctx);
     if (out == null) return str;
     return str.match(/^\s*/)[0] + out + str.match(/\s*$/)[0];
   }
@@ -727,17 +742,18 @@
     document.documentElement.lang = l;
     if (document.__esTitle === undefined) document.__esTitle = document.title;
     document.title = t(document.__esTitle);
+    
     apply(document.body);
     document.dispatchEvent(new CustomEvent('fl:lang', { detail: l }));
   }
 
   lang = initial();
-  root.FL_I18N = { t, setLang, get lang() { return lang; }, get locale() { return LANGS[lang].locale; }, langs: LANGS };
+  root.FL_I18N = { t, setLang, setOverrides, get lang() { return lang; }, get locale() { return LANGS[lang].locale; }, langs: LANGS };
 
   function start() {
     // Primero se observa la página (así se traduce lo que la tienda redibuja al cambiar de idioma)
     new MutationObserver(list => {
-      if (busy || lang === 'es') return;
+      if (busy || (lang === 'es' && !OVR.es.size)) return;
       for (const m of list) {
         if (m.type === 'childList') m.addedNodes.forEach(apply);
         else if (m.type === 'characterData') apply(m.target);
