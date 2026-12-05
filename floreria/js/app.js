@@ -612,7 +612,7 @@
         <div class="pm__price" id="pmPrice"></div>
         <p class="pm__desc">${esc(p.desc)}</p>
         <p class="pm__stems">${esc(p.stems)}</p>
-        ${isPlant ? '' : `<div><p class="opt-title"><span>Tamaño</span></p><div class="sizes" id="pmSizes">${D.sizes.map(s => `<button class="size" data-size="${s.id}" aria-pressed="${s.id === size}"><strong>${esc(s.name)}</strong><span>${esc(s.note || '')}</span><em>${money(round10(p.price * s.mult))}</em></button>`).join('')}</div></div>`}
+        ${isPlant || D.sizes.length < 2 ? '' : `<div><p class="opt-title"><span>Tamaño</span></p><div class="sizes" id="pmSizes">${D.sizes.map(s => `<button class="size" data-size="${s.id}" aria-pressed="${s.id === size}"><strong>${esc(s.name)}</strong><span>${esc(s.note || '')}</span><em>${money(round10(p.price * s.mult))}</em></button>`).join('')}</div></div>`}
         <div${D.addons.length ? '' : ' hidden'}><p class="opt-title"><span>Completá el regalo</span><span>opcional</span></p><div class="addons" id="pmAddons">${D.addons.map(a => `<label class="addon"><span class="check"><input type="checkbox" value="${esc(a.id)}"></span>${esc(a.name)}<span>+${money(a.price)}</span></label>`).join('')}</div></div>
         <div class="pm__buy">
           <div class="qty"><button data-pq="-1" aria-label="Menos">${icon('minus')}</button><output id="pmQty">1</output><button data-pq="1" aria-label="Más">${icon('plus')}</button></div>

@@ -44,6 +44,7 @@ function onOpen() {
     .addItem('Tipo de cambio de PayPal', 'cargarCambioPayPal')
     .addItem('Ver configuración', 'verConfiguracion')
     .addItem('Enviar email de prueba', 'emailDePrueba')
+    .addItem('Quitar textos y condiciones de ejemplo', 'quitarEjemplos')
     .addSeparator()
     .addItem('Instalar o reparar hojas', 'instalar')
     .addToUi();
@@ -115,6 +116,44 @@ function instalar() {
   if (destacado) destacado.getRange(2, COL_SUSCRIPCIONES.indexOf('destacado') + 1, 100, 1).setDataValidation(siNo);
 
   console.log('Listo. Los avisos de compra llegan a: ' + props.getProperty('EMAIL_AVISOS'));
+}
+
+// Apaga o vacía SOLO lo que sigue igual al ejemplo que vino con la tienda.
+// Lo que la florería ya escribió o cambió no se toca.
+function quitarEjemplos() {
+  const ui = SpreadsheetApp.getUi();
+  const ok = ui.alert('Quitar ejemplos',
+    'Se van a apagar los textos, condiciones y precios de EJEMPLO que nunca se cambiaron (destacados, avisos, preguntas, suscripciones, tamaños, extras y textos de entrega).\n\nLo que ustedes ya escribieron o modificaron NO se toca. ¿Seguimos?', ui.ButtonSet.YES_NO);
+  if (ok !== ui.Button.YES) return;
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let n = 0;
+  const igual = function (a, b) { return normTxt(a) === normTxt(b); };
+  // Hojas con columna "activo": se pone "no" en las filas idénticas al ejemplo
+  [[HOJA_DESTACADOS, SEMILLA_DESTACADOS.filter(function (r) { return !/^pago seguro/i.test(r[0]); }), [0, 1]], [HOJA_PREGUNTAS, SEMILLA_PREGUNTAS, [0, 1]], [HOJA_SUSCRIPCIONES, SEMILLA_SUSCRIPCIONES, [0, 2, 3]],
+   [HOJA_EXTRAS, SEMILLA_EXTRAS, [0, 1]], [HOJA_TAMANOS, SEMILLA_TAMANOS.slice(1), [0, 2]]].forEach(function (x) {
+    const h = ss.getSheetByName(x[0]);
+    if (!h || h.getLastRow() < 2) return;
+    const datos = leerFilas(h), col = datos.cab.indexOf('activo');
+    if (col < 0) return;
+    datos.filas.forEach(function (f) {
+      const fila = datos.cab.map(function (k) { return f[k]; });
+      const esEjemplo = x[1].some(function (sem) { return x[2].every(function (i) { return igual(fila[i], sem[i]); }); });
+      if (esEjemplo && estaActivo(fila[col])) { h.getRange(f._fila, col + 1).setValue('no'); n++; }
+    });
+  });
+  // Hojas dato/valor: se vacía el valor si sigue igual al ejemplo
+  const vaciar = { };
+  vaciar[HOJA_PORTADA] = SEMILLA_PORTADA.filter(function (r) { return /^aviso/i.test(r[0]) && !/todos los d/i.test(r[1]); });
+  vaciar[HOJA_TEXTOS] = SEMILLA_TEXTOS.filter(function (r) { return /^(cartel de entrega|entrega en la ficha|tarjeta en la ficha|cuidados \(ramos|garant)/i.test(normTxt(r[0])); });
+  Object.keys(vaciar).forEach(function (nombre) {
+    const h = ss.getSheetByName(nombre);
+    if (!h || h.getLastRow() < 2) return;
+    leerFilas(h).filas.forEach(function (f) {
+      const sem = vaciar[nombre].filter(function (r) { return igual(r[0], f.dato) && igual(r[1], f.valor); })[0];
+      if (sem && txt(f.valor)) { h.getRange(f._fila, 2).setValue(''); n++; }
+    });
+  });
+  ui.alert('Listo: se quitaron ' + n + ' textos o condiciones de ejemplo.\n\nRevisen igual los precios de la hoja "Arma tu ramo": también eran de ejemplo.');
 }
 
 function formatear(hoja, cols) {
