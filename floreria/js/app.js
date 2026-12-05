@@ -5,7 +5,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const LOC = () => (window.FL_I18N ? window.FL_I18N.locale : 'es');
   const FEAT = Object.assign({ suscripcion: true, resenas: true, newsletter: true }, (window.FLORLATTE.config || {}).features || {});
-  const hasCoupons = () => Object.keys(window.FLORLATTE.config.coupons || {}).length > 0;
+  // Cupones: los de la hoja "Cupones" se validan contra la planilla (los códigos no se publican en la web)
+  const hasCoupons = () => window.FLORLATTE.config.couponsOn === true || Object.keys(window.FLORLATTE.config.coupons || {}).length > 0;
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
   /* ---------- Utilidades ---------- */
@@ -511,9 +512,12 @@
     }
     return { subtotal, discount, shipping, shippingKnown, total: Math.max(0, subtotal - discount + shipping), count: state.cart.reduce((s, i) => s + i.qty, 0) };
   }
-  function applyCoupon(code, msgEl) {
-    code = (code || '').trim().toUpperCase();
+  async function applyCoupon(code, msgEl) {
+    code = (code || '').trim().toUpperCase().replace(/\s+/g, '');
     if (!code) return false;
+    if (!C.coupons[code] && C.couponsOn && API && !DEMO) {
+      try { const r = await planilla({ action: 'coupon', code }); if (r && r.coupon) C.coupons[code] = r.coupon; } catch (e) { /* sin conexión: se avisa abajo */ }
+    }
     if (C.coupons[code]) {
       state.coupon = code; saveCart();
       toast('Cupón aplicado', C.coupons[code].label, { icon: 'gift' });
@@ -524,14 +528,16 @@
   }
   function couponBlock(id) {
     if (!hasCoupons()) return '';
+    if (state.coupon && !C.coupons[state.coupon]) state.coupon = null;
     if (state.coupon) return `<div class="coupon-msg ok">${icon('check')} Cupón <b>${state.coupon}</b> aplicado · ${C.coupons[state.coupon].label} <button class="remove" data-rmcoupon>Quitar</button></div>`;
     return `<form class="coupon" data-coupon><label class="visually-hidden" for="${id}">Código de descuento</label><input id="${id}" placeholder="Código de descuento" autocomplete="off"><button class="btn btn--ghost btn--sm" type="submit">Aplicar</button></form><p class="coupon-msg" aria-live="polite"></p>`;
   }
-  document.addEventListener('submit', e => {
+  document.addEventListener('submit', async e => {
     const f = e.target.closest('[data-coupon]'); if (!f) return;
     e.preventDefault();
-    applyCoupon(f.querySelector('input').value, f.nextElementSibling);
-    if (!$('#checkout').hidden) renderCheckout();
+    const ok = await applyCoupon(f.querySelector('input').value, f.nextElementSibling);
+    if (ok) renderCart();
+    if (ok && !$('#checkout').hidden) renderCheckout();
   });
   document.addEventListener('click', e => {
     if (e.target.closest('[data-rmcoupon]')) { state.coupon = null; saveCart(); if (!$('#checkout').hidden) renderCheckout(); }
@@ -807,31 +813,33 @@
 
   /* ---------- Significados ---------- */
   function renderMeanings() {
-    $('#meanings').innerHTML = D.meanings.map((m, i) => `<button class="meaning" role="listitem" data-m="${i}" aria-pressed="${i === 0}" aria-label="${m.name}">${miniFlower(m.type, m.color)}</button>`).join('');
-    showMeaning(0);
+    $('#meanings').innerHTML = D.meanings.map((m, i) => `<button class="meaning" role="listitem" data-m="${i}" aria-pressed="${i === 0}" aria-label="${esc(m.name)}">${miniFlower(m.type, m.color)}</button>`).join('');
+    if (D.meanings.length) showMeaning(0); else $('#meaningCard').innerHTML = '';
   }
   function showMeaning(i) {
     const m = D.meanings[i];
-    $('#meaningCard').innerHTML = `<strong>${m.name}</strong><p>${m.text}</p>`;
+    $('#meaningCard').innerHTML = `<strong>${esc(m.name)}</strong><p>${esc(m.text)}</p>`;
     $$('#meanings .meaning').forEach((b, j) => b.setAttribute('aria-pressed', i === j));
   }
   $('#meanings').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) showMeaning(+b.dataset.m); });
 
   /* ---------- Reseñas ---------- */
+  let revTimer = null;
   function renderReviews() {
+    if (!D.testimonials || !D.testimonials.length) { $('#reviews').innerHTML = ''; return; }
     $('#reviews').innerHTML = D.testimonials.map(t => `
       <figure class="review"><span class="stars" aria-label="${t.stars} estrellas">${stars(t.stars)}</span>
         <blockquote>“${esc(t.text)}”</blockquote>
-        <footer><span class="avatar">${t.name[0]}</span><div><strong>${esc(t.name)}</strong><span>Compró ${esc(t.product)}</span></div></footer>
+        <footer><span class="avatar">${esc(t.name[0])}</span><div><strong>${esc(t.name)}</strong>${t.product ? `<span>Compró ${esc(t.product)}</span>` : ''}</div></footer>
       </figure>`).join('');
     const r = $('#reviews');
     const step = dir => { const w = r.querySelector('.review').offsetWidth + 20; const max = r.scrollWidth - r.clientWidth; r.scrollTo({ left: dir > 0 && r.scrollLeft >= max - 4 ? 0 : r.scrollLeft + dir * w }); };
     $('#revPrev').onclick = () => step(-1);
     $('#revNext').onclick = () => step(1);
-    let paused = false;
-    r.addEventListener('pointerenter', () => { paused = true; });
-    r.addEventListener('pointerleave', () => { paused = false; });
-    setInterval(() => { if (!paused && !document.hidden && $('#checkout').hidden) step(1); }, 6500);
+    r.onpointerenter = () => { r.dataset.paused = '1'; };
+    r.onpointerleave = () => { r.dataset.paused = ''; };
+    clearInterval(revTimer);
+    revTimer = setInterval(() => { if (!r.dataset.paused && !document.hidden && $('#checkout').hidden && r.querySelector('.review')) step(1); }, 6500);
   }
 
   /* ---------- FAQ, footer, newsletter ---------- */
@@ -861,18 +869,34 @@
     ].join('');
     $('#mapsLink').href = C.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(C.address + ', ' + C.city);
   }
+  // Cupón de bienvenida: el código que ponga la florería en Ajustes (tiene que existir en la hoja Cupones)
+  const welcome = { code: '', label: '', pct: 0 };
+  function setWelcome(code, cp) {
+    Object.assign(welcome, { code: code || '', label: cp ? cp.label : '', pct: cp && cp.type === 'percent' ? cp.value : 0 });
+    if (cp) C.coupons[code] = cp;
+    const title = $('.newsletter__title'), btn = $('#newsForm button');
+    if (title) title.textContent = welcome.pct ? `${welcome.pct}% off en tu primera compra` : welcome.code ? `${welcome.label} en tu primera compra` : 'Sumate al club FlorLatte';
+    if (btn) btn.textContent = welcome.pct ? `Quiero mi ${welcome.pct}%` : 'Suscribirme';
+    const wt = $('#welcomeTitle');
+    if (wt && welcome.code) wt.innerHTML = `Tu primer ramo con <em>${esc(welcome.pct ? welcome.pct + '% off' : welcome.label)}</em>`;
+    const wc = $('#welcomeCode');
+    if (wc && welcome.code) wc.innerHTML = `${esc(welcome.code)} <span data-icon="copy"></span>`;
+    hydrateIcons();
+  }
   $('#newsForm').addEventListener('submit', e => {
     e.preventDefault();
     const v = $('#newsEmail').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { toast('Revisá tu email', 'Escribilo con el formato nombre@dominio.com', { icon: 'info' }); $('#newsEmail').focus(); return; }
     $('#newsEmail').value = '';
     store.set('welcomed', true);
-    toast('¡Bienvenida al club!', 'Tu código: BIENVENIDA15 (15% off)', { icon: 'gift', ms: 7000, action: 'Aplicar', onAction: () => applyCoupon('BIENVENIDA15') });
+    if (API && !DEMO) planilla(null, { action: 'newsletter', email: v }).catch(() => {});
+    if (welcome.code) toast('¡Bienvenida al club!', `Tu código: ${welcome.code} (${welcome.label})`, { icon: 'gift', ms: 7000, action: 'Aplicar', onAction: () => applyCoupon(welcome.code) });
+    else toast('¡Gracias por sumarte!', 'Te vamos a escribir con las novedades.', { icon: 'gift' });
   });
 
   /* ---------- Pop-up de bienvenida ---------- */
   function maybeWelcome() {
-    if (!FEAT.newsletter) return;
+    if (!FEAT.newsletter || !welcome.code) return;
     if (store.get('welcomed', false)) return;
     if (document.body.classList.contains('locked')) { setTimeout(maybeWelcome, 8000); return; }
     store.set('welcomed', true);
@@ -880,8 +904,9 @@
     openModal('welcome');
   }
   $('#welcomeCode').addEventListener('click', () => {
-    applyCoupon('BIENVENIDA15');
-    if (navigator.clipboard) navigator.clipboard.writeText('BIENVENIDA15').catch(() => {});
+    if (!welcome.code) return closeLayers();
+    applyCoupon(welcome.code);
+    if (navigator.clipboard) navigator.clipboard.writeText(welcome.code).catch(() => {});
     closeLayers();
   });
 
@@ -1371,6 +1396,7 @@
     state.cart.forEach(i => { if (i.kind === 'custom' && i.build) i.unit = D.builderFlowers.reduce((s, f) => s + f.price * ((i.build.items[f.type] || {}).qty || 0), 0) + (D.builderBase ?? 350); });
   }
   const LOCAL_OCC = D.occasions.slice();
+  const hide = sel => $$(sel).forEach(el => { (el.closest('.footer li') || el).hidden = true; });
   // Hoja "Ajustes": contacto, logo, colores y reglas de entrega en el día
   function applySettings(a) {
     const has = k => a[k] !== undefined && String(a[k]).trim() !== '';
@@ -1406,7 +1432,11 @@
     'arma tu ramo': '#arma-tu-ramo', 'suscripciones': '#suscripcion', 'significado de las flores': '#significados',
     'el local': '#atelier', 'preguntas frecuentes': '#preguntas', 'boton de whatsapp': '#whatsapp'
   };
-  function applySections(map) {
+  function applySections(map, has = {}) {
+    // Reseñas y Newsletter vienen apagadas de fábrica: se prenden con "sí" (reseñas, solo si hay alguna cargada)
+    const on = (sel, yes) => $$(sel).forEach(el => { el.hidden = !yes; el.style.display = yes ? '' : 'none'; });
+    if ('resenas' in map) on('.section--reviews', map.resenas && has.reviews);
+    if ('newsletter' in map) { FEAT.newsletter = !!map.newsletter; on('.newsletter', map.newsletter); }
     Object.keys(map).forEach(k => {
       const sel = SECTION_SEL[normTxt(k)];
       if (!sel || map[k]) return;
@@ -1417,11 +1447,20 @@
   async function loadRemoteProducts() {
     if (DEMO || !API) return;
     try {
-      const { products: rows, zones, payments, sizes, addons, builder: bld, occasions, perks, hero, texts, faqs, plans, overrides, sections, settings } = await planilla({ action: 'products' });
+      const { products: rows, zones, payments, sizes, addons, builder: bld, occasions, perks, hero, texts, faqs, plans, overrides, sections, settings, reviews, coupons, meanings, wraps } = await planilla({ action: 'products' });
       if (settings) applySettings(settings);
+      if (coupons !== undefined && coupons !== null) { C.couponsOn = !!coupons; C.coupons = {}; }
+      if (settings && settings.welcomeCoupon && C.couponsOn) {
+        const code = String(settings.welcomeCoupon).trim().toUpperCase().replace(/\s+/g, '');
+        planilla({ action: 'coupon', code }).then(r => { if (r && r.coupon) { setWelcome(code, r.coupon); renderCart(); } }).catch(() => {});
+      }
+      if (Array.isArray(reviews)) { D.testimonials = reviews; renderReviews(); }
+      if (Array.isArray(meanings) && meanings.length) { D.meanings = meanings; renderMeanings(); }
+      else if (Array.isArray(meanings)) { D.meanings = []; hide('#significados, a[href="#significados"]'); }
+      if (Array.isArray(wraps) && wraps.length) { D.wraps = wraps; if (!wraps.some(w => w.id === builder.wrap)) builder.wrap = wraps[0].id; renderBuilder(); }
       applySheetContent({ sizes, addons, bld, occasions, perks, texts, faqs, plans });
       if (hero) renderHero(hero);
-      if (sections) applySections(sections);
+      if (sections) applySections(sections, { reviews: Array.isArray(reviews) && reviews.length > 0 });
       if (Array.isArray(overrides) && window.FL_I18N && window.FL_I18N.setOverrides) window.FL_I18N.setOverrides(overrides);
       if (payments) { state.payments = Object.assign({ card: true, paypal: false, rate: null }, payments); if (!state.payments.paypal && co.pay === 'paypal') co.pay = 'mp'; }
       if (Array.isArray(zones) && zones.length) state.zones = zones.filter(z => z && z.name && z.price >= 0);
@@ -1484,7 +1523,6 @@
   setTimeout(maybeWelcome, 25000);
 
   // Secciones apagadas en config.features: se sacan de la página
-  const hide = sel => $$(sel).forEach(el => { (el.closest('.footer li') || el).hidden = true; });
   if (!FEAT.suscripcion) hide('#suscripcion, a[href="#suscripcion"]');
   if (!FEAT.resenas) { hide('.section--reviews'); $$('#sort option[value="rating"]').forEach(o => { o.disabled = true; o.hidden = true; }); }
   if (!FEAT.newsletter) hide('.newsletter');

@@ -29,6 +29,11 @@ const HOJA_TEXTOS = 'Textos', HOJA_PREGUNTAS = 'Preguntas', HOJA_SUSCRIPCIONES =
 const HOJA_TODOS = 'Todos los textos', COL_TODOS = ['texto original', 'texto nuevo', 'en inglés', 'en portugués'];
 const HOJA_SECCIONES = 'Secciones', COL_SECCIONES = ['sección', 'mostrar'];
 const HOJA_AJUSTES = 'Ajustes';
+const HOJA_RESENAS = 'Reseñas', COL_RESENAS = ['nombre', 'texto', 'producto', 'estrellas', 'activo'];
+const HOJA_CUPONES = 'Cupones', COL_CUPONES = ['código', 'tipo', 'valor', 'activo'];
+const HOJA_NEWSLETTER = 'Newsletter', COL_NEWSLETTER = ['email', 'fecha'];
+const HOJA_SIGNIFICADOS = 'Significados', COL_SIGNIFICADOS = ['flor', 'color', 'significado', 'activo'];
+const HOJA_PAPELES = 'Papeles', COL_PAPELES = ['papel', 'color', 'activo'];
 const COL_PREGUNTAS = ['pregunta', 'respuesta', 'activo'];
 const COL_SUSCRIPCIONES = ['plan', 'frecuencia', 'precio', 'incluye', 'destacado', 'activo'];
 const COL_PRODUCTOS = ['id', 'nombre', 'categoria', 'precio', 'precio_anterior', 'stock', 'activo', 'descripcion', 'composicion', 'ocasiones', 'color', 'etiqueta', 'entrega_hoy', 'foto', 'orden', 'video'];
@@ -144,6 +149,24 @@ function instalar() {
     [420, 420, 260, 260].forEach(function (w, i) { todos.setColumnWidth(i + 1, w); });
   }
   formatear(todos, COL_TODOS.length);
+  [[HOJA_SIGNIFICADOS, COL_SIGNIFICADOS, SEMILLA_SIGNIFICADOS], [HOJA_PAPELES, COL_PAPELES, SEMILLA_PAPELES],
+   [HOJA_RESENAS, COL_RESENAS, []], [HOJA_CUPONES, COL_CUPONES, []], [HOJA_NEWSLETTER, COL_NEWSLETTER, []]].forEach(function (x) {
+    let h = ss.getSheetByName(x[0]);
+    if (!h) h = ss.insertSheet(x[0]);
+    if (h.getLastRow() === 0) {
+      h.appendRow(x[1]);
+      if (x[2].length) h.getRange(2, 1, x[2].length, x[1].length).setValues(x[2]);
+    }
+    formatear(h, x[1].length);
+    if (x[1].indexOf('activo') >= 0) h.getRange(2, x[1].indexOf('activo') + 1, 100, 1).setDataValidation(siNo);
+  });
+  const tipos = SpreadsheetApp.newDataValidation().requireValueInList(['porcentaje', 'envío gratis'], true).setAllowInvalid(false).build();
+  ss.getSheetByName(HOJA_CUPONES).getRange(2, 2, 100, 1).setDataValidation(tipos);
+  // Planillas instaladas antes: se suman las filas nuevas (sin tocar las que ya están)
+  [[aj, SEMILLA_AJUSTES], [sec, SEMILLA_SECCIONES]].forEach(function (x) {
+    const h = x[0], ya = leerFilas(h).filas.map(function (f) { return normTxt(f[Object.keys(f)[1]]); });
+    x[1].forEach(function (fila) { if (ya.indexOf(normTxt(fila[0])) < 0) { h.appendRow(fila); ya.push(normTxt(fila[0])); } });
+  });
   const destacado = ss.getSheetByName(HOJA_SUSCRIPCIONES);
   if (destacado) destacado.getRange(2, COL_SUSCRIPCIONES.indexOf('destacado') + 1, 100, 1).setDataValidation(siNo);
 
@@ -243,7 +266,13 @@ function doGet(e) {
       const r = reglas();
       return salida({ products: leerProductos(), zones: leerZonas(), sizes: r.desdePlanilla.sizes ? r.sizes : null, addons: r.desdePlanilla.addons ? r.addons : null,
         builder: r.desdePlanilla.flowers ? { flowers: r.flowers, base: r.base } : null, occasions: leerOcasiones(), perks: leerDestacados(), hero: leerPortada(), texts: leerTextos(), faqs: leerPreguntas(),
-        plans: r.desdePlanilla.plans ? r.plans : null, overrides: leerTodos(), sections: leerSecciones(), settings: leerAjustes(), payments: { card: !!PropertiesService.getScriptProperties().getProperty('MP_ACCESS_TOKEN'), paypal: payPalActivo(), rate: payPalActivo() ? pp.rate : null } });
+        plans: r.desdePlanilla.plans ? r.plans : null, overrides: leerTodos(), sections: leerSecciones(), settings: leerAjustes(),
+        reviews: leerResenas(), coupons: cuponesWeb(), meanings: leerSignificados(), wraps: r.desdePlanilla.wraps ? r.wraps : null, payments: { card: !!PropertiesService.getScriptProperties().getProperty('MP_ACCESS_TOKEN'), paypal: payPalActivo(), rate: payPalActivo() ? pp.rate : null } });
+    }
+    if (q.action === 'coupon') {
+      const cps = leerCupones() || TIENDA.config.coupons || {};
+      const code = String(q.code || '').toUpperCase().replace(/\s+/g, '').slice(0, 30);
+      return salida({ coupon: cps[code] || null });
     }
     if (q.action === 'order') {
       if (q.payment_id && /^\d+$/.test(q.payment_id)) { try { syncPago(q.payment_id); } catch (err) { console.error(err); } }
@@ -262,6 +291,7 @@ function doPost(e) {
     let body = {};
     try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (x) { body = {}; }
     if (body.action === 'crearPedido') return salida(nuevoPedido(body));
+    if (body.action === 'newsletter') return salida(sumarNewsletter(body.email));
     // Aviso de PayPal (IPN): se confirma con PayPal antes de creer nada
     if (q.txn_id && q.payment_status) {
       try { procesarIPN(e); } catch (err) { console.error(err); }
@@ -471,7 +501,8 @@ const COLORES = {
   'rojo': '#b3122e', 'bordo': '#7a1f2b', 'rosa': '#f4a6b8', 'rosa claro': '#fbe7ea', 'rosado': '#f4a6b8', 'rosa palido': '#fbe7ea',
   'fucsia': '#e86a92', 'rosa fuerte': '#e86a92', 'magenta': '#c7365f', 'blanco': '#fdfbf6', 'crema': '#f4f1ea', 'marfil': '#f4f1ea',
   'durazno': '#f7b59a', 'salmon': '#ff7f6a', 'coral': '#ff7f6a', 'naranja': '#f08a24', 'amarillo': '#f5c518', 'lila': '#b7a6e0',
-  'violeta': '#9a7fd1', 'morado': '#7b4fa0', 'celeste': '#8fb3e0', 'azul': '#5b7fc7', 'verde': '#7fb069', 'negro': '#2c2a2e'
+  'violeta': '#9a7fd1', 'morado': '#7b4fa0', 'celeste': '#8fb3e0', 'azul': '#5b7fc7', 'verde': '#7fb069', 'negro': '#2c2a2e',
+  'kraft': '#d9c2a3', 'marron': '#a47551', 'beige': '#efe2d6', 'salvia': '#c9d8c5', 'gris': '#b9b4b0', 'dorado': '#c9a15b', 'rosa empolvado': '#f1d3d9'
 };
 function leerColores(v) {
   return String(v === undefined || v === null ? '' : v).split(/[,;\/\n]|\sy\s/).map(function (c) {
@@ -527,6 +558,15 @@ function reglas() {
       fl.push({ type: idUnico(usados[dibujo] ? slug(nombre) : dibujo, usados), art: dibujo, name: nombre, price: Math.round(precio), colors: colores.length ? colores : ['#f4a6b8'] });
     });
     if (fl.length) { r.flowers = fl; r.base = base; r.desdePlanilla.flowers = true; }
+  }
+  r.wraps = TIENDA.wraps;
+  const pa = leerHoja(HOJA_PAPELES);
+  if (pa) {
+    const usados = {};
+    const w = pa.filter(function (f) { return txt(f.papel) && estaActivo(f.activo); }).map(function (f) {
+      return { id: idUnico(slug(f.papel), usados), name: txt(f.papel, 40), hex: (leerColores(f.color)[0] || '#d9c2a3') };
+    });
+    if (w.length) { r.wraps = w; r.desdePlanilla.wraps = true; }
   }
   r.plans = TIENDA.plans;
   const su = leerHoja(HOJA_SUSCRIPCIONES);
@@ -603,7 +643,8 @@ function leerSecciones() {
 }
 const CLAVES_AJUSTES = [['whatsapp', 'whatsapp'], ['mensaje de whatsapp', 'waMsg'], ['instagram', 'instagram'], ['email', 'email'], ['logo', 'logo'],
   ['nombre de la tienda', 'storeName'], ['color principal', 'colorMain'], ['color de acento', 'colorAccent'], ['color de fondo', 'colorBg'],
-  ['hora limite', 'cutoffHour'], ['recargo', 'sameDayExtra']];
+  ['hora limite', 'cutoffHour'], ['recargo', 'sameDayExtra'], ['cupon de bienvenida', 'welcomeCoupon'],
+  ['asunto del mail', 'mailSubject'], ['mensaje del mail', 'mailIntro'], ['firma de los mails', 'mailSign']];
 function leerAjustes() {
   const filas = leerHoja(HOJA_AJUSTES);
   if (!filas) return null;
@@ -620,6 +661,45 @@ function recargoHoy() {
   const a = leerAjustes();
   const v = a && a.sameDayExtra !== undefined && a.sameDayExtra !== '' ? aNumero(a.sameDayExtra) : null;
   return v !== null && v >= 0 ? Math.round(v) : (TIENDA.config.sameDayExtra || 0);
+}
+function leerResenas() {
+  const filas = leerHoja(HOJA_RESENAS);
+  if (!filas) return null;
+  return filas.filter(function (f) { return txt(f.nombre) && txtLargo(f.texto) && estaActivo(f.activo); }).map(function (f) {
+    const e = aNumero(f.estrellas);
+    return { name: txt(f.nombre, 60), text: txtLargo(f.texto, 600), product: txt(f.producto, 80), stars: e === null ? 5 : Math.max(1, Math.min(5, Math.round(e))) };
+  });
+}
+// Cupones activos: { CODIGO: { type: 'percent' | 'shipping', value, label } } o null si no hay hoja
+function leerCupones() {
+  const filas = leerHoja(HOJA_CUPONES);
+  if (!filas) return null;
+  const out = {};
+  filas.forEach(function (f) {
+    const codigo = txt(f['código'], 30).toUpperCase().replace(/\s+/g, '');
+    if (!codigo || !estaActivo(f.activo)) return;
+    if (normTxt(f.tipo).indexOf('envio') === 0) { out[codigo] = { type: 'shipping', value: 0, label: 'Envío gratis' }; return; }
+    const v = porcentaje(f.valor);
+    if (v > 0 && v <= 100) out[codigo] = { type: 'percent', value: v, label: v + '% de descuento' };
+  });
+  return out;
+}
+// A la web solo le decimos SI hay cupones (para mostrar el casillero); los códigos se validan de a uno
+function cuponesWeb() { const c = leerCupones(); return c === null ? null : Object.keys(c).length > 0; }
+function leerSignificados() {
+  const filas = leerHoja(HOJA_SIGNIFICADOS);
+  if (!filas) return null;
+  return filas.filter(function (f) { return txt(f.flor) && estaActivo(f.activo); }).map(function (f) {
+    return { type: dibujoDe(f.flor), color: leerColores(f.color)[0] || '#f4a6b8', name: txt(f.flor, 60), text: txtLargo(f.significado, 300) };
+  });
+}
+function sumarNewsletter(email) {
+  const e = txt(email, 200).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) return { error: 'Revisá tu email.' };
+  const h = hoja(HOJA_NEWSLETTER);
+  const ya = leerFilas(h).filas.some(function (f) { return normTxt(f.email) === e; });
+  if (!ya) h.appendRow([e, ahora()]);
+  return { ok: true };
 }
 function leerDestacados() {
   const d = leerHoja(HOJA_DESTACADOS);
@@ -681,7 +761,7 @@ function calcular(items, cupon, metodo, zona, cat, zonas, fecha, R) {
         if (!n) return;
         tallos += n; suma += n * f.price; partes.push(n + ' ' + f.name.toLowerCase());
       });
-      const papel = TIENDA.wraps.filter(function (w) { return w.id === b.wrap; })[0] || TIENDA.wraps[0];
+      const papel = R.wraps.filter(function (w) { return w.id === b.wrap; })[0] || R.wraps[0];
       if (tallos < 3) { errores.push('Tu ramo personalizado necesita al menos 3 tallos.'); return; }
       const unit = suma + R.base;
       lineas.push({ kind: 'custom', id: 'custom', name: 'Ramo de autor (armado por el cliente)', opts: partes.join(', ') + ' · papel ' + papel.name.toLowerCase(), qty: qty, unit: unit, total: unit * qty });
@@ -699,7 +779,8 @@ function calcular(items, cupon, metodo, zona, cat, zonas, fecha, R) {
   });
   const subtotal = lineas.reduce(function (s, l) { return s + l.total; }, 0);
   const codigo = String(cupon || '').trim().toUpperCase();
-  const cp = codigo && C.coupons[codigo] ? C.coupons[codigo] : null;
+  const cps = leerCupones() || C.coupons;
+  const cp = codigo && cps[codigo] ? cps[codigo] : null;
   const descuento = cp && cp.type === 'percent' ? redondear10(subtotal * cp.value / 100) : 0;
   const m = metodo === 'pickup' ? 'pickup' : 'delivery';
   let envio = 0, zonaOk = null;
@@ -958,12 +1039,17 @@ function filaEmail(etiqueta, valor) {
   if (valor === '' || valor === undefined || valor === null) return '';
   return '<tr><td style="padding:6px 12px 6px 0;color:#7a6266;vertical-align:top;white-space:nowrap">' + esc(etiqueta) + '</td><td style="padding:6px 0;color:#3b1d23">' + esc(valor).replace(/\n/g, '<br>') + '</td></tr>';
 }
+function ajusteMail(clave, porDefecto) {
+  let a = null;
+  try { a = leerAjustes(); } catch (e) { a = null; }
+  return a && a[clave] ? a[clave] : porDefecto;
+}
 function plantilla(titulo, intro, filasHtml) {
   return '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#3b1d23">' +
     '<h2 style="font-family:Georgia,serif;font-weight:normal;color:#6b2433;margin:0 0 6px">' + esc(titulo) + '</h2>' +
     '<p style="margin:0 0 18px;color:#7a6266">' + intro + '</p>' +
     '<table style="border-collapse:collapse;font-size:14px;width:100%">' + filasHtml + '</table>' +
-    '<p style="margin-top:24px;color:#b44a62;font-family:Georgia,serif;font-style:italic">' + NOMBRE_TIENDA + ' · Donde laten las flores</p></div>';
+    '<p style="margin-top:24px;color:#b44a62;font-family:Georgia,serif;font-style:italic">' + esc(ajusteMail('mailSign', NOMBRE_TIENDA + ' · Donde laten las flores')) + '</p></div>';
 }
 
 function avisarTienda(p, asunto) {
@@ -988,13 +1074,13 @@ function confirmarCliente(p) {
   const transferencia = p.pago === 'transferencia';
   const intro = transferencia
     ? 'Recibimos tu pedido. ' + esc(p.nota_pago || 'Te mandamos los datos para transferir por WhatsApp.') + ' Apenas lo confirmemos empezamos a prepararlo.'
-    : 'Recibimos tu pago y ya estamos preparando tus flores. Te avisamos cuando salgan a reparto.';
+    : esc(ajusteMail('mailIntro', 'Recibimos tu pago y ya estamos preparando tus flores. Te avisamos cuando salgan a reparto.'));
   const html = plantilla('¡Gracias, ' + String(p.cliente).split(' ')[0] + '!', intro,
     filaEmail('Pedido', p.id) + filaEmail('Productos', p.productos) + filaEmail('Total', plata(p.total)) +
     filaEmail('Entrega', p.tipo_entrega) + filaEmail('Día', p.fecha_entrega) + filaEmail('Franja', p.franja) +
     filaEmail('Para', p.destinatario) + filaEmail('Dirección', [p.direccion, p.barrio].filter(String).join(' · ')));
   const para = PropertiesService.getScriptProperties().getProperty('EMAIL_AVISOS');
-  const opts = { to: p.email, subject: 'Tu pedido ' + p.id + ' en ' + NOMBRE_TIENDA, htmlBody: html, name: NOMBRE_TIENDA };
+  const opts = { to: p.email, subject: ajusteMail('mailSubject', 'Tu pedido {pedido} en ' + NOMBRE_TIENDA).replace(/\{pedido\}/gi, p.id), htmlBody: html, name: NOMBRE_TIENDA };
   if (para) opts.replyTo = para;
   MailApp.sendEmail(opts);
 }
@@ -1282,12 +1368,27 @@ const SEMILLA_AJUSTES = [
   ["Color de acento (detalles)", "#b44a62"],
   ["Color de fondo", "#f6efe9"],
   ["Hora límite para entrega en el día (0 a 23)", 16],
-  ["Recargo por entrega en el día ($)", 20]
+  ["Recargo por entrega en el día ($)", 20],
+  ["Cupón de bienvenida (código de la hoja Cupones; vacío = sin cupón)", ""],
+  ["Asunto del mail al cliente ({pedido} = número de pedido)", "Tu pedido {pedido} en FlorLatte"],
+  ["Mensaje del mail al cliente", "Recibimos tu pago y ya estamos preparando tus flores. Te avisamos cuando salgan a reparto."],
+  ["Firma de los mails", "FlorLatte · Donde laten las flores"]
 ];
 const SEMILLA_SECCIONES = [
   ["Franja de avisos", "sí"], ["Portada", "sí"], ["Destacados", "sí"], ["Ocasiones", "sí"], ["Tienda", "sí"],
   ["Arma tu ramo", "sí"], ["Suscripciones", "sí"], ["Significado de las flores", "sí"], ["El local", "sí"],
-  ["Preguntas frecuentes", "sí"], ["Botón de WhatsApp", "sí"]
+  ["Preguntas frecuentes", "sí"], ["Botón de WhatsApp", "sí"], ["Reseñas", "no"], ["Newsletter", "no"]
+];
+const SEMILLA_SIGNIFICADOS = [
+  ["Rosa roja", "rojo", "Amor apasionado y admiración profunda.", "sí"],
+  ["Girasol", "amarillo", "Alegría, lealtad y buena energía.", "sí"],
+  ["Peonía", "rosa", "Prosperidad, romance y matrimonio feliz.", "sí"],
+  ["Lilium blanco", "blanco", "Pureza, paz y acompañamiento.", "sí"],
+  ["Tulipán", "coral", "Amor perfecto y nuevos comienzos.", "sí"],
+  ["Hortensia", "celeste", "Gratitud sincera y comprensión.", "sí"]
+];
+const SEMILLA_PAPELES = [
+  ["Kraft", "#d9c2a3", "sí"], ["Seda marfil", "#f5efe6", "sí"], ["Rosa empolvado", "#f1d3d9", "sí"], ["Salvia", "#c9d8c5", "sí"], ["Noche", "#2c2a2e", "sí"]
 ];
 const SEMILLA_TODOS = [
   ["▸ Encabezado, navegación y generales","","",""],

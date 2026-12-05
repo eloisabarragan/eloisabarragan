@@ -74,7 +74,14 @@ En la columna `foto` de Productos se pueden pegar varios links (separados por co
 
 - **Todos los textos**: cada texto de la web (sale del diccionario de `floreria/js/i18n.js`) con columnas `texto nuevo`, `en inglés`, `en portugués`. Vacío = sin cambio; `(ocultar)` = no se muestra.
 - **Secciones**: `mostrar` sí/no por sección (oculta también el link del menú).
-- **Ajustes**: nombre, WhatsApp y su mensaje, Instagram, email, logo, colores (principal, acento, fondo), hora límite y recargo de entrega en el día (el recargo también lo usa el script al cobrar).
+- **Ajustes**: nombre, WhatsApp y su mensaje, Instagram, email, logo, colores (principal, acento, fondo), hora límite y recargo de entrega en el día (el recargo también lo usa el script al cobrar), cupón de bienvenida, y asunto, mensaje y firma del mail que recibe el cliente (`{pedido}` = número de pedido).
+- **Cupones**: `código`, `tipo` (porcentaje / envío gratis), `valor` (ej. 10) y `activo`. Si la hoja tiene al menos un cupón activo aparece el casillero "Código de descuento". La web no publica los códigos: los consulta de a uno al script, que también los aplica al cobrar.
+- **Newsletter**: se prende en Secciones. Cada email que se suscribe queda en la hoja `Newsletter` (sin repetidos). Si en Ajustes hay un cupón de bienvenida, la web lo ofrece (y aparece el pop-up de bienvenida); si no, solo agradece.
+- **Reseñas**: `nombre`, `texto`, `producto` (opcional), `estrellas` (1 a 5) y `activo`. Se prende en Secciones y se muestra solo si hay alguna cargada. Viene vacía: cargar solo reseñas reales.
+- **Significados**: la sección "Significado de las flores" (`flor`, `color`, `significado`, `activo`).
+- **Papeles**: los papeles de "Arma tu ramo" (`papel`, `color` con nombre o código #, `activo`).
+
+Al correr **Instalar o reparar hojas** sobre una planilla anterior se suman las hojas nuevas y las filas nuevas de Ajustes y Secciones; lo que ya estaba no se toca.
 
 ## Otras partes de la web que se editan desde la planilla
 
