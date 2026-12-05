@@ -74,7 +74,7 @@ En la columna `foto` de Productos se pueden pegar varios links (separados por co
 
 - **Todos los textos**: cada texto de la web (sale del diccionario de `floreria/js/i18n.js`) con columnas `texto nuevo`, `en inglés`, `en portugués`. Vacío = sin cambio; `(ocultar)` = no se muestra.
 - **Secciones**: `mostrar` sí/no por sección (oculta también el link del menú).
-- **Ajustes**: nombre, WhatsApp y su mensaje, Instagram, email, logo, colores (principal, acento, fondo), hora límite y recargo de entrega en el día (el recargo también lo usa el script al cobrar), cupón de bienvenida, y asunto, mensaje y firma del mail que recibe el cliente (`{pedido}` = número de pedido).
+- **Ajustes**: nombre, WhatsApp y su mensaje, Instagram, email, logo, colores (principal, acento, fondo), recargo opcional por entrega en el día (también lo usa el script al cobrar; 0 = sin recargo), cupón de bienvenida, y asunto, mensaje y firma del mail que recibe el cliente (`{pedido}` = número de pedido).
 - **Cupones**: `código`, `tipo` (porcentaje / envío gratis), `valor` (ej. 10) y `activo`. Si la hoja tiene al menos un cupón activo aparece el casillero "Código de descuento". La web no publica los códigos: los consulta de a uno al script, que también los aplica al cobrar.
 - **Newsletter**: se prende en Secciones. Cada email que se suscribe queda en la hoja `Newsletter` (sin repetidos). Si en Ajustes hay un cupón de bienvenida, la web lo ofrece (y aparece el pop-up de bienvenida); si no, solo agradece.
 - **Reseñas**: `nombre`, `texto`, `producto` (opcional), `estrellas` (1 a 5) y `activo`. Se prende en Secciones y se muestra solo si hay alguna cargada. Viene vacía: cargar solo reseñas reales.
@@ -95,7 +95,9 @@ Las crea **FlorLatte → Instalar o reparar hojas** (si ya existen, no las toca)
 - **Tamaños**: `tamaño`, `detalle` (el textito de abajo) y `aumento %` sobre el precio del producto (0 = precio de la foto, 35 = 35 % más). El primero es el que viene marcado.
 - **Extras**: los "Completá el regalo", con `extra` y `precio`.
 - **Ocasiones**: `ocasion` y `foto` (opcional, link de Drive como en Productos; sin foto se usa un dibujo). En la hoja Productos, la columna `ocasiones` usa estos nombres.
-- **Destacados**: los cartelitos de arriba (`titulo` y `texto`). Si uno dice "antes de las 14:00", la entrega en el día se corta a esa hora.
+- **Destacados**: los cartelitos de arriba (`titulo` y `texto`).
+
+**Entregas coordinadas**: `coordinated: true` en `data.js`. No hay hora límite ni cuenta regresiva; el día se elige en el checkout y el horario es opcional (se coordina después por WhatsApp). "Instalar o reparar hojas" borra la fila "Hora límite" de Ajustes y apaga los textos de ejemplo que la nombraban.
 
 Los precios se vuelven a calcular en el script con estas hojas: lo que se cobra siempre coincide con lo que se ve. Los textos que escribe la clienta se muestran tal cual en inglés y portugués (solo se traducen los de fábrica).
 

@@ -191,7 +191,7 @@
   function initAnnounce() {
     const msgs = [
       C.freeShippingFrom > 0 ? `Envío gratis en compras desde <b>${money(C.freeShippingFrom)}</b>` : 'Envíos a domicilio o <b>retiro sin costo</b> en el atelier',
-      `Pedí antes de las ${cutoffTxt()} y <b>llega hoy</b>`,
+      C.coordinated ? 'Coordinamos <b>cada entrega</b> con vos' : `Pedí antes de las ${cutoffTxt()} y <b>llega hoy</b>`,
       'Entregas <b>todos los días</b>, también domingos',
       'Tarjeta con dedicatoria <b>de regalo</b> en cada pedido'
     ];
@@ -218,6 +218,7 @@
   const rich = (t, tag) => esc(t).replace(/\*([^*]+)\*/g, `<${tag}>$1</${tag}>`);
   // Si algún texto dice "antes de las 14:00", la entrega en el día se corta a esa hora
   function cutoffFrom(texts) {
+    if (C.coordinated) return false;
     const m = texts.map(t => /antes de las (\d{1,2})/i.exec(t)).find(Boolean);
     if (m && !C.cutoffFromSettings && +m[1] >= 6 && +m[1] <= 22 && +m[1] !== C.sameDayCutoffHour) { C.sameDayCutoffHour = +m[1]; renderCutoff(); return true; }
     return false;
@@ -237,7 +238,9 @@
     }
     if (Array.isArray(h.avisos)) { cutoffFrom(h.avisos); setAnnounce(h.avisos.map(a => rich(a, 'b'))); }
   }
+  // Entregas coordinadas con el cliente: no hay hora límite ni cuenta regresiva
   function sameDayInfo(now = new Date()) {
+    if (C.coordinated) return { open: true, ms: Infinity };
     const cutoff = new Date(now); cutoff.setHours(C.sameDayCutoffHour, 0, 0, 0);
     const open = now < cutoff;
     return { open, ms: cutoff - now };
@@ -245,7 +248,8 @@
   function renderCutoff() {
     const { open, ms } = sameDayInfo();
     const el = $('#cutoff');
-    el.hidden = TX.cutoffPill === '';
+    el.hidden = TX.cutoffPill === '' || (C.coordinated && isAuto(TX.cutoffPill));
+    if (C.coordinated && isAuto(TX.cutoffPill)) return;
     if (!isAuto(TX.cutoffPill)) { if (TX.cutoffPill) el.innerHTML = `<span class="pulse"></span>${rich(TX.cutoffPill, 'strong')}`; return; }
     if (open) {
       const h = Math.floor(ms / 3.6e6), m = Math.floor((ms % 3.6e6) / 6e4);
@@ -399,7 +403,7 @@
       <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de' : 'Agregar a'} favoritos">${icon('heart')}</button>
       <div class="card__body">
         <div class="card__row"><h3 class="card__name" data-open="${p.id}">${esc(p.name)}</h3><span class="price">${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}${money(p.price)}</span></div>
-        <div class="card__meta">${starsHTML(p)}${p.sameDay && !soldOut(p) ? `<span class="tag-today">${icon('zap')}Llega hoy</span>` : ''}${isLow(p) ? `<span class="low">Quedan ${p.stock}</span>` : ''}</div>
+        <div class="card__meta">${starsHTML(p)}${p.sameDay && !C.coordinated && !soldOut(p) ? `<span class="tag-today">${icon('zap')}Llega hoy</span>` : ''}${isLow(p) ? `<span class="low">Quedan ${p.stock}</span>` : ''}</div>
       </div>
     </article>`;
   }
@@ -637,7 +641,7 @@
         </div>
         <div class="pm__notes">
           ${p.sameDay
-            ? (isAuto(TX.pmSameDay) ? `<div>${icon('zap')}<span>${sameDayInfo().open ? 'Pedilo ahora y <b>llega hoy</b>' : 'Llega <b>mañana</b> a primera hora'}</span></div>` : TX.pmSameDay ? `<div>${icon('zap')}<span>${rich(TX.pmSameDay, 'b')}</span></div>` : '')
+            ? (isAuto(TX.pmSameDay) && C.coordinated ? `<div>${icon('zap')}<span>Coordinamos <b>día y horario</b> de entrega con vos</span></div>` : isAuto(TX.pmSameDay) ? `<div>${icon('zap')}<span>${sameDayInfo().open ? 'Pedilo ahora y <b>llega hoy</b>' : 'Llega <b>mañana</b> a primera hora'}</span></div>` : TX.pmSameDay ? `<div>${icon('zap')}<span>${rich(TX.pmSameDay, 'b')}</span></div>` : '')
             : (TX.pmOther === undefined ? `<div>${icon('truck')}<span>Entrega en 24 a 48 h</span></div>` : TX.pmOther ? `<div>${icon('truck')}<span>${rich(TX.pmOther, 'b')}</span></div>` : '')}
           ${TX.pmCard === undefined ? `<div>${icon('card')}<span>Tarjeta con dedicatoria incluida</span></div>` : TX.pmCard ? `<div>${icon('card')}<span>${rich(TX.pmCard, 'b')}</span></div>` : ''}
           ${soldOut(p) ? `<div>${icon('info')}<span class="low">Agotado por ahora. Escribinos y te avisamos cuando vuelva.</span></div>` : isLow(p) ? `<div>${icon('info')}<span class="low">¡Últimas ${p.stock} unidades!</span></div>` : ''}
@@ -1002,7 +1006,7 @@
           <select id="co-zone"><option value="">Elegí el barrio…</option>${barrioOptions().map(o => `<option value="${esc(o.name)}" ${normTxt(o.name) === normTxt(co.zone) ? 'selected' : ''}>${esc(o.name)} · ${freeShip ? 'Gratis' : money(o.zone.price)}</option>`).join('')}</select>
           <span class="err">Elegí el barrio de entrega.</span><span class="hint">${C.sameDayExtra ? `Si la entrega es para hoy se suman ${money(C.sameDayExtra)}. ` : ''}¿Tu barrio no está? Escribinos por WhatsApp y lo coordinamos.</span></div>
       </fieldset>
-      <fieldset class="fieldset"><legend>Franja horaria</legend>
+      <fieldset class="fieldset"><legend>${C.coordinated ? 'Horario preferido (opcional)' : 'Franja horaria'}</legend>${C.coordinated ? '<p class="hint">Después de la compra te escribimos para coordinar el día y el horario de entrega.</p>' : ''}
         <div class="slots">${SLOTS.map(s => { const k = s.join('–'); const dis = slotDisabled(s, day); if (dis && co.slot === k) co.slot = null; return `<button type="button" class="slot" data-slot="${k}" aria-pressed="${co.slot === k}" ${dis ? 'disabled' : ''}>${k}</button>`; }).join('')}</div>
         <p class="coupon-msg err" id="slotErr" hidden>Elegí una franja horaria para continuar.</p>
       </fieldset>` : ''}
@@ -1132,7 +1136,7 @@
     });
     if (co.step === 1 && co.method === 'delivery') {
       if (!zoneByName(co.zone)) { const z = $('#co-zone'); z.closest('.field').classList.add('invalid'); if (ok) z.focus(); ok = false; }
-      if (!co.slot) { $('#slotErr').hidden = false; ok = false; }
+      if (!co.slot && !C.coordinated) { $('#slotErr').hidden = false; ok = false; }
     }
     return ok;
   }
@@ -1192,7 +1196,7 @@
   function whenText() {
     const day = deliveryDays().find(d => d.iso === co.date);
     const when = day ? (day.today ? 'Hoy' : day.d.toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' })) : (co.date || '');
-    return co.method === 'pickup' ? `${when}, retiro en el local` : `${when}, ${co.slot || ''}`;
+    return co.method === 'pickup' ? `${when}, retiro en el local` : `${when}, ${co.slot || 'horario a coordinar'}`;
   }
 
   // Pantalla final según el estado del pedido (también al volver de Mercado Pago)
@@ -1405,7 +1409,7 @@
     if (a.email !== undefined) C.email = String(a.email).trim();
     if (has('waMsg')) C.waMsg = String(a.waMsg).trim();
     const h = Number(a.cutoffHour);
-    if (has('cutoffHour') && h >= 0 && h <= 23) { C.sameDayCutoffHour = Math.floor(h); C.cutoffFromSettings = true; }
+    if (!C.coordinated && has('cutoffHour') && h >= 0 && h <= 23) { C.sameDayCutoffHour = Math.floor(h); C.cutoffFromSettings = true; }
     const x = Number(String(a.sameDayExtra ?? '').replace(/[^\d.]/g, ''));
     if (has('sameDayExtra') && x >= 0) C.sameDayExtra = Math.round(x);
     if (has('logo')) {
@@ -1498,6 +1502,7 @@
   $('#wishBtn').addEventListener('click', () => openDrawer('wishlist'));
   $('#menuBtn').addEventListener('click', () => openDrawer('mobileNav'));
 
+  if (C.coordinated) { const sw = $('#fSameDay'); if (sw) sw.closest('label').hidden = true; }
   hydrateIcons();
   initLang();
   initTheme();

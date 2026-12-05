@@ -30,6 +30,7 @@ const DATA = {
       { name: "18 de Mayo", price: 220, barrios: ["18 de Mayo"] },
       { name: "Progreso", price: 380, barrios: ["Progreso"] }
     ],
+    coordinated: true,              // las entregas se coordinan con el cliente (sin hora límite)
     sameDayCutoffHour: 16,          // pedidos antes de esta hora se entregan hoy
     whatsapp: '+598 97 204 598',    // número con código de país (vacío = se oculta el botón)
     email: '',                      // opcional
@@ -240,7 +241,7 @@ const DATA = {
 
   faqs: [
     { q: '¿Hacen ramos de novia?', a: 'Sí, es una de nuestras especialidades. Escribinos con al menos 3 semanas de anticipación: coordinamos una charla para conocer tu vestido, tu paleta y tu estilo, y diseñamos el ramo a medida. También hacemos boutonnieres y decoración floral.' },
-    { q: '¿Hasta qué hora puedo pedir para que llegue hoy?', a: 'Los pedidos confirmados antes de las 16:00 se entregan el mismo día, todos los días de la semana, según disponibilidad.' },
+    { q: '¿Cómo se coordina la entrega?', a: 'Después de tu compra te escribimos por WhatsApp para acordar el día y el horario de entrega.' },
     { q: '¿Cuánto cuesta el envío?', a: 'Depende del barrio: lo elegís en el checkout y ves el costo antes de pagar. Si la entrega es en el día se suman $20. También podés retirar sin costo en nuestro local.' },
     { q: '¿Puedo elegir la fecha y el horario de entrega?', a: 'Sí. En el checkout elegís el día (hasta 10 días adelante) y una franja horaria de 3 horas.' },
     { q: '¿Las flores pueden ser distintas a la foto?', a: 'Trabajamos con flor fresca de estación. Si alguna variedad no está disponible la reemplazamos por otra de igual o mayor valor, respetando la paleta.' },

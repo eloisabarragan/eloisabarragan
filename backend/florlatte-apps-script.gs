@@ -167,6 +167,7 @@ function instalar() {
     const h = x[0], ya = leerFilas(h).filas.map(function (f) { return normTxt(f[Object.keys(f)[1]]); });
     x[1].forEach(function (fila) { if (ya.indexOf(normTxt(fila[0])) < 0) { h.appendRow(fila); ya.push(normTxt(fila[0])); } });
   });
+  quitarHoraLimite(ss);
   const destacado = ss.getSheetByName(HOJA_SUSCRIPCIONES);
   if (destacado) destacado.getRange(2, COL_SUSCRIPCIONES.indexOf('destacado') + 1, 100, 1).setDataValidation(siNo);
 
@@ -209,6 +210,34 @@ function quitarEjemplos() {
     });
   });
   ui.alert('Listo: se quitaron ' + n + ' textos o condiciones de ejemplo.\n\nRevisen igual los precios de la hoja "Arma tu ramo": también eran de ejemplo.');
+}
+
+// Las entregas se coordinan con el cliente: se saca la hora límite y los textos de ejemplo que la nombran
+// (solo filas idénticas a las que vinieron de fábrica; lo escrito por la florería no se toca)
+function quitarHoraLimite(ss) {
+  const igual = function (a, b) { return normTxt(a) === normTxt(b); };
+  const aj = ss.getSheetByName(HOJA_AJUSTES);
+  if (aj && aj.getLastRow() > 1) {
+    leerFilas(aj).filas.filter(function (f) { return normTxt(f.dato).indexOf('hora limite') === 0; }).reverse()
+      .forEach(function (f) { aj.deleteRow(f._fila); });
+  }
+  [[HOJA_DESTACADOS, ['Entrega en el día', 'Pedí antes de las 16:00']],
+   [HOJA_PREGUNTAS, ['¿Hasta qué hora puedo pedir para que llegue hoy?', 'Los pedidos confirmados antes de las 16:00 se entregan el mismo día, todos los días de la semana, según disponibilidad.']]].forEach(function (x) {
+    const h = ss.getSheetByName(x[0]);
+    if (!h || h.getLastRow() < 2) return;
+    const d = leerFilas(h), col = d.cab.indexOf('activo');
+    if (col < 0) return;
+    d.filas.forEach(function (f) {
+      const fila = d.cab.map(function (k) { return f[k]; });
+      if (igual(fila[0], x[1][0]) && igual(fila[1], x[1][1])) h.getRange(f._fila, col + 1).setValue('no');
+    });
+  });
+  const por = ss.getSheetByName(HOJA_PORTADA);
+  if (por && por.getLastRow() > 1) {
+    leerFilas(por).filas.forEach(function (f) {
+      if (/^aviso/i.test(String(f.dato)) && igual(f.valor, 'Pedí antes de las 16:00 y *llega hoy*')) por.getRange(f._fila, 2).setValue('');
+    });
+  }
 }
 
 function formatear(hoja, cols) {
@@ -1322,7 +1351,7 @@ const SEMILLA_PORTADA = [
   ["Frase en cursiva", "Nos encanta acompañarte"],
   ["Texto", "Ramos, plantas y flores armados a mano en nuestro espacio. Elegí, escribí tu dedicatoria y lo llevamos a quien más querés."],
   ["Aviso 1", "Envíos a domicilio o *retiro sin costo* en el atelier"],
-  ["Aviso 2", "Pedí antes de las 16:00 y *llega hoy*"],
+  ["Aviso 2", "Coordinamos *cada entrega* con vos"],
   ["Aviso 3", "Entregas *todos los días*, también domingos"],
   ["Aviso 4", "Tarjeta con dedicatoria *de regalo* en cada pedido"],
   ["Dato 1", "Floristería / & vivero"],
@@ -1345,7 +1374,7 @@ const SEMILLA_TEXTOS = [
 ];
 const SEMILLA_PREGUNTAS = [
   ["¿Hacen ramos de novia?", "Sí, es una de nuestras especialidades. Escribinos con al menos 3 semanas de anticipación: coordinamos una charla para conocer tu vestido, tu paleta y tu estilo, y diseñamos el ramo a tu medida.", "sí"],
-  ["¿Hasta qué hora puedo pedir para que llegue hoy?", "Los pedidos confirmados antes de las 16:00 se entregan el mismo día, todos los días de la semana, según disponibilidad.", "sí"],
+  ["¿Cómo se coordina la entrega?", "Después de tu compra te escribimos por WhatsApp para acordar el día y el horario de entrega.", "sí"],
   ["¿Cuánto cuesta el envío?", "Depende del barrio: lo elegís en el checkout y ves el costo antes de pagar. Si la entrega es en el día se suman $20. También podés retirar sin costo en nuestro local.", "sí"],
   ["¿Puedo elegir la fecha y el horario de entrega?", "Sí. En el checkout elegís el día (hasta 10 días adelante) y una franja horaria de 3 horas.", "sí"],
   ["¿Las flores pueden ser distintas a la foto?", "Trabajamos con flor fresca de estación. Si alguna variedad no está disponible la reemplazamos por otra de igual o mayor valor, respetando la paleta.", "sí"],
@@ -1367,7 +1396,6 @@ const SEMILLA_AJUSTES = [
   ["Color principal (botones y franjas)", "#6b2433"],
   ["Color de acento (detalles)", "#b44a62"],
   ["Color de fondo", "#f6efe9"],
-  ["Hora límite para entrega en el día (0 a 23)", 16],
   ["Recargo por entrega en el día ($)", 20],
   ["Cupón de bienvenida (código de la hoja Cupones; vacío = sin cupón)", ""],
   ["Asunto del mail al cliente ({pedido} = número de pedido)", "Tu pedido {pedido} en FlorLatte"],
@@ -1995,7 +2023,7 @@ const SEMILLA_TODOS = [
 ];
 
 const SEMILLA_DESTACADOS = [
-  ["Entrega en el día", "Pedí antes de las 16:00", "sí"],
+  ["Entrega coordinada", "Acordamos día y horario con vos", "sí"],
   ["Frescura 7 días", "O te lo reponemos", "sí"],
   ["Tarjeta gratis", "Con tu dedicatoria", "sí"],
   ["Pago seguro", "Tarjetas y Mercado Pago", "sí"]
