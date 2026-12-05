@@ -635,8 +635,12 @@
     const mult = () => isPlant ? 1 : (D.sizes.find(s => s.id === size) || D.sizes[0]).mult;
     const unit = () => round10(p.price * mult()) + Array.from(addons).reduce((s, a) => s + D.addons.find(x => x.id === a).price, 0);
     function paint() {
-      $('#pmMain').innerHTML = artFor(p, { mult: mult(), variant: view });
-      $('#pmThumbs').innerHTML = [0, 1, 2].map(v => `<button class="pm__thumb" data-view="${v}" aria-pressed="${v === view}" aria-label="Vista ${v + 1}">${artFor(p, { mult: mult(), variant: v })}</button>`).join('');
+      const photos = p.imgs && p.imgs.length ? p.imgs : null;
+      const shot = v => photos ? `<img src="${esc(photoUrl(photos[v]))}" alt="${esc(p.name)} · foto ${v + 1}" loading="lazy">` : artFor(p, { mult: mult(), variant: v });
+      $('#pmMain').innerHTML = shot(view);
+      const views = photos ? photos.map((_, v) => v) : [0, 1, 2];
+      $('#pmThumbs').hidden = views.length < 2;
+      $('#pmThumbs').innerHTML = views.map(v => `<button class="pm__thumb" data-view="${v}" aria-pressed="${v === view}" aria-label="Foto ${v + 1}">${shot(v)}</button>`).join('');
       $('#pmPrice').innerHTML = `${money(unit())}${p.oldPrice && size === D.sizes[0].id ? `<s>${money(p.oldPrice)}</s><span class="save">Ahorrás ${money(p.oldPrice - p.price)}</span>` : ''}`;
       $('#pmAdd').disabled = left(p) < 1;
       $('#pmAdd').innerHTML = soldOut(p) ? 'Agotado' : left(p) < 1 ? 'Ya está todo en tu carrito' : `${icon('bag')}Agregar · ${money(unit() * qty)}`;
@@ -1278,6 +1282,11 @@
   // Google Sheets convierte "-13%" en el número -0.13: lo volvemos a mostrar como porcentaje
   const badgeText = v => typeof v === 'number' ? (Math.abs(v) <= 1 ? `${Math.round(v * 100)}%` : String(v)) : (String(v ?? '').trim() || null);
   function normalizeRow(row) {
+    const r = normalizeRow0(row);
+    r.img = r.imgs[0] || null;
+    return r;
+  }
+  function normalizeRow0(row) {
     const id = String(row.id ?? '').trim();
     const stock = toNumber(row.stock);
     const local = LOCAL.find(p => p.id === id) || {};
@@ -1295,7 +1304,7 @@
       color: lookup(D.colors, row.color) || local.color || 'mix',
       badge: badgeText(row.etiqueta),
       sameDay: row.entrega_hoy === '' || row.entrega_hoy == null ? true : isYes(row.entrega_hoy),
-      img: String(row.foto ?? '').trim() || null,
+      imgs: String(row.foto ?? '').split(/[\s,;]+/).map(x => x.trim()).filter(x => /^(https?:\/\/|\/|img\/)/i.test(x)).slice(0, 8),
       order: toNumber(row.orden) ?? 999
     };
   }

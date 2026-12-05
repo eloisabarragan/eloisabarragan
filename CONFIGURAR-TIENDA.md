@@ -66,6 +66,10 @@ Para actualizar la web más adelante: en el sitio, **Deploys** → arrastrá de 
 
 Cada fila es una zona: `zona` (ej. Zona E), `barrios` (separados por coma), `precio` y `activo` (sí/no). El cliente elige su barrio en el checkout y se suma el precio de la zona; si la entrega es para el mismo día se suman $20 (`sameDayExtra` en `floreria/js/data.js` y en el bloque `TIENDA` del script). Para dejar de enviar a una zona, poné `no` en `activo`. Si un barrio no está en la lista, el cliente puede elegir **Retiro en el local** o escribir por WhatsApp.
 
+## Varias fotos por producto
+
+En la columna `foto` de Productos se pueden pegar varios links (separados por coma o uno por renglón, hasta 8). La primera es la de la tienda; al abrir el producto se ven todas en la galería.
+
 ## Otras partes de la web que se editan desde la planilla
 
 Las crea **FlorLatte → Instalar o reparar hojas** (si ya existen, no las toca). Para sacar algo, poné `no` en `activo`. Los cambios se ven al recargar la web.
