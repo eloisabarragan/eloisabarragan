@@ -836,7 +836,7 @@ function nuevoPedido(b) {
   if (!txt(c.rname)) faltan.push('el nombre de quien recibe');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(txt(d.date))) faltan.push('el día de entrega');
   if (d.method !== 'pickup' && !txt(d.address)) faltan.push('la dirección de entrega');
-  if (d.method !== 'pickup' && !txt(d.slot)) faltan.push('la franja horaria');
+  // El horario es opcional: las entregas se coordinan con el cliente
   if (faltan.length) return { error: 'Falta completar ' + faltan.join(', ') + '.' };
 
   // Freno simple contra pedidos repetidos en masa: hasta 8 por email cada 10 minutos
@@ -864,7 +864,7 @@ function nuevoPedido(b) {
     destinatario: txt(c.rname), tel_destinatario: txt(c.rphone, 40),
     tipo_entrega: etiquetaEntrega,
     fecha_entrega: txt(d.date, 10),
-    franja: r.metodo === 'pickup' ? '' : txt(d.slot, 20),
+    franja: r.metodo === 'pickup' ? '' : (txt(d.slot, 20) || 'A coordinar'),
     direccion: r.metodo === 'pickup' ? '' : txt(d.address),
     barrio: r.zona,
     indicaciones: txtLargo(d.notes, 300),
