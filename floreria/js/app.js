@@ -640,7 +640,7 @@
           <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav ? 'Quitar de' : 'Agregar a'} favoritos">${icon('heart')}</button>
         </div>
         <div class="pm__notes">
-          ${p.sameDay
+          ${p.sameDay || C.coordinated
             ? (isAuto(TX.pmSameDay) && C.coordinated ? `<div>${icon('zap')}<span>Coordinamos <b>día y horario</b> de entrega con vos</span></div>` : isAuto(TX.pmSameDay) ? `<div>${icon('zap')}<span>${sameDayInfo().open ? 'Pedilo ahora y <b>llega hoy</b>' : 'Llega <b>mañana</b> a primera hora'}</span></div>` : TX.pmSameDay ? `<div>${icon('zap')}<span>${rich(TX.pmSameDay, 'b')}</span></div>` : '')
             : (TX.pmOther === undefined ? `<div>${icon('truck')}<span>Entrega en 24 a 48 h</span></div>` : TX.pmOther ? `<div>${icon('truck')}<span>${rich(TX.pmOther, 'b')}</span></div>` : '')}
           ${TX.pmCard === undefined ? `<div>${icon('card')}<span>Tarjeta con dedicatoria incluida</span></div>` : TX.pmCard ? `<div>${icon('card')}<span>${rich(TX.pmCard, 'b')}</span></div>` : ''}
