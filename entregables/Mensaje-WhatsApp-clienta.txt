@@ -1,0 +1,17 @@
+¡Hola! 👋 Te paso la plantilla para cargar los productos de la tienda de a muchos a la vez.
+
+📎 Plantilla-carga-productos-Omio.xlsx
+📎 Instructivo-carga-de-productos-Omio.pdf (2 páginas)
+
+Cómo se usa:
+1️⃣ Completá la hoja «Productos»: una fila por artículo. Las columnas amarillas con * son obligatorias. En la hoja «Ejemplos» tenés productos ya cargados de muestra.
+2️⃣ Guardá el archivo como Excel (.xlsx).
+3️⃣ En la tienda: Productos → Importar productos → subí el archivo → «Ver vista previa». Ahí ves qué se crea, qué se actualiza y si hay algo para corregir. Nada se guarda hasta que confirmes ✅
+4️⃣ Las fotos: nombralas con el SKU (ARO001.jpg, ARO001-2.jpg, ARO001-3.jpg) y subilas todas juntas en la pestaña «Fotos».
+
+Tips:
+• El SKU es el código único de cada artículo. Si ya existe, el producto se actualiza (no se duplica).
+• Para cambiar precios o stock alcanza con el SKU y el dato nuevo; lo que dejes vacío no se borra.
+• Para sacar una oferta escribí QUITAR en «Precio promocional».
+
+Cualquier duda, mandame una captura de la vista previa y lo vemos 😊

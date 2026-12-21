@@ -10,9 +10,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OMIO_VERSION', '1.0.0' );
+define( 'OMIO_VERSION', '1.1.0' );
 
 require get_template_directory() . '/inc/fixtures.php';
+
+// Importación masiva de productos desde Excel (solo en el panel).
+if ( is_admin() ) {
+	require get_template_directory() . '/inc/importador/bootstrap.php';
+}
 
 /* -------------------------------------------------------------------------
  * Valores por defecto

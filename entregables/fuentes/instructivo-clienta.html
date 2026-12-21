@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cómo cargar productos en la tienda — Omio</title>
+<style>
+	@page { size: A4; margin: 14mm 14mm 16mm; }
+	:root { --luz: #FFC72C; --noche: #0B0C10; --papel: #F2F0EA; --gris: #5c5a55; }
+	* { box-sizing: border-box; }
+	body { font-family: Arial, Helvetica, sans-serif; color: var(--noche); font-size: 10.5pt; line-height: 1.45; margin: 0; }
+	header { background: var(--noche); color: var(--papel); padding: 18px 22px 16px; border-bottom: 5px solid var(--luz); border-radius: 6px 6px 0 0; }
+	header .marca { color: var(--luz); font-weight: 800; font-size: 24pt; letter-spacing: .02em; }
+	header h1 { margin: 2px 0 0; font-size: 16pt; }
+	header p { margin: 4px 0 0; color: #c9c5bb; font-size: 9.5pt; }
+	h2 { break-after: avoid; font-size: 12.5pt; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--luz); }
+	ol.pasos { list-style: none; padding: 0; margin: 0; counter-reset: p; }
+	ol.pasos li { counter-increment: p; position: relative; padding: 8px 10px 8px 46px; margin-bottom: 6px; background: #faf8f3; border-radius: 6px; }
+	ol.pasos li::before { content: counter(p); position: absolute; left: 10px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--noche); color: var(--luz); font-weight: 700; text-align: center; line-height: 24px; }
+	ol.pasos b { display: block; }
+	.ruta { font-family: "Courier New", monospace; background: var(--papel); padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
+	.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+	.caja { border: 1px solid #e2ded3; border-left: 4px solid var(--luz); border-radius: 6px; padding: 8px 12px; }
+	.caja h3 { margin: 0 0 4px; font-size: 10.5pt; }
+	.caja p, .caja ul { margin: 0; }
+	.caja ul { padding-left: 16px; }
+	table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-top: 4px; }
+	th { background: var(--noche); color: var(--papel); text-align: left; padding: 5px 7px; }
+	td { border-bottom: 1px solid #e6e2d8; padding: 4px 7px; vertical-align: top; }
+	td code, .mono { font-family: "Courier New", monospace; }
+	.amarillo { background: #FFE9A8; }
+	.nota { font-size: 9pt; color: var(--gris); }
+	.ok { color: #1E7B4D; font-weight: 700; }
+	footer { margin-top: 16px; padding-top: 8px; border-top: 1px solid #e2ded3; font-size: 9pt; color: var(--gris); }
+	.salto { break-before: page; margin-top: 0; }
+</style>
+</head>
+<body>
+<header>
+	<div class="marca">OMIO</div>
+	<h1>Cómo cargar productos en la tienda</h1>
+	<p>Guía rápida para cargar y actualizar muchos productos a la vez con Excel, y subir las fotos.</p>
+</header>
+
+<h2>En 5 pasos</h2>
+<ol class="pasos">
+	<li><b>Abrí la plantilla</b>Usá el archivo <span class="mono">Plantilla-carga-productos-Omio.xlsx</span> (o descargala actualizada desde la tienda: <span class="ruta">Productos → Importar productos → Descargar plantilla Excel</span>).</li>
+	<li><b>Completá la hoja «Productos»</b>Una fila por artículo. Las columnas <span class="amarillo">&nbsp;amarillas con *&nbsp;</span> son obligatorias para productos nuevos. Mirá la hoja «Ejemplos» si tenés dudas.</li>
+	<li><b>Guardá el archivo como Excel (.xlsx)</b>No cambies los nombres de las columnas ni de las hojas.</li>
+	<li><b>Subilo a la tienda</b>En <span class="ruta">Productos → Importar productos</span> tocá «Subir la planilla» y luego «Ver vista previa». Vas a ver qué productos son nuevos, cuáles se actualizan y si hay algo para corregir. <b>Nada se guarda hasta que confirmes.</b></li>
+	<li><b>Subí las fotos</b>En la pestaña «2. Fotos», elegí todas las fotos juntas. Tienen que llamarse como el SKU del producto (ver abajo).</li>
+</ol>
+
+<h2>Lo más importante</h2>
+<div class="grid">
+	<div class="caja">
+		<h3>El SKU es el código único</h3>
+		<p>Cada artículo tiene su SKU y no se puede repetir. Si subís un SKU que ya existe, ese producto <b>se actualiza</b> (no se duplica). Los ceros adelante (00125) se respetan.</p>
+	</div>
+	<div class="caja">
+		<h3>Para cambiar precios o stock</h3>
+		<p>Alcanza con poner el SKU y el dato nuevo. <b>Las celdas vacías no borran nada.</b> Antes de guardar, la tienda te pide confirmar los cambios en productos que ya existen.</p>
+	</div>
+	<div class="caja">
+		<h3>Precios</h3>
+		<ul>
+			<li>Solo números, sin $: <span class="mono">1250</span> o <span class="mono">1250,50</span></li>
+			<li>La oferta va en «Precio promocional» y debe ser menor.</li>
+			<li>Para quitar una oferta escribí <span class="mono">QUITAR</span>.</li>
+		</ul>
+	</div>
+	<div class="caja">
+		<h3>Si una celda se pone roja</h3>
+		<p>Falta un dato obligatorio o el SKU está repetido. Las filas con errores no se importan; las demás sí. Podés descargar el <b>informe de errores</b> con la fila y el motivo, corregir y volver a subir.</p>
+	</div>
+</div>
+
+<h2 class="salto">Productos con variantes (por ejemplo 50 W, 100 W y 150 W)</h2>
+<p>Cargá <b>una fila por versión</b>, cada una con su SKU, precio y stock, y escribí <b>el mismo código</b> en la columna «Modelo (agrupa variantes)». En la tienda se ve un solo producto con un selector.</p>
+<table>
+	<tr><th>SKU</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Modelo</th><th>Potencia</th></tr>
+	<tr><td><code>REFPOLI-050</code></td><td>Reflector LED de policarbonato</td><td>1290</td><td>25</td><td><code>REFPOLI</code></td><td>50 W</td></tr>
+	<tr><td><code>REFPOLI-100</code></td><td></td><td>2190</td><td>18</td><td><code>REFPOLI</code></td><td>100 W</td></tr>
+	<tr><td><code>REFPOLI-150</code></td><td></td><td>3313</td><td>12</td><td><code>REFPOLI</code></td><td>150 W</td></tr>
+</table>
+<p class="nota">El nombre, la categoría, las descripciones y las fotos generales alcanza con ponerlos en la primera fila.</p>
+
+<h2>Fotos: nombralas con el SKU</h2>
+<table>
+	<tr><th>Nombre del archivo</th><th>Qué hace</th></tr>
+	<tr><td><code>ARO001.jpg</code></td><td>Foto principal del producto ARO001</td></tr>
+	<tr><td><code>ARO001-2.jpg</code></td><td>Segunda foto</td></tr>
+	<tr><td><code>ARO001-3.jpg</code></td><td>Tercera foto</td></tr>
+</table>
+<p class="nota">Formatos: JPG, PNG o WEBP. Importá primero la planilla (el producto tiene que existir). Antes de subir, la pantalla te muestra a qué producto va cada foto; si una foto reemplaza a otra, te pide confirmación.</p>
+
+<footer>¿Algo no funciona? Mandá una captura de la vista previa o el informe de errores y lo revisamos.</footer>
+</body>
+</html>

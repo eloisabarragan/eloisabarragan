@@ -1,0 +1,139 @@
+/* Omio · Importar productos — solo se carga en esa pantalla del panel. */
+.omio-imp {
+	--luz: #FFC72C;
+	--noche: #0B0C10;
+	--papel: #F2F0EA;
+	--ok: #1E7B4D;
+	--upd: #2463A6;
+	--warn: #9A6200;
+	--err: #B3261E;
+	max-width: 1280px;
+}
+.omio-imp__title { font-weight: 700; }
+.omio-imp__lead { font-size: 14px; max-width: 760px; color: #3c434a; }
+.omio-imp__tabs { margin-bottom: 20px; }
+.omio-imp__panel[hidden] { display: none; }
+
+.omio-imp__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.omio-imp__card {
+	position: relative;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-top: 4px solid var(--luz);
+	border-radius: 6px;
+	padding: 20px 22px 22px;
+}
+.omio-imp__card--wide { max-width: 820px; }
+.omio-imp__card h2 { margin: 0 0 6px; font-size: 16px; }
+.omio-imp__card p { margin: 0 0 14px; color: #50575e; }
+.omio-imp__num {
+	position: absolute; top: 18px; right: 18px;
+	width: 28px; height: 28px; border-radius: 50%;
+	background: var(--noche); color: var(--luz);
+	display: grid; place-items: center; font-weight: 700;
+}
+.omio-imp .button-primary.omio-imp__btn {
+	background: var(--noche); border-color: var(--noche); color: var(--papel);
+	display: inline-flex; align-items: center; gap: 6px;
+}
+.omio-imp .button-primary.omio-imp__btn:hover,
+.omio-imp .button-primary.omio-imp__btn:focus { background: #23252d; border-color: #23252d; color: var(--luz); }
+.omio-imp .button-primary.omio-imp__btn:disabled { background: #c3c4c7 !important; border-color: #c3c4c7 !important; color: #fff !important; }
+.omio-imp .button .dashicons { font-size: 18px; width: 18px; height: 18px; line-height: 1; vertical-align: middle; margin: -2px 2px 0 0; }
+.omio-imp .button-primary.omio-imp__btn .dashicons { margin: 0; }
+
+.omio-imp__drop { display: flex; flex-direction: column; gap: 12px; }
+.omio-imp__file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.omio-imp__drop label {
+	display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+	padding: 22px 16px; border: 2px dashed #c3c4c7; border-radius: 6px; cursor: pointer;
+	background: #fbfaf7; transition: border-color .15s, background .15s;
+}
+.omio-imp__drop label .dashicons { font-size: 30px; width: 30px; height: 30px; color: var(--noche); }
+.omio-imp__drop label small { color: #646970; }
+.omio-imp__drop.is-over label,
+.omio-imp__drop label:hover,
+.omio-imp__file:focus + label { border-color: var(--luz); background: #fff8e1; }
+.omio-imp__drop.is-disabled { opacity: .5; pointer-events: none; }
+.omio-imp__drop--photos label { padding: 34px 16px; }
+
+.omio-imp__msg { margin: 16px 0; padding: 10px 14px; border-left: 4px solid var(--err); background: #fcf0f1; }
+.omio-imp__msg--success { border-left-color: var(--ok); background: #edfaef; }
+.omio-imp__msg p { margin: 0; font-size: 14px; }
+
+.omio-imp__preview, .omio-imp__progress, .omio-imp__result {
+	margin-top: 22px; background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 20px 22px;
+}
+.omio-imp__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.omio-imp__head h2 { margin: 0; }
+.omio-imp__file-name { color: #646970; font-weight: 400; font-size: 13px; }
+
+.omio-imp__stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; align-items: stretch; }
+.omio-imp__stat {
+	min-width: 110px; padding: 10px 14px; border-radius: 6px; background: #f6f7f7;
+	border-left: 4px solid #c3c4c7; display: flex; flex-direction: column;
+}
+.omio-imp__stat strong { font-size: 24px; line-height: 1.1; }
+.omio-imp__stat span { color: #50575e; }
+.omio-imp__stat--new { border-left-color: var(--ok); }
+.omio-imp__stat--upd { border-left-color: var(--upd); }
+.omio-imp__stat--warn { border-left-color: var(--luz); }
+.omio-imp__stat--err { border-left-color: var(--err); }
+.omio-imp__stats-note { flex-basis: 100%; margin: 0; color: #646970; }
+
+.omio-imp__notice { padding: 10px 14px; background: #fff8e1; border-left: 4px solid var(--luz); margin-bottom: 12px; }
+
+.omio-imp__filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.omio-imp__filters .button.is-active { background: var(--noche); color: var(--papel); border-color: var(--noche); }
+
+.omio-imp__table-wrap { max-height: 60vh; overflow: auto; border: 1px solid #dcdcde; }
+.omio-imp__table { border: 0; }
+.omio-imp .omio-imp__table thead th { position: sticky; top: 0; background: var(--noche); color: var(--papel); font-weight: 600; z-index: 1; }
+.omio-imp__table td { vertical-align: top; }
+.omio-imp__table .col-row { width: 56px; }
+.omio-imp__table .col-sku { width: 130px; }
+.omio-imp__table .col-act { width: 120px; }
+.omio-imp__table .col-thumb { width: 52px; }
+.omio-imp__table .col-thumb img { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; display: block; }
+.omio-imp__table code { background: transparent; padding: 0; font-size: 12px; }
+.omio-imp__table small { display: block; color: #646970; }
+.omio-imp__table tr.is-error td { background: #fdf3f2; }
+.omio-imp__unit td { border-top: 1px solid #e0e0e0; }
+.omio-imp__var td { background: #fbfbfb; font-size: 12px; }
+.omio-imp__var td:nth-child(3) { padding-left: 22px; }
+.omio-imp__meta { color: #646970; font-size: 12px; margin-top: 2px; }
+.omio-imp__muted { color: #8c8f94; }
+.omio-imp__edit { font-size: 12px; margin-left: 4px; }
+
+.omio-imp__badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.omio-imp__badge--new { background: #e3f4ea; color: var(--ok); }
+.omio-imp__badge--upd { background: #e5eefa; color: var(--upd); }
+.omio-imp__badge--same { background: #f0f0f1; color: #50575e; }
+.omio-imp__badge--err { background: #fbe4e2; color: var(--err); }
+
+.omio-imp__changes, .omio-imp__issues { margin: 0; padding: 0; list-style: none; }
+.omio-imp__changes li { margin: 0 0 2px; padding-left: 12px; position: relative; }
+.omio-imp__changes li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--upd); }
+.omio-imp__issues li { display: flex; gap: 4px; margin: 0 0 4px; }
+.omio-imp__issues li .dashicons { font-size: 16px; width: 16px; height: 16px; flex: none; margin-top: 1px; }
+.omio-imp__issues li.is-error .dashicons { color: var(--err); }
+.omio-imp__issues li.is-warning .dashicons { color: var(--warn); }
+
+.omio-imp__confirm { margin-top: 18px; padding-top: 16px; border-top: 1px solid #dcdcde; }
+.omio-imp__check { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; background: #fff8e1; border-radius: 4px; margin-bottom: 12px; font-weight: 600; }
+.omio-imp__check[hidden] { display: none; }
+.omio-imp__check input { margin-top: 2px; }
+.omio-imp__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.omio-imp__bar { height: 12px; background: #f0f0f1; border-radius: 6px; overflow: hidden; }
+.omio-imp__bar span { display: block; height: 100%; width: 0; background: var(--luz); transition: width .3s; }
+
+.omio-imp__done.is-ok h2::before { content: "✓ "; color: var(--ok); }
+.omio-imp__done h3 { margin: 18px 0 8px; }
+.omio-imp__examples { margin: 0 0 12px 1.2em; list-style: disc; }
+.omio-imp__examples code { background: var(--papel); }
+
+@media (max-width: 782px) {
+	.omio-imp__table .col-act { width: auto; }
+	.omio-imp__stat { min-width: 44%; }
+}
