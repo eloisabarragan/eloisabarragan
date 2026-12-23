@@ -83,27 +83,6 @@
   ]
  },
  {
-  "texto": "Admisiones",
-  "url": "/admisiones/",
-  "hijos": [
-   {
-    "texto": "Info general del proceso",
-    "url": "/admisiones/#cerv-info-adm",
-    "icono": "fas fa-info-circle"
-   },
-   {
-    "texto": "Requisitos",
-    "url": "/admisiones/#cerv-requisitos-adm",
-    "icono": "fas fa-list-check"
-   },
-   {
-    "texto": "Formulario de contacto",
-    "url": "/admisiones/#cerv-form-adm",
-    "icono": "fas fa-envelope"
-   }
-  ]
- },
- {
   "texto": "Novedades",
   "url": "/novedades/",
   "hijos": [
@@ -133,6 +112,27 @@
     "texto": "Trabajá con nosotros",
     "url": "/contacto/#cerv-trabaja",
     "icono": "fas fa-briefcase"
+   }
+  ]
+ },
+ {
+  "texto": "Admisiones",
+  "url": "/admisiones/",
+  "hijos": [
+   {
+    "texto": "Info general del proceso",
+    "url": "/admisiones/#cerv-info-adm",
+    "icono": "fas fa-info-circle"
+   },
+   {
+    "texto": "Requisitos",
+    "url": "/admisiones/#cerv-requisitos-adm",
+    "icono": "fas fa-list-check"
+   },
+   {
+    "texto": "Formulario de contacto",
+    "url": "/admisiones/#cerv-form-adm",
+    "icono": "fas fa-envelope"
    }
   ]
  }

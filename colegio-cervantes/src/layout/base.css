@@ -270,7 +270,9 @@ ul.submenu li a:hover, ul.submenu li a:focus-visible { background-color: var(--m
     transition: transform var(--dur) var(--ease);
   }
   ul.menu > li.show-submenu > a::before { transform: rotate(-135deg); }
-  ul.menu > li > a[href$="/admisiones/"] { justify-content: center; margin: 12px 0 4px; padding: 13px 18px; }
+  ul.menu > li > a[href$="/admisiones/"] { justify-content: center; gap: 12px; margin: 12px 0 4px; padding: 13px 18px; }
+  ul.menu > li > a[href$="/admisiones/"]::before { border-color: var(--oro-claro); margin-top: -4px; }
+  ul.menu > li.show-submenu > a[href$="/admisiones/"]::before { margin-top: 4px; }
   ul.submenu {
     position: static;
     display: none;
