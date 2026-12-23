@@ -22,6 +22,9 @@ add_action(
 		$campos = array(
 			'email'               => array( 'Email de contacto', 'email', 'Se muestra en la web. Ej.: info@colegiocervantes.edu.uy' ),
 			'email_formularios'   => array( 'Email que recibe los formularios', 'email', 'Adónde llegan las consultas y postulaciones. Si queda vacío se usa el email de contacto.' ),
+			'email_postulaciones' => array( 'Email que recibe las postulaciones (Trabajá con nosotros)', 'email', 'Llegan todos los datos del formulario y el enlace al CV en Google Drive.' ),
+			'drive_script'        => array( 'Google Drive: dirección del script de CVs', 'url', 'Dirección "/exec" de la aplicación web de Google Apps Script (ver LEEME, sección "CVs a Google Drive"). Si queda vacío, el CV se guarda en el panel de WordPress.' ),
+			'drive_clave'         => array( 'Google Drive: clave del script', 'text', 'La misma clave que figura en CLAVE dentro del script.' ),
 			'telefono'            => array( 'Teléfono', 'text', 'Ej.: +598 2707 1414' ),
 			'direccion'           => array( 'Dirección', 'text', 'Se usa también para el mapa de la página de Contacto.' ),
 			'horario'             => array( 'Horario de atención', 'text', '' ),

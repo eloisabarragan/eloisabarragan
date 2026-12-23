@@ -35,6 +35,14 @@ const CERVANTES_CAMPOS = array(
 	'mensaje'    => 'Mensaje',
 );
 
+const CERVANTES_AREAS = array(
+	'inicial'        => 'Inicial (La Cigüeña)',
+	'primaria'       => 'Primaria',
+	'secundaria'     => 'Secundaria / Bachillerato',
+	'administracion' => 'Administración',
+	'otro'           => 'Otro',
+);
+
 add_action(
 	'init',
 	function () {
@@ -108,14 +116,27 @@ function cervantes_recibir_formulario() {
 		wp_send_json_error( array( 'mensaje' => 'Faltan el nombre o un email válido.' ), 400 );
 	}
 
-	$adjuntos = array();
+	$es_postulacion = 'trabaja-con-nosotros' === $formulario;
+	if ( $es_postulacion && isset( $datos['area'], CERVANTES_AREAS[ $datos['area'] ] ) ) {
+		$datos['area'] = CERVANTES_AREAS[ $datos['area'] ];
+	}
+
+	// El CV se sube a Google Drive y por email viaja solo el enlace (nunca el PDF).
 	$cv_ruta  = '';
-	if ( 'trabaja-con-nosotros' === $formulario && ! empty( $_FILES['cv']['name'] ) ) {
+	$cv_drive = '';
+	if ( $es_postulacion && ! empty( $_FILES['cv']['name'] ) ) {
 		$cv_ruta = cervantes_guardar_cv();
 		if ( is_wp_error( $cv_ruta ) ) {
 			wp_send_json_error( array( 'mensaje' => $cv_ruta->get_error_message() ), 400 );
 		}
-		$adjuntos[] = $cv_ruta;
+		$cv_drive = cervantes_subir_cv_drive( $cv_ruta, $datos );
+		if ( is_wp_error( $cv_drive ) ) {
+			// Sin Drive no se pierde el CV: queda en una carpeta protegida y se descarga desde el panel.
+			$cv_drive = '';
+		} else {
+			wp_delete_file( $cv_ruta );
+			$cv_ruta = '';
+		}
 	}
 
 	$nombre_completo = trim( $datos['nombre'] . ' ' . ( isset( $datos['apellido'] ) ? $datos['apellido'] : '' ) );
@@ -125,8 +146,10 @@ function cervantes_recibir_formulario() {
 	foreach ( $datos as $campo => $valor ) {
 		$filas .= '<tr><th style="text-align:left;padding:6px 12px 6px 0;vertical-align:top;color:#00325A">' . esc_html( CERVANTES_CAMPOS[ $campo ] ) . '</th><td style="padding:6px 0">' . nl2br( esc_html( $valor ) ) . '</td></tr>';
 	}
-	if ( $cv_ruta ) {
-		$filas .= '<tr><th style="text-align:left;padding:6px 12px 6px 0;color:#00325A">CV</th><td style="padding:6px 0">Adjunto (' . esc_html( basename( $cv_ruta ) ) . ')</td></tr>';
+	if ( $cv_drive ) {
+		$filas .= '<tr><th style="text-align:left;padding:6px 12px 6px 0;color:#00325A">CV (PDF)</th><td style="padding:6px 0"><a href="' . esc_url( $cv_drive ) . '">' . esc_html( $cv_drive ) . '</a></td></tr>';
+	} elseif ( $cv_ruta ) {
+		$filas .= '<tr><th style="text-align:left;padding:6px 12px 6px 0;color:#00325A">CV (PDF)</th><td style="padding:6px 0">No se pudo subir a Google Drive. Se descarga desde el panel de WordPress: Consultas web.</td></tr>';
 	}
 	$tabla = '<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">' . $filas . '</table>';
 
@@ -144,9 +167,15 @@ function cervantes_recibir_formulario() {
 		if ( $cv_ruta ) {
 			update_post_meta( $id, '_cerv_cv', $cv_ruta );
 		}
+		if ( $cv_drive ) {
+			update_post_meta( $id, '_cerv_cv_drive', $cv_drive );
+		}
 	}
 
-	$para = cervantes_dato( 'email_formularios' );
+	$para = $es_postulacion ? cervantes_dato( 'email_postulaciones' ) : '';
+	if ( ! $para ) {
+		$para = cervantes_dato( 'email_formularios' );
+	}
 	if ( ! $para ) {
 		$para = cervantes_dato( 'email' );
 	}
@@ -157,11 +186,56 @@ function cervantes_recibir_formulario() {
 		'Content-Type: text/html; charset=UTF-8',
 		'Reply-To: ' . $nombre_completo . ' <' . $datos['email'] . '>',
 	);
-	$cuerpo = '<p style="font-family:Arial,sans-serif">Llegó una consulta desde la web (formulario <strong>' . esc_html( CERVANTES_FORMULARIOS[ $formulario ] ) . '</strong>):</p>' . $tabla .
+	$intro  = $es_postulacion ? 'Llegó una nueva postulación desde la web (<strong>Trabajá con nosotros</strong>):' : 'Llegó una consulta desde la web (formulario <strong>' . esc_html( CERVANTES_FORMULARIOS[ $formulario ] ) . '</strong>):';
+	$cuerpo = '<p style="font-family:Arial,sans-serif">' . $intro . '</p>' . $tabla .
 		'<p style="font-family:Arial,sans-serif;color:#666;font-size:12px">Podés responder directamente a este correo. Todas las consultas quedan guardadas en el panel de WordPress, en "Consultas web".</p>';
-	wp_mail( $para, 'Consulta web: ' . $titulo, $cuerpo, $encabezados, $adjuntos );
+	wp_mail( $para, ( $es_postulacion ? 'Postulación: ' : 'Consulta web: ' ) . $titulo, $cuerpo, $encabezados );
 
 	wp_send_json_success();
+}
+
+/**
+ * Sube el CV a la carpeta de Google Drive del colegio mediante la aplicación web
+ * de Google Apps Script (gratuita, corre en la cuenta de Google del colegio).
+ *
+ * @param string $ruta  Ruta local del PDF ya validado.
+ * @param array  $datos Datos del formulario (para nombrar el archivo).
+ * @return string|WP_Error Enlace al archivo en Drive.
+ */
+function cervantes_subir_cv_drive( $ruta, $datos ) {
+	$url   = cervantes_dato( 'drive_script' );
+	$clave = cervantes_dato( 'drive_clave' );
+	if ( ! $url || ! $clave ) {
+		return new WP_Error( 'drive', 'Google Drive no está configurado.' );
+	}
+	$partes = array( wp_date( 'Y-m-d H.i' ), $datos['nombre'] );
+	if ( ! empty( $datos['area'] ) ) {
+		$partes[] = $datos['area'];
+	}
+	$respuesta = wp_remote_post(
+		$url,
+		array(
+			'timeout'     => 60,
+			'redirection' => 5,
+			'headers'     => array( 'Content-Type' => 'application/json' ),
+			'body'        => wp_json_encode(
+				array(
+					'clave'       => $clave,
+					'archivo'     => implode( ' - ', $partes ) . '.pdf',
+					'descripcion' => 'Postulación web · ' . $datos['nombre'] . ' · ' . $datos['email'],
+					'pdf'         => base64_encode( file_get_contents( $ruta ) ), // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				)
+			),
+		)
+	);
+	if ( is_wp_error( $respuesta ) ) {
+		return $respuesta;
+	}
+	$json = json_decode( wp_remote_retrieve_body( $respuesta ), true );
+	if ( empty( $json['ok'] ) || empty( $json['url'] ) || 0 !== strpos( $json['url'], 'https://drive.google.com/' ) ) {
+		return new WP_Error( 'drive', isset( $json['error'] ) ? (string) $json['error'] : 'Respuesta inesperada de Google Drive.' );
+	}
+	return esc_url_raw( $json['url'] );
 }
 
 /**
@@ -237,6 +311,10 @@ add_action(
 				echo '<p style="margin-top:16px">';
 				if ( $email ) {
 					echo '<a class="button button-primary" href="mailto:' . esc_attr( $email ) . '">Responder por email</a> ';
+				}
+				$drive = get_post_meta( $post->ID, '_cerv_cv_drive', true );
+				if ( $drive ) {
+					echo '<a class="button" href="' . esc_url( $drive ) . '" target="_blank" rel="noopener">Ver CV en Google Drive</a> ';
 				}
 				if ( get_post_meta( $post->ID, '_cerv_cv', true ) ) {
 					$url = wp_nonce_url( admin_url( 'admin-post.php?action=cervantes_cv&id=' . $post->ID ), 'cervantes_cv_' . $post->ID );

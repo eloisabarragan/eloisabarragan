@@ -97,6 +97,23 @@ Hay dos páginas con contraseña que no aparecen en menús, buscador ni Google:
 - **Botones de Inscripciones (pendiente):** "Formulario de inscripción", "Uniformes" y "Presupuesto y formas de pago" todavía no llevan a ningún lado. Para cargarles el link, hacé clic en cada botón en el editor y completá **Dirección del enlace** en la barra derecha.
 - En la vista de Netlify estas páginas no se publican, porque ahí no tendrían contraseña.
 
+## CVs a Google Drive (Trabajá con nosotros)
+
+Cuando alguien se postula, WordPress sube el PDF a una carpeta de Google Drive del colegio y envía a **contacto@colegiocervantes.edu.uy** un email con **todos los datos del formulario y el enlace al CV** (el PDF no va adjunto). Todo es gratis: usa Google Apps Script en la cuenta de Google del colegio.
+
+Configuración (una sola vez, unos 5 minutos, con la cuenta de Google dueña de la carpeta):
+
+1. Abrí https://script.google.com → **Nuevo proyecto**. Borrá lo que aparece y pegá el contenido de `google-drive/cvs-a-drive.gs` (está dentro del tema).
+2. En `CARPETA_ID` pegá el final del enlace de la carpeta (`https://drive.google.com/drive/folders/`**ESTO**). En `CLAVE` inventá una clave (letras y números).
+3. Elegí la función `probar` y tocá **Ejecutar** → aceptá los permisos de Drive. En el registro debe aparecer el nombre de la carpeta.
+4. **Implementar → Nueva implementación → Aplicación web**. *Ejecutar como:* **Yo**. *Quién tiene acceso:* **Cualquier usuario**. Copiá la dirección que termina en `/exec`.
+5. En WordPress: **Apariencia → Personalizar → Datos del colegio**: pegá la dirección en "Google Drive: dirección del script de CVs" y la misma clave en "Google Drive: clave del script". Publicar.
+
+Notas:
+- Los CV quedan con los permisos de la carpeta (privados). Para abrir el enlace hay que entrar con una cuenta que tenga acceso a la carpeta: compartila con contacto@colegiocervantes.edu.uy.
+- El destinatario se cambia en "Email que recibe las postulaciones".
+- Si Drive no responde (o todavía no está configurado), la postulación no se pierde: el CV queda guardado en el panel, en **Consultas web**, y el email lo avisa.
+
 ## 5. Datos para confirmar con el colegio
 
 - [x] **Email** de contacto: `info@colegiocervantes.edu.uy` (confirmado).
