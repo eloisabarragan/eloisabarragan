@@ -2,37 +2,37 @@
  {
   "nombre": "Cambridge English",
   "area": "Inglés internacional",
-  "logo": "",
+  "logo": "ali_cambridge.png",
   "url": ""
  },
  {
   "nombre": "Fundación Real Madrid",
   "area": "Deporte y valores",
-  "logo": "",
+  "logo": "ali_realmadrid.png",
   "url": ""
  },
  {
   "nombre": "Google for Education",
   "area": "Tecnología educativa",
-  "logo": "",
+  "logo": "ali_google.png",
   "url": ""
  },
  {
   "nombre": "MoscaLab",
   "area": "Innovación y robótica",
-  "logo": "",
+  "logo": "ali_moscalab.png",
   "url": ""
  },
  {
   "nombre": "Ministerio de Educación de España",
   "area": "Doble titulación",
-  "logo": "",
+  "logo": "ali_ministerio.png",
   "url": ""
  },
  {
   "nombre": "Filosofía Montessori",
   "area": "Pedagogía activa",
-  "logo": "",
+  "logo": "ali_montessori.png",
   "url": ""
  }
 ]

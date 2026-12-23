@@ -59,12 +59,12 @@
 .cf-ali{ flex:0 0 auto; }
 .cf-ali > a, .cf-ali > span{ display:flex; align-items:center; justify-content:center; gap:10px; height:84px; min-width:170px; padding:12px 22px; border-radius:16px; background:#fff; border:1px solid rgba(0,50,90,.08); box-shadow:0 4px 14px rgba(0,50,90,.05); text-decoration:none; transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
 .cf-ali > a:hover{ transform:translateY(-3px); border-color:rgba(211,154,71,.45); box-shadow:0 12px 26px rgba(0,50,90,.10); }
-.cf-ali img{ display:block; height:52px; width:auto; max-width:170px; object-fit:contain; }
+.cf-ali img{ display:block; height:54px; width:auto; max-width:190px; object-fit:contain; }
 .cf-ali-txt{ display:flex; flex-direction:column; text-align:left; }
 .cf-ali-txt strong{ font-size:14px; line-height:1.2; color:var(--azul, #00325A); font-weight:700; white-space:nowrap; }
 .cf-ali-txt small{ font-size:11px; color:#8a94a6; margin-top:3px; white-space:nowrap; }
 @keyframes cf-ali-desliza{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
-@media(max-width:560px){ .cf-ali > a, .cf-ali > span{ height:70px; min-width:140px; padding:10px 16px; } .cf-ali img{ height:42px; } }
+@media(max-width:560px){ .cf-ali > a, .cf-ali > span{ height:70px; min-width:140px; padding:10px 16px; } .cf-ali img{ height:44px; max-width:150px; } }
 @media(prefers-reduced-motion:reduce){
   .cf-marquee{ -webkit-mask-image:none; mask-image:none; }
   .cf-marquee-pista{ animation:none; width:auto; }
