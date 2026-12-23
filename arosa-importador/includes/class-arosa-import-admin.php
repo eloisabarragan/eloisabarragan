@@ -11,11 +11,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Omio_Import_Admin {
+class Arosa_Import_Admin {
 
 	const CAP         = 'edit_products';
-	const SLUG        = 'omio-importar';
-	const NONCE       = 'omio_import';
+	const SLUG        = 'arosa-importar';
+	const NONCE       = 'arosa_import';
 	const BATCH       = 5;   // productos por petición
 	const TTL         = 7200; // la vista previa vale 2 horas
 	const PHOTO_MAX_MB = 15;
@@ -23,12 +23,12 @@ class Omio_Import_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 60 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_action( 'admin_post_omio_import_template', array( __CLASS__, 'download_template' ) );
-		add_action( 'admin_post_omio_import_report', array( __CLASS__, 'download_report' ) );
-		add_action( 'wp_ajax_omio_import_analyze', array( __CLASS__, 'ajax_analyze' ) );
-		add_action( 'wp_ajax_omio_import_run', array( __CLASS__, 'ajax_run' ) );
-		add_action( 'wp_ajax_omio_photos_check', array( __CLASS__, 'ajax_photos_check' ) );
-		add_action( 'wp_ajax_omio_photos_upload', array( __CLASS__, 'ajax_photos_upload' ) );
+		add_action( 'admin_post_arosa_import_template', array( __CLASS__, 'download_template' ) );
+		add_action( 'admin_post_arosa_import_report', array( __CLASS__, 'download_report' ) );
+		add_action( 'wp_ajax_arosa_import_analyze', array( __CLASS__, 'ajax_analyze' ) );
+		add_action( 'wp_ajax_arosa_import_run', array( __CLASS__, 'ajax_run' ) );
+		add_action( 'wp_ajax_arosa_photos_check', array( __CLASS__, 'ajax_photos_check' ) );
+		add_action( 'wp_ajax_arosa_photos_upload', array( __CLASS__, 'ajax_photos_upload' ) );
 	}
 
 	public static function menu() {
@@ -37,8 +37,8 @@ class Omio_Import_Admin {
 		}
 		add_submenu_page(
 			'edit.php?post_type=product',
-			__( 'Importar productos', 'omio' ),
-			__( 'Importar productos', 'omio' ),
+			__( 'Importar productos', 'arosa-importador' ),
+			__( 'Importar productos', 'arosa-importador' ),
 			self::CAP,
 			self::SLUG,
 			array( __CLASS__, 'render' )
@@ -53,25 +53,25 @@ class Omio_Import_Admin {
 		if ( 'product_page_' . self::SLUG !== $hook ) {
 			return;
 		}
-		$base = get_template_directory_uri() . '/assets/importador/';
-		wp_enqueue_style( 'omio-importador', $base . 'importador.css', array(), OMIO_VERSION );
-		wp_enqueue_script( 'omio-importador', $base . 'importador.js', array(), OMIO_VERSION, true );
-		wp_localize_script( 'omio-importador', 'OmioImport', array(
+		$base = AROSA_IMP_URL . 'assets/';
+		wp_enqueue_style( 'arosa-importador', $base . 'importador.css', array(), AROSA_IMP_VERSION );
+		wp_enqueue_script( 'arosa-importador', $base . 'importador.js', array(), AROSA_IMP_VERSION, true );
+		wp_localize_script( 'arosa-importador', 'ArosaImport', array(
 			'ajax'        => admin_url( 'admin-ajax.php' ),
 			'nonce'       => wp_create_nonce( self::NONCE ),
-			'reportUrl'   => wp_nonce_url( admin_url( 'admin-post.php?action=omio_import_report' ), self::NONCE ),
+			'reportUrl'   => wp_nonce_url( admin_url( 'admin-post.php?action=arosa_import_report' ), self::NONCE ),
 			'productsUrl' => admin_url( 'edit.php?post_type=product' ),
 			'editUrl'     => admin_url( 'post.php?action=edit&post=' ),
 			'maxUpload'   => (int) wp_max_upload_size(),
 			'photoMax'    => min( (int) wp_max_upload_size(), self::PHOTO_MAX_MB * MB_IN_BYTES ),
 			'canUpload'   => current_user_can( 'upload_files' ),
-			'extensions'  => Omio_Photos::EXTENSIONS,
+			'extensions'  => Arosa_Photos::EXTENSIONS,
 		) );
 	}
 
 	public static function render() {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'No tenés permiso para importar productos.', 'omio' ) );
+			wp_die( esc_html__( 'No tenés permiso para importar productos.', 'arosa-importador' ) );
 		}
 		require __DIR__ . '/view-admin-page.php';
 	}
@@ -90,7 +90,7 @@ class Omio_Import_Admin {
 	}
 
 	private static function key( $token, $suffix = 'plan' ) {
-		return 'omio_imp_' . $suffix . '_' . get_current_user_id() . '_' . preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
+		return 'arosa_imp_' . $suffix . '_' . get_current_user_id() . '_' . preg_replace( '/[^A-Za-z0-9]/', '', (string) $token );
 	}
 
 	private static function get_plan( $token ) {
@@ -104,48 +104,46 @@ class Omio_Import_Admin {
 
 	public static function download_template() {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'No tenés permiso para descargar la plantilla.', 'omio' ), 403 );
+			wp_die( esc_html__( 'No tenés permiso para descargar la plantilla.', 'arosa-importador' ), 403 );
 		}
 		check_admin_referer( self::NONCE );
 
-		$base = get_template_directory() . '/assets/importador/plantilla-productos-omio.xlsx';
-		$tmp  = wp_tempnam( 'omio-plantilla' );
+		$base = AROSA_IMP_DIR . 'assets/plantilla-productos-arosa.xlsx';
+		$tmp  = wp_tempnam( 'arosa-plantilla' );
 		try {
-			list( $main, $sub ) = Omio_Importer_Store::category_lists();
+			list( $main, $sub ) = Arosa_Importer_Store::category_lists();
 			$defaults           = self::template_defaults();
 			$merge              = function ( $live, $def ) {
 				$all = array();
 				foreach ( array_merge( $live, $def ) as $v ) {
-					$all[ Omio_Importer_Columns::normalize( $v ) ] = $v;
+					$all[ Arosa_Importer_Columns::normalize( $v ) ] = $v;
 				}
 				return array_values( $all );
 			};
+			// Categorías: las de la tienda; si todavía no hay ninguna, las iniciales.
 			$columns = array(
 				$main ? $main : $defaults[0],
-				$merge( $sub, $defaults[1] ),
+				$main ? $sub : $defaults[1],
 			);
-			$labels = array_values( Omio_Importer_Columns::attributes() );
+			$labels = array_values( Arosa_Importer_Columns::attributes() );
 			foreach ( $labels as $i => $label ) {
-				$columns[] = $merge( $defaults[ $i + 2 ], Omio_Importer_Store::attribute_values( $label ) );
+				$columns[] = $merge( $defaults[ $i + 2 ], Arosa_Importer_Store::attribute_values( $label ) );
 			}
-			Omio_Xlsx_Template::build( $base, $tmp, $columns );
+			Arosa_Xlsx_Template::build( $base, $tmp, $columns );
 		} catch ( Exception $e ) {
 			// Si algo falla, se entrega la plantilla base sin actualizar.
 			copy( $base, $tmp );
 		}
-		self::send_file( $tmp, 'Plantilla-carga-productos-Omio.xlsx' );
+		self::send_file( $tmp, 'Plantilla-carga-productos-Arosa.xlsx' );
 	}
 
-	/** Valores iniciales (los mismos que trae la plantilla base). */
+	/** Valores iniciales (los mismos que trae la plantilla base): assets/opciones-iniciales.json. */
 	private static function template_defaults() {
-		return array(
-			array( 'Iluminación Industrial', 'Iluminación Hogar', 'Iluminación Deportiva', 'Iluminación Solar', 'Iluminación Vial', 'Línea Industrial y Hogar' ),
-			array( 'Reflectores LED', 'Campanas LED', 'Reflectores solares', 'Luminarias viales', 'Luminarias viales solares', 'Reflectores a batería' ),
-			array( '10 W', '20 W', '30 W', '50 W', '60 W', '90 W', '100 W', '150 W', '200 W' ),
-			array( 'Blanco frío', 'Blanco neutro', 'Blanco cálido' ),
-			array( 'Policarbonato', 'Aluminio', 'Aluminio y vidrio templado', 'ABS' ),
-			array( 'IP65', 'IP66', 'IP67', 'IP68' ),
-		);
+		$json = json_decode( (string) file_get_contents( AROSA_IMP_DIR . 'assets/opciones-iniciales.json' ), true ); // phpcs:ignore
+		$get  = function ( $k ) use ( $json ) {
+			return isset( $json[ $k ] ) && is_array( $json[ $k ] ) ? $json[ $k ] : array();
+		};
+		return array( $get( 'categorias' ), $get( 'subcategorias' ), $get( 'color' ), $get( 'talle' ), $get( 'material' ) );
 	}
 
 	private static function send_file( $path, $name ) {
@@ -193,9 +191,9 @@ class Omio_Import_Admin {
 
 		wc_set_time_limit( 120 );
 		try {
-			$importer = new Omio_Importer();
+			$importer = new Arosa_Importer();
 			$plan     = $importer->analyze( $file['tmp_name'], $name );
-		} catch ( Omio_Xlsx_Exception $e ) {
+		} catch ( Arosa_Xlsx_Exception $e ) {
 			wp_send_json_error( array( 'message' => $e->getMessage() ) );
 		} catch ( Throwable $e ) {
 			wp_send_json_error( array( 'message' => 'No se pudo leer la planilla: ' . wp_strip_all_tags( $e->getMessage() ) ) );
@@ -221,7 +219,7 @@ class Omio_Import_Admin {
 						'sku'     => $v['row']['sku'],
 						'action'  => $v['action'],
 						'label'   => implode( ' / ', array_filter( $v['combo'] ) ),
-						'price'   => null !== $v['row']['regular_price'] ? Omio_Importer_Columns::format_price( $v['row']['regular_price'] ) : '',
+						'price'   => null !== $v['row']['regular_price'] ? Arosa_Importer_Columns::format_price( $v['row']['regular_price'] ) : '',
 						'stock'   => $v['row']['stock'],
 						'changes' => isset( $v['changes'] ) ? $v['changes'] : array(),
 					);
@@ -236,7 +234,7 @@ class Omio_Import_Admin {
 				'name'       => $u['name'],
 				'rows'       => $u['rows'],
 				'category'   => $cats,
-				'price'      => $row && null !== $row['regular_price'] ? Omio_Importer_Columns::format_price( $row['regular_price'] ) : '',
+				'price'      => $row && null !== $row['regular_price'] ? Arosa_Importer_Columns::format_price( $row['regular_price'] ) : '',
 				'stock'      => $row ? $row['stock'] : null,
 				'product_id' => isset( $u['product_id'] ) ? (int) $u['product_id'] : 0,
 				'changes'    => $u['changes'],
@@ -287,7 +285,7 @@ class Omio_Import_Admin {
 		}
 
 		// Un solo proceso de importación a la vez.
-		$lock = 'omio_imp_lock';
+		$lock = 'arosa_imp_lock';
 		if ( get_transient( $lock ) && get_transient( $lock ) !== $token ) {
 			wp_send_json_error( array( 'message' => 'Hay otra importación en curso. Esperá a que termine.' ) );
 		}
@@ -300,7 +298,7 @@ class Omio_Import_Admin {
 		$i     = $offset;
 		while ( $i < $total && $i < $offset + self::BATCH && ( microtime( true ) - $start ) < 20 ) {
 			$unit                         = $plan['units'][ $i ];
-			$r                            = Omio_Importer::run_unit( $unit, $results['updates'] );
+			$r                            = Arosa_Importer::run_unit( $unit, $results['updates'] );
 			$r['index']                   = $i;
 			$results['items'][ $i ]       = $r;
 			$i++;
@@ -355,13 +353,13 @@ class Omio_Import_Admin {
 
 	public static function download_report() {
 		if ( ! current_user_can( self::CAP ) ) {
-			wp_die( esc_html__( 'No tenés permiso.', 'omio' ), 403 );
+			wp_die( esc_html__( 'No tenés permiso.', 'arosa-importador' ), 403 );
 		}
 		check_admin_referer( self::NONCE );
 		$token = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : '';
 		$plan  = self::get_plan( $token );
 		if ( ! $plan ) {
-			wp_die( esc_html__( 'El informe venció. Volvé a subir la planilla.', 'omio' ) );
+			wp_die( esc_html__( 'El informe venció. Volvé a subir la planilla.', 'arosa-importador' ) );
 		}
 		$results = get_transient( self::key( $token, 'res' ) );
 
@@ -392,8 +390,8 @@ class Omio_Import_Admin {
 		if ( ! $rows ) {
 			$rows[] = array( '—', '', '', 'No se encontraron errores.', '', '' );
 		}
-		$tmp = wp_tempnam( 'omio-informe' );
-		Omio_Xlsx_Writer::write( $tmp, 'Informe', array( 'Fila', 'SKU', 'Columna', 'Problema', 'Tipo', 'Resultado' ), $rows, array( 8, 16, 22, 80, 10, 26 ) );
+		$tmp = wp_tempnam( 'arosa-informe' );
+		Arosa_Xlsx_Writer::write( $tmp, 'Informe', array( 'Fila', 'SKU', 'Columna', 'Problema', 'Tipo', 'Resultado' ), $rows, array( 8, 16, 22, 80, 10, 26 ) );
 		self::send_file( $tmp, 'Informe-importacion-' . gmdate( 'Y-m-d-His' ) . '.xlsx' );
 	}
 
@@ -413,7 +411,7 @@ class Omio_Import_Admin {
 		$out  = array();
 		$seen = array();
 		foreach ( $names as $name ) {
-			$m             = Omio_Photos::match_file( sanitize_file_name( (string) $name ) );
+			$m             = Arosa_Photos::match_file( sanitize_file_name( (string) $name ) );
 			$m['original'] = (string) $name;
 			if ( ! $m['error'] ) {
 				$slot = strtolower( $m['sku'] ) . '#' . $m['index'];
@@ -427,7 +425,7 @@ class Omio_Import_Admin {
 			$out[] = $m;
 		}
 		foreach ( $out as &$m ) {
-			$m['label'] = Omio_Photos::describe( $m );
+			$m['label'] = Arosa_Photos::describe( $m );
 		}
 		wp_send_json_success( array( 'photos' => $out ) );
 	}
@@ -444,10 +442,10 @@ class Omio_Import_Admin {
 			wp_send_json_error( array( 'message' => sprintf( 'La foto pesa más de %d MB.', self::PHOTO_MAX_MB ) ) );
 		}
 		try {
-			$m = Omio_Photos::handle_upload( 'foto' );
+			$m = Arosa_Photos::handle_upload( 'foto' );
 			wp_send_json_success( array(
 				'sku'   => $m['sku'],
-				'label' => Omio_Photos::describe( array_merge( $m, array( 'replaces' => false ) ) ),
+				'label' => Arosa_Photos::describe( array_merge( $m, array( 'replaces' => false ) ) ),
 				'thumb' => wp_get_attachment_image_url( $m['attachment_id'], 'thumbnail' ),
 			) );
 		} catch ( Throwable $e ) {

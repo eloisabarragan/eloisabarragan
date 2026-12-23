@@ -1,0 +1,8 @@
+{
+	"_nota": "Valores iniciales de las listas desplegables de la plantilla. Al descargar la plantilla desde el panel se suman las categorías y valores reales de la tienda. Lo usan el plugin y herramientas/generar_plantilla.py.",
+	"categorias": ["Aros", "Collares", "Anillos", "Pulseras", "Tobilleras", "Conjuntos"],
+	"subcategorias": ["Argollas", "Pasantes", "Trepadores", "Aros colgantes", "Cadenas", "Gargantillas", "Chokers", "Dijes", "Solitarios", "Anillos ajustables", "Esclavas", "Pulseras de cadena"],
+	"color": ["Dorado", "Plateado", "Rosé", "Negro", "Blanco", "Multicolor"],
+	"talle": ["Único", "Ajustable", "12", "14", "16", "18", "20", "22", "40 cm", "45 cm", "50 cm", "60 cm", "17 cm", "19 cm"],
+	"material": ["Acero quirúrgico", "Acero dorado", "Plata 925", "Baño de oro 18k", "Enchapado en oro", "Oro 18k", "Alpaca", "Bijouterie"]
+}

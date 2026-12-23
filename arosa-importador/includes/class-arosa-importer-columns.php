@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Omio_Importer_Columns {
+class Arosa_Importer_Columns {
 
 	/** clave interna => [ etiqueta, alias normalizados ] */
 	public static function definitions() {
@@ -24,10 +24,9 @@ class Omio_Importer_Columns {
 			'sale_price'        => array( 'Precio promocional', array( 'precio promocional', 'precio de oferta', 'oferta', 'precio rebajado' ) ),
 			'stock'             => array( 'Stock disponible', array( 'stock disponible', 'stock', 'cantidad' ) ),
 			'model'             => array( 'Modelo (agrupa variantes)', array( 'modelo (agrupa variantes)', 'modelo', 'variantes', 'grupo de variantes', 'modelo agrupa variantes' ) ),
-			'attr_potencia'     => array( 'Potencia', array( 'potencia', 'talle o medida', 'medida' ) ),
-			'attr_color_luz'    => array( 'Color de luz', array( 'color de luz', 'color', 'temperatura de color' ) ),
-			'attr_material'     => array( 'Material', array( 'material' ) ),
-			'attr_proteccion'   => array( 'Protección IP', array( 'proteccion ip', 'ip', 'grado ip' ) ),
+			'attr_color'        => array( 'Color', array( 'color', 'colores', 'terminacion' ) ),
+			'attr_talle'        => array( 'Talle o medida', array( 'talle o medida', 'talle', 'medida', 'largo', 'tamano' ) ),
+			'attr_material'     => array( 'Material', array( 'material', 'materiales' ) ),
 			'short_description' => array( 'Descripción corta', array( 'descripcion corta', 'resumen' ) ),
 			'description'       => array( 'Descripción completa', array( 'descripcion completa', 'descripcion', 'descripcion larga' ) ),
 			'image'             => array( 'Imagen principal', array( 'imagen principal', 'imagen', 'foto principal', 'foto' ) ),
@@ -40,10 +39,9 @@ class Omio_Importer_Columns {
 	/** Atributos de producto: clave => etiqueta visible en la tienda. */
 	public static function attributes() {
 		return array(
-			'attr_potencia'   => 'Potencia',
-			'attr_color_luz'  => 'Color de luz',
-			'attr_material'   => 'Material',
-			'attr_proteccion' => 'Protección IP',
+			'attr_color'    => 'Color',
+			'attr_talle'    => 'Talle o medida',
+			'attr_material' => 'Material',
 		);
 	}
 

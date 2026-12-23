@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Omio_Photos {
+class Arosa_Photos {
 
 	const EXTENSIONS = array( 'jpg', 'jpeg', 'png', 'webp', 'gif' );
 
@@ -40,12 +40,12 @@ class Omio_Photos {
 			return $out;
 		}
 
-		// 1) El nombre completo es un SKU (permite SKU con guiones, ej. REFPOLI-050).
-		$product = Omio_Importer_Store::product_by_sku( $base );
+		// 1) El nombre completo es un SKU (permite SKU con guiones, ej. ANI-PLATA-16).
+		$product = Arosa_Importer_Store::product_by_sku( $base );
 		$index   = 1;
 		// 2) SKU + "-2", "_2", " (2)", " 2".
 		if ( ! $product && preg_match( '/^(.+?)(?:[-_ ]\(?|\s*\()(\d{1,2})\)?$/', $base, $m ) ) {
-			$product = Omio_Importer_Store::product_by_sku( $m[1] );
+			$product = Arosa_Importer_Store::product_by_sku( $m[1] );
 			if ( $product ) {
 				$base  = $m[1];
 				$index = max( 1, (int) $m[2] );
@@ -90,7 +90,7 @@ class Omio_Photos {
 	/** Adjunto de la galería que ya ocupa esa posición (subido antes con este sistema). */
 	private static function gallery_slot( WC_Product $parent, $sku, $index ) {
 		foreach ( $parent->get_gallery_image_ids( 'edit' ) as $id ) {
-			if ( strtolower( (string) get_post_meta( $id, '_omio_photo_sku', true ) ) === strtolower( $sku ) && (int) get_post_meta( $id, '_omio_photo_index', true ) === (int) $index ) {
+			if ( strtolower( (string) get_post_meta( $id, '_arosa_photo_sku', true ) ) === strtolower( $sku ) && (int) get_post_meta( $id, '_arosa_photo_index', true ) === (int) $index ) {
 				return (int) $id;
 			}
 		}
@@ -126,9 +126,9 @@ class Omio_Photos {
 		if ( is_wp_error( $attachment_id ) ) {
 			throw new Exception( $attachment_id->get_error_message() );
 		}
-		update_post_meta( $attachment_id, '_omio_photo_sku', $m['sku'] );
-		update_post_meta( $attachment_id, '_omio_photo_index', $m['index'] );
-		update_post_meta( $attachment_id, '_omio_original_filename', strtolower( $original ) );
+		update_post_meta( $attachment_id, '_arosa_photo_sku', $m['sku'] );
+		update_post_meta( $attachment_id, '_arosa_photo_index', $m['index'] );
+		update_post_meta( $attachment_id, '_arosa_original_filename', strtolower( $original ) );
 		if ( ! get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) ) {
 			update_post_meta( $attachment_id, '_wp_attachment_image_alt', $m['product_name'] );
 		}
@@ -152,16 +152,16 @@ class Omio_Photos {
 			// a igual número, las del producto antes que las de sus variantes.
 			$parent_sku = strtolower( $parent->get_sku() );
 			usort( $gallery, function ( $a, $b ) use ( $parent_sku ) {
-				$ia = (int) get_post_meta( $a, '_omio_photo_index', true );
-				$ib = (int) get_post_meta( $b, '_omio_photo_index', true );
+				$ia = (int) get_post_meta( $a, '_arosa_photo_index', true );
+				$ib = (int) get_post_meta( $b, '_arosa_photo_index', true );
 				if ( ! $ia || ! $ib ) {
 					return $ia ? 1 : ( $ib ? -1 : 0 );
 				}
 				if ( $ia !== $ib ) {
 					return $ia - $ib;
 				}
-				$va = strtolower( (string) get_post_meta( $a, '_omio_photo_sku', true ) ) === $parent_sku ? 0 : 1;
-				$vb = strtolower( (string) get_post_meta( $b, '_omio_photo_sku', true ) ) === $parent_sku ? 0 : 1;
+				$va = strtolower( (string) get_post_meta( $a, '_arosa_photo_sku', true ) ) === $parent_sku ? 0 : 1;
+				$vb = strtolower( (string) get_post_meta( $b, '_arosa_photo_sku', true ) ) === $parent_sku ? 0 : 1;
 				return $va - $vb;
 			} );
 			$parent->set_gallery_image_ids( $gallery );

@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Omio_Importer_Store {
+class Arosa_Importer_Store {
 
 	/* ------------------------------------------------------------------
 	 * Productos
@@ -58,13 +58,13 @@ class Omio_Importer_Store {
 
 	/** Busca una categoría por nombre o slug dentro de un padre (0 = principal). */
 	public static function find_category( $name, $parent = 0 ) {
-		$norm = Omio_Importer_Columns::normalize( $name );
+		$norm = Arosa_Importer_Columns::normalize( $name );
 		$slug = sanitize_title( $name );
 		foreach ( self::categories() as $term ) {
 			if ( (int) $term->parent !== (int) $parent ) {
 				continue;
 			}
-			if ( Omio_Importer_Columns::normalize( html_entity_decode( $term->name ) ) === $norm || $term->slug === $slug ) {
+			if ( Arosa_Importer_Columns::normalize( html_entity_decode( $term->name ) ) === $norm || $term->slug === $slug ) {
 				return $term;
 			}
 		}
@@ -73,14 +73,14 @@ class Omio_Importer_Store {
 
 	/** Categoría con nombre parecido (para sugerir ante un posible error de tipeo). */
 	public static function similar_category( $name, $parent = 0 ) {
-		$norm = Omio_Importer_Columns::normalize( $name );
+		$norm = Arosa_Importer_Columns::normalize( $name );
 		$best = null;
 		$dist = 3;
 		foreach ( self::categories() as $term ) {
 			if ( (int) $term->parent !== (int) $parent ) {
 				continue;
 			}
-			$d = levenshtein( $norm, Omio_Importer_Columns::normalize( html_entity_decode( $term->name ) ) );
+			$d = levenshtein( $norm, Arosa_Importer_Columns::normalize( html_entity_decode( $term->name ) ) );
 			if ( $d < $dist ) {
 				$dist = $d;
 				$best = $term;
@@ -141,9 +141,9 @@ class Omio_Importer_Store {
 	 * @return string  Taxonomía (pa_xxx) o '' si no hay atributo global.
 	 */
 	public static function global_attribute( $label ) {
-		$norm = Omio_Importer_Columns::normalize( $label );
+		$norm = Arosa_Importer_Columns::normalize( $label );
 		foreach ( wc_get_attribute_taxonomies() as $tax ) {
-			if ( Omio_Importer_Columns::normalize( $tax->attribute_label ) === $norm || $tax->attribute_name === sanitize_title( $label ) ) {
+			if ( Arosa_Importer_Columns::normalize( $tax->attribute_label ) === $norm || $tax->attribute_name === sanitize_title( $label ) ) {
 				return wc_attribute_taxonomy_name( $tax->attribute_name );
 			}
 		}
@@ -216,7 +216,7 @@ class Omio_Importer_Store {
 		}
 		// Archivos subidos con «Subir fotos» guardan el nombre original.
 		return (int) $wpdb->get_var( $wpdb->prepare(
-			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_omio_original_filename' AND meta_value = %s ORDER BY post_id DESC LIMIT 1",
+			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_arosa_original_filename' AND meta_value = %s ORDER BY post_id DESC LIMIT 1",
 			strtolower( $filename )
 		) );
 	}
@@ -225,7 +225,7 @@ class Omio_Importer_Store {
 	public static function attachment_by_source_url( $url ) {
 		global $wpdb;
 		return (int) $wpdb->get_var( $wpdb->prepare(
-			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_omio_source_url' AND meta_value = %s ORDER BY post_id DESC LIMIT 1",
+			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_arosa_source_url' AND meta_value = %s ORDER BY post_id DESC LIMIT 1",
 			$url
 		) );
 	}
@@ -258,7 +258,7 @@ class Omio_Importer_Store {
 		if ( is_wp_error( $id ) ) {
 			throw new Exception( sprintf( 'No se pudo descargar la imagen %s (%s).', $ref, $id->get_error_message() ) );
 		}
-		update_post_meta( $id, '_omio_source_url', $ref );
+		update_post_meta( $id, '_arosa_source_url', $ref );
 		$created[] = (int) $id;
 		return (int) $id;
 	}

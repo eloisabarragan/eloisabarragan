@@ -1,103 +1,93 @@
-# Importación masiva de productos — Resumen técnico
+# Arosa – Importar productos · Resumen técnico
 
-Tema `omio-theme` 1.0.0 → **1.1.0**. Sin publicar en producción: los cambios quedan en la rama de desarrollo hasta su aprobación.
+## Qué es
+Un **plugin de WordPress independiente** (`arosa-importador/`, instalable con `arosa-importador.zip`) que agrega
+**Productos → Importar productos** al panel de WooCommerce. No depende del tema ni lo modifica, y no agrega nada
+al frente de la tienda (solo se carga dentro del panel).
 
-## 1. Análisis del proyecto
+Requisitos: WordPress 6.0+, PHP 7.4+ (con `zip` y `xmlreader`, presentes en cualquier hosting estándar), WooCommerce 7+.
+Sin Composer ni librerías externas. Si WooCommerce no está activo, el plugin no carga y muestra un aviso.
 
-- La tienda es **WordPress + WooCommerce** con el tema a medida `omio-theme`. No hay base de datos ni panel propio en el repositorio: el modelo de datos es el de WooCommerce (`product`, `product_variation`, taxonomía `product_cat`, atributos y biblioteca de Medios).
-- Categorías que usa el tema (README / `front-page.php`): Iluminación Industrial, Hogar, Deportiva, Solar, Vial y Línea Industrial y Hogar.
-- Las especificaciones del catálogo (potencia en W, blanco frío/neutro/cálido, policarbonato/aluminio, IP67) definieron los atributos de la plantilla.
-- La moneda es única por tienda en WooCommerce (pesos uruguayos), así que **no hay columna «Moneda»**: los precios se cargan en la moneda de la tienda y así lo explica la plantilla.
+## Instalación (cuando lo apruebes)
+1. Instalar y activar WooCommerce (la tienda todavía no existe).
+2. Plugins → Añadir nuevo → Subir plugin → `arosa-importador.zip` → Activar.
+3. Crear el usuario de la clienta con el rol **Gestor de la tienda** (tiene acceso al importador; no puede
+   instalar plugins ni tocar el sitio).
 
-### Cómo se adaptaron los campos pedidos
+## Planilla (`entregables/Plantilla-carga-productos-Arosa.xlsx`)
+Hojas: Instrucciones · Productos · Ejemplos · Opciones (protegida, alimenta las listas).
 
-| Pedido | En la plantilla | Destino en WooCommerce |
+| Columna | Oblig. | Se guarda en WooCommerce como |
 |---|---|---|
-| SKU | SKU * (texto, conserva ceros) | `_sku` (llave de actualización) |
-| Nombre | Nombre del producto * | título |
-| Categoría / Subcategoría | Categoría * (lista) / Subcategoría (lista o nueva) | `product_cat` padre / hija |
-| Descripción corta / completa | ídem | extracto / contenido (`wp_kses_post`) |
-| Precio de venta / promocional | ídem (`QUITAR` borra la oferta) | `regular_price` / `sale_price` |
-| Moneda | — (única por tienda) | ajuste de WooCommerce |
-| Stock | Stock disponible (vacío = sin control) | `manage_stock` + `stock_quantity` |
-| Color | **Color de luz** (frío / neutro / cálido) | atributo |
-| Talle o medida | **Potencia** (10 W … 200 W) | atributo |
-| Material | Material | atributo |
-| — (propio del rubro) | Protección IP | atributo |
-| Variantes | **Modelo (agrupa variantes)** | producto variable + variaciones |
-| Imagen principal / adicionales | nombre de archivo o enlace | imagen destacada / galería |
-| Destacado | Sí / No | `featured` |
-| Estado | Activo / Inactivo | `publish` / `draft` |
+| SKU | Sí | SKU (texto: conserva ceros iniciales). Llave para actualizar |
+| Nombre del producto | Sí* | Nombre |
+| Categoría / Subcategoría | Sí* / No | Categoría de producto (la subcategoría se crea como hija) |
+| Precio de venta / Precio promocional | Sí* / No | Precio normal / rebajado (`QUITAR` borra la oferta) |
+| Stock disponible | No | Gestión de stock + cantidad (0 = agotado; vacío = sin control) |
+| Modelo (agrupa variantes) | No | Producto variable: el modelo es el SKU del padre, cada fila una variación |
+| Color · Talle o medida · Material | No | Atributos (usa los globales `pa_*` si existen; si no, atributos del producto) |
+| Descripción corta / completa | No | Extracto / contenido |
+| Imagen principal / Imágenes adicionales | No | Imagen destacada / galería (archivo de Medios o URL) |
+| Destacado / Estado | No | Destacado · Activo = publicado, Inactivo = borrador |
 
-Atributos: si la tienda ya tiene un atributo global con ese nombre (Productos → Atributos, ej. `pa_potencia`) se usa ese, así funcionan los filtros; si no, se crea como atributo propio del producto, sin tocar la configuración global.
+\* Obligatorio para productos nuevos. En actualizaciones solo se cambian las columnas con datos.
 
-## 2. Plantilla Excel
+Moneda: la configurada en WooCommerce (no hay columna Moneda porque WooCommerce maneja una sola moneda
+por tienda; una columna así no tendría dónde guardarse).
 
-`entregables/Plantilla-carga-productos-Omio.xlsx` (misma base en `omio-theme/assets/importador/`), generada por `herramientas/generar_plantilla.py`.
+Validaciones en Excel: listas desplegables, SKU sin espacios y sin repetir (celda roja), precio > 0,
+oferta menor al precio, stock entero ≥ 0, Sí/No, Activo/Inactivo, encabezados fijos y filtros.
+Al descargar la plantilla desde el panel, la hoja Opciones se rellena con las categorías, colores, talles
+y materiales reales de la tienda (`assets/opciones-iniciales.json` son los valores iniciales de joyería).
 
-- Hojas: **Instrucciones** (5 pasos, reglas, variantes, fotos, qué va en cada columna), **Productos** (1000 filas preparadas), **Ejemplos** (10 filas reales del catálogo: simple, variantes por potencia, potencia × color, oferta, agotado, SKU con ceros, inactivo) y **Opciones** (listas, protegida).
-- Encabezados obligatorios en amarillo de marca (#FFC72C) con `*`, opcionales en negro Omio (#0B0C10). Fila superior con «OBLIGATORIO/Opcional» y una ayuda corta, y una nota en cada encabezado.
-- Listas desplegables: Categoría (estricta), Subcategoría, Potencia, Color de luz, Material, IP (sugeridas, permiten valores nuevos con aviso), Destacado y Estado.
-- Validaciones: SKU sin espacios y sin repetir, precio > 0, oferta menor al precio o `QUITAR`, stock entero ≥ 0, largo del nombre.
-- Formato condicional: obligatorio vacío y SKU repetido en rojo; filas alternadas.
-- Encabezados fijos (y SKU + Nombre fijos al desplazar a la derecha), filtros, SKU con formato texto, impresión a una página de ancho.
-- **Plantilla actualizada**: al descargarla desde el panel, WordPress reescribe la hoja «Opciones» con las categorías, subcategorías y valores de atributos reales de la tienda y ajusta los rangos de las listas.
+## Cómo funciona la importación
+1. **Análisis (no escribe nada):** lee el .xlsx (lector propio con ZipArchive/XMLReader), valida cada fila en
+   el servidor (además de la validación de Excel y del navegador), detecta SKU repetidos, categorías mal
+   escritas (con sugerencia), SKU en la papelera, variantes incompletas; separa nuevos / a actualizar / sin
+   cambios y muestra el detalle de cada cambio («Precio: $ 690 → $ 750»).
+2. **Confirmación:** los productos existentes solo se modifican si se marca la casilla de confirmación.
+3. **Importación por lotes** (5 productos por pedido, con reintentos) para no chocar con límites de tiempo del
+   hosting. Cada producto (con todas sus variantes) se guarda dentro de una **transacción**: si algo falla, se
+   revierte entero. Antes de guardar se vuelve a comprobar que nadie haya cambiado ese SKU entre medio, y un
+   bloqueo impide dos importaciones a la vez.
+4. **Resultado:** creados / actualizados / sin cambios / rechazados, e informe .xlsx (fila, SKU, campo, motivo).
 
-## 3. Importación en el panel
+Fotos: multi-subida; `ARO001.jpg` = principal, `ARO001-2.jpg`… = galería en orden, `SKU-de-variante.jpg` = foto
+de esa variante. Muestra a qué producto va cada foto antes de subir y pide confirmación si reemplaza otra
+(la anterior queda en Medios). JPG/PNG/WEBP, hasta 15 MB.
 
-**Productos → Importar productos** (solo se carga en el panel: `is_admin()`).
+Seguridad: capacidad `edit_products` (Administrador y Gestor de la tienda), nonces en cada acción, planes de
+importación guardados por usuario (transient de 2 h), salida escapada, solo .xlsx/imágenes.
 
-Flujo: descargar plantilla → subir .xlsx → **vista previa** → confirmar → importación por lotes con barra de progreso → resumen e informe.
+## Pruebas realizadas (WordPress 6.7.1 + WooCommerce 9.4.3 local, tienda vacía; nunca en producción)
+Scripts en `herramientas/pruebas/` (ver su README).
 
-- **Vista previa** (no escribe nada): contadores de nuevos / a actualizar / sin cambios / filas rechazadas / avisos; filtros; para cada actualización, la lista de cambios («Precio: $ 592 → $ 650», «Se quita la oferta», «Stock: 5 → 40», categorías, estado, etc.); variantes agrupadas debajo de su modelo; aviso de categorías que se van a crear.
-- **Errores detectados**: falta de obligatorios, SKU repetido (en el archivo), SKU con espacios, precio/stock/Sí-No/Estado inválidos, oferta ≥ precio, categoría mal escrita (con sugerencia «¿Quisiste decir…?»), variantes sin atributo que las distinga o duplicadas, modelo igual a un SKU, SKU que pertenece a otro producto o a una variante de otro modelo, SKU en la papelera, columnas desconocidas.
-- **Nuevos vs. existentes** por SKU, sin duplicar. Celdas vacías = no se modifica. Un SKU de variante sin modelo actualiza esa variante (precio/stock); un SKU de producto con variantes actualiza sus datos generales.
-- **Confirmación**: los productos existentes solo se modifican si se marca «Confirmo que se actualicen N productos existentes» (y un diálogo final). Sin esa casilla solo se crean los nuevos.
-- **Sin importaciones parciales inconsistentes**: si una variante de un modelo tiene error, se rechaza el modelo entero; cada producto (padre + variantes) se guarda dentro de una **transacción** (`START TRANSACTION`/`ROLLBACK`): ante cualquier fallo se deshace completo y se eliminan las imágenes descargadas para él. Antes de guardar se vuelve a verificar que la tienda no haya cambiado desde la vista previa. Un solo proceso de importación a la vez (bloqueo).
-- **Informe de errores** (.xlsx): Fila, SKU, Columna, Problema, Tipo (Error/Aviso) y Resultado; disponible en la vista previa y al final (incluye fallos y avisos de la ejecución).
-- **Resumen final**: creados, actualizados, sin cambios, no actualizados (sin confirmar) y rechazados.
-- Lectura de .xlsx propia (ZipArchive + XMLReader, sin Composer ni librerías externas, sin resolver entidades externas). Acepta archivos guardados con Excel, LibreOffice o Google Sheets; reconoce los encabezados por nombre (sin importar orden, tildes, mayúsculas ni `*`). Precios en formatos `1250`, `1250,50`, `1.250`, `$ 1.250,50`. Potencia `50`/`50w` → `50 W`. Máximo 5000 filas por archivo.
+- **Planilla con 24 filas de casos reales y erróneos:** 4 creados, 2 actualizados, 12 filas rechazadas con su
+  motivo. Verificado en la base: precios con punto/coma (`1.290` → 1290, `1490,50`), `QUITAR`, `00125` conserva
+  ceros, `40cm` → `40 cm`, `plateado` → `Plateado`, stock 0 = agotado, Inactivo = borrador, categorías y
+  subcategorías creadas desde cero, collar con 3 largos, anillo con talle × color (4 variaciones), nueva variante
+  agregada a un producto existente.
+- **Segunda subida del mismo archivo:** 0 nuevos, 6 sin cambios (no duplica).
+- **Actualizar por SKU** una variante y un producto padre; modelo igual a un SKU → error claro.
+- **Transacción:** fallo forzado en la 2.ª variante → no queda ni el producto ni ninguna variante.
+- **Volumen:** 600 filas (300 simples + 100 anillos × 3 talles) en ~19 s; segunda pasada: 400 sin cambios.
+- **Hoja «Ejemplos» copiada tal cual** y archivo re-guardado con LibreOffice: mismos resultados.
+- **Navegador (Playwright):** el rol Cliente recibe 403 en la pantalla, en las acciones y en la descarga; el
+  Gestor ve el menú; la plantilla descargada trae las categorías de la tienda; un .csv y un archivo falso se
+  rechazan con mensaje claro; sin confirmar no se actualiza ningún existente; con confirmación sí; los informes
+  se descargan; fotos: 8 asociadas, 2 rechazadas (SKU inexistente, .txt), reemplazo pide confirmación; la tienda
+  sigue respondiendo.
+- **Instalación desde el ZIP** con «Subir plugin»: activa y muestra la pantalla; sin WooCommerce muestra el aviso.
 
-## 4. Fotos por SKU
+## Archivos
+- `arosa-importador/` y `arosa-importador.zip` — el plugin.
+- `herramientas/generar_plantilla.py` — genera la plantilla (base del plugin + copia para la clienta).
+- `herramientas/pruebas/` — pruebas.
+- `entregables/` — plantilla, instructivo PDF (fuente en `fuentes/`), mensaje de WhatsApp, capturas.
 
-Pestaña **2. Fotos**: se seleccionan o arrastran muchas fotos a la vez.
+El tema `omio-theme` quedó exactamente como estaba antes de este trabajo.
 
-- `ARO001.jpg` → foto principal; `ARO001-2.jpg`, `ARO001-3.jpg` → galería en ese orden (también `_2` o ` (2)`). Primero se prueba el nombre completo como SKU, así funcionan SKU con guiones (`REFPOLI-050.jpg`). Mayúsculas/minúsculas indistintas.
-- Si el SKU es de una variante, la foto queda como imagen de esa variante.
-- Vista previa antes de subir (miniatura, SKU, producto, qué va a pasar) con errores claros (SKU inexistente, formato, dos fotos para la misma posición, peso). Reemplazar una foto existente exige confirmación; la anterior queda en Medios.
-- Se suben de a una (evita límites del servidor) a la **biblioteca de Medios** de WordPress, el mismo almacenamiento actual, asociadas al producto y con texto alternativo.
-
-## 5. Seguridad y compatibilidad
-
-- Permisos: `edit_products` (Administrador y Gestor de la tienda) en página, AJAX y descargas; `upload_files` además para fotos. Nonces en todas las acciones. Vistas previas guardadas por usuario (transients de 2 h).
-- Validación en el navegador (tipo y peso de archivo, nombres de fotos, confirmaciones) y **siempre** de nuevo en el servidor (extensión, firma ZIP, `is_uploaded_file`, tipo real de imagen).
-- Sin cambios en el front ni en el diseño de la tienda: el único cambio fuera de `inc/importador/` y `assets/importador/` es la carga condicional en `functions.php` y la versión 1.1.0.
-- Compatible con PHP 7.4+ y WordPress 6.0+ (requisitos que ya declara el tema). Requiere la extensión ZIP de PHP (estándar en hostings).
-
-## 6. Pruebas ejecutadas
-
-Entorno local aislado: WordPress 6.7.1 + WooCommerce 9.4.3 + MariaDB + PHP 8.3, tema activo. Scripts en `herramientas/pruebas/`.
-
-| Prueba | Resultado |
-|---|---|
-| Planilla con 24 filas (6 válidas, 12 con errores a propósito, avisos) | 4 creados, 2 actualizados, 12 filas rechazadas con el motivo correcto |
-| Datos guardados (precios con coma/punto, `QUITAR`, ceros iniciales, stock 0 → agotado, estado inactivo, destacado, descripciones, categoría › subcategoría, atributos, variantes potencia × color, rango de precios del variable) | Correcto |
-| Reimportar la misma planilla | 0 nuevos, 6 «sin cambios»: no duplica |
-| Actualización por SKU de variante y por SKU del modelo; modelo igual a un SKU simple existente | Correcto / rechazado con mensaje |
-| Fallo forzado al guardar la 2.ª variante de un modelo | Se deshace todo (ni padre ni variantes quedan) |
-| Atributo global existente (`pa_potencia`) | Se usa la taxonomía global y sus términos |
-| 600 filas (300 simples + 100 modelos × 3 variantes) | 400 productos y 300 variantes en ~19 s, subcategoría nueva creada una sola vez |
-| Archivo guardado de nuevo con LibreOffice | Mismo resultado |
-| Archivo que no es Excel / CSV / planilla vacía | Mensajes claros, nada se importa |
-| Navegador (Playwright): menú, descarga de plantilla con categorías reales, vista previa, filtros, informe, importación sin y con confirmación de actualizaciones, resumen | Correcto, sin errores de JavaScript propios |
-| Permisos: usuario Cliente | 403 en la página, en AJAX y en la descarga |
-| Fotos: 9 archivos (principal, galería, variante, `.JPG`, `.png`, SKU inexistente, `.txt`) | 7 asociadas, 2 rechazadas con motivo; reemplazo exige confirmación; orden de galería correcto |
-| Ficha de producto y búsqueda en la tienda | Se ven con el diseño del tema, sin cambios |
-
-## 7. Para publicar (cuando lo apruebes)
-
-1. Backup de la base de datos y de `wp-content/uploads`.
-2. Apariencia → Temas → Añadir nuevo → Subir `omio-theme.zip` → «Reemplazar el actual por el subido».
-3. Probar con 2–3 productos (Productos → Importar productos) antes de la carga completa.
-
-Limitaciones conocidas: un producto de tipo agrupado o externo no se modifica (se informa); las variantes por atributos que no están en la plantilla no se crean desde Excel; las imágenes por enlace dependen de que el sitio de origen permita la descarga.
+## Pendiente de tu aprobación
+Nada está publicado. Falta: instalar WooCommerce + el plugin en el WordPress de Arosa y crear el usuario de la clienta.
+Si definen colores o logo de Arosa, se cambian en `herramientas/generar_plantilla.py`, `assets/importador.css` y
+`entregables/fuentes/instructivo-clienta.html`.

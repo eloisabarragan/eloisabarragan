@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Omio_Importer {
+class Arosa_Importer {
 
 	const MAX_ROWS = 5000;
 
@@ -34,10 +34,10 @@ class Omio_Importer {
 	 * @param string $path      Ruta del .xlsx subido.
 	 * @param string $file_name Nombre original (para mostrar).
 	 * @return array Plan.
-	 * @throws Omio_Xlsx_Exception Si el archivo no se puede leer.
+	 * @throws Arosa_Xlsx_Exception Si el archivo no se puede leer.
 	 */
 	public function analyze( $path, $file_name = '' ) {
-		$reader = new Omio_Xlsx_Reader( $path );
+		$reader = new Arosa_Xlsx_Reader( $path );
 		$names  = $reader->sheet_names();
 
 		$candidates = in_array( 'Productos', $names, true ) ? array( 'Productos' ) : array_values( array_diff( $names, array( 'Instrucciones', 'Ejemplos', 'Opciones' ) ) );
@@ -45,21 +45,21 @@ class Omio_Importer {
 		$header     = array( 0, array(), array() );
 		foreach ( $candidates as $sheet ) {
 			$rows   = $reader->rows( $sheet, self::MAX_ROWS + 20 );
-			$header = Omio_Importer_Columns::map_header( $rows );
+			$header = Arosa_Importer_Columns::map_header( $rows );
 			if ( $header[0] ) {
 				break;
 			}
 		}
 		list( $header_row, $map, $ignored ) = $header;
 		if ( ! $header_row ) {
-			throw new Omio_Xlsx_Exception( 'No encontramos la columna «SKU» en la hoja «Productos». Usá la plantilla descargada desde esta pantalla y no cambies los nombres de las columnas.' );
+			throw new Arosa_Xlsx_Exception( 'No encontramos la columna «SKU» en la hoja «Productos». Usá la plantilla descargada desde esta pantalla y no cambies los nombres de las columnas.' );
 		}
 		foreach ( $ignored as $col_name ) {
 			$this->issue( 0, '', $col_name, 'Esta columna no se reconoce y se va a ignorar.', 'warning' );
 		}
 		foreach ( array( 'name', 'category', 'regular_price' ) as $needed ) {
 			if ( ! in_array( $needed, $map, true ) ) {
-				$this->issue( 0, '', Omio_Importer_Columns::label( $needed ), 'Falta esta columna en la planilla: solo se podrán actualizar productos existentes.', 'warning' );
+				$this->issue( 0, '', Arosa_Importer_Columns::label( $needed ), 'Falta esta columna en la planilla: solo se podrán actualizar productos existentes.', 'warning' );
 			}
 		}
 
@@ -71,7 +71,7 @@ class Omio_Importer {
 			}
 			$data = array();
 			foreach ( $map as $col => $key ) {
-				$data[ $key ] = isset( $cells[ $col ] ) ? Omio_Importer_Columns::clean( $cells[ $col ] ) : '';
+				$data[ $key ] = isset( $cells[ $col ] ) ? Arosa_Importer_Columns::clean( $cells[ $col ] ) : '';
 			}
 			if ( '' === implode( '', $data ) ) {
 				continue; // fila vacía
@@ -80,10 +80,10 @@ class Omio_Importer {
 		}
 
 		if ( count( $parsed ) > self::MAX_ROWS ) {
-			throw new Omio_Xlsx_Exception( sprintf( 'La planilla tiene %d filas con datos. El máximo por archivo es %d: dividila en varios archivos.', count( $parsed ), self::MAX_ROWS ) );
+			throw new Arosa_Xlsx_Exception( sprintf( 'La planilla tiene %d filas con datos. El máximo por archivo es %d: dividila en varios archivos.', count( $parsed ), self::MAX_ROWS ) );
 		}
 		if ( ! $parsed ) {
-			throw new Omio_Xlsx_Exception( 'La hoja «Productos» no tiene filas con datos.' );
+			throw new Arosa_Xlsx_Exception( 'La hoja «Productos» no tiene filas con datos.' );
 		}
 
 		$this->check_duplicates( $parsed );
@@ -149,7 +149,7 @@ class Omio_Importer {
 			'short_description' => $get( 'short_description' ),
 			'description'       => $get( 'description' ),
 			'image'             => $get( 'image' ),
-			'gallery'           => Omio_Importer_Columns::split_list( $get( 'gallery' ) ),
+			'gallery'           => Arosa_Importer_Columns::split_list( $get( 'gallery' ) ),
 			'featured'          => null,
 			'status'            => null,
 		);
@@ -178,7 +178,7 @@ class Omio_Importer {
 		// Precios
 		$raw = $get( 'regular_price' );
 		if ( '' !== $raw ) {
-			$p = Omio_Importer_Columns::parse_price( $raw );
+			$p = Arosa_Importer_Columns::parse_price( $raw );
 			if ( null === $p || $p <= 0 ) {
 				$this->issue( $num, $sku, 'Precio de venta', sprintf( '«%s» no es un precio válido. Escribí solo el número, por ejemplo 1250 o 1250,50.', $raw ) );
 			} else {
@@ -187,10 +187,10 @@ class Omio_Importer {
 		}
 		$raw = $get( 'sale_price' );
 		if ( '' !== $raw ) {
-			if ( 'quitar' === Omio_Importer_Columns::normalize( $raw ) ) {
+			if ( 'quitar' === Arosa_Importer_Columns::normalize( $raw ) ) {
 				$row['sale_price'] = 'remove';
 			} else {
-				$p = Omio_Importer_Columns::parse_price( $raw );
+				$p = Arosa_Importer_Columns::parse_price( $raw );
 				if ( null === $p || $p <= 0 ) {
 					$this->issue( $num, $sku, 'Precio promocional', sprintf( '«%s» no es un precio válido. Escribí un número o QUITAR para sacar la oferta.', $raw ) );
 				} else {
@@ -201,7 +201,7 @@ class Omio_Importer {
 
 		// Stock
 		$raw = $get( 'stock' );
-		$st  = Omio_Importer_Columns::parse_stock( $raw );
+		$st  = Arosa_Importer_Columns::parse_stock( $raw );
 		if ( false === $st ) {
 			$this->issue( $num, $sku, 'Stock disponible', sprintf( '«%s» no es una cantidad válida. Escribí un número entero, 0 o mayor.', $raw ) );
 		} else {
@@ -209,7 +209,7 @@ class Omio_Importer {
 		}
 
 		// Atributos
-		foreach ( Omio_Importer_Columns::attributes() as $key => $label ) {
+		foreach ( Arosa_Importer_Columns::attributes() as $key => $label ) {
 			$v = trim( preg_replace( '/\s+/u', ' ', $get( $key ) ) );
 			if ( '' === $v ) {
 				continue;
@@ -218,14 +218,14 @@ class Omio_Importer {
 				$this->issue( $num, $sku, $label, 'El valor es demasiado largo (máximo 100 caracteres).' );
 				continue;
 			}
-			if ( 'attr_potencia' === $key && preg_match( '/^(\d+(?:[.,]\d+)?)\s*(w|watts?)?$/i', $v, $m ) ) {
-				$v = str_replace( '.', ',', $m[1] ) . ' W'; // 50 / 50w / 50 W → 50 W
+			if ( 'attr_talle' === $key && preg_match( '/^(\d+(?:[.,]\d+)?)\s*cm$/i', $v, $m ) ) {
+				$v = str_replace( '.', ',', $m[1] ) . ' cm'; // 45cm / 45 CM → 45 cm
 			}
-			if ( 'attr_proteccion' === $key ) {
-				$v = strtoupper( $v );
-				if ( preg_match( '/^\d{2}$/', $v ) ) {
-					$v = 'IP' . $v;
-				}
+			if ( 'attr_talle' === $key && in_array( Arosa_Importer_Columns::normalize( $v ), array( 'unico', 'talle unico' ), true ) ) {
+				$v = 'Único';
+			}
+			if ( preg_match( '/^\p{Ll}/u', $v ) ) {
+				$v = mb_strtoupper( mb_substr( $v, 0, 1 ) ) . mb_substr( $v, 1 ); // dorado → Dorado
 			}
 			$row['attrs'][ $key ] = $v;
 		}
@@ -233,14 +233,14 @@ class Omio_Importer {
 		// Destacado / Estado
 		$raw = $get( 'featured' );
 		if ( '' !== $raw ) {
-			$row['featured'] = Omio_Importer_Columns::parse_yes_no( $raw );
+			$row['featured'] = Arosa_Importer_Columns::parse_yes_no( $raw );
 			if ( null === $row['featured'] ) {
 				$this->issue( $num, $sku, 'Destacado', sprintf( '«%s» no es válido. Usá Sí o No.', $raw ) );
 			}
 		}
 		$raw = $get( 'status' );
 		if ( '' !== $raw ) {
-			$row['status'] = Omio_Importer_Columns::parse_status( $raw );
+			$row['status'] = Arosa_Importer_Columns::parse_status( $raw );
 			if ( null === $row['status'] ) {
 				$this->issue( $num, $sku, 'Estado', sprintf( '«%s» no es válido. Usá Activo o Inactivo.', $raw ) );
 			}
@@ -252,11 +252,11 @@ class Omio_Importer {
 				continue;
 			}
 			$field = 0 === $i ? 'Imagen principal' : 'Imágenes adicionales';
-			if ( Omio_Importer_Store::is_url( $ref ) ) {
+			if ( Arosa_Importer_Store::is_url( $ref ) ) {
 				if ( ! wp_http_validate_url( $ref ) ) {
 					$this->issue( $num, $sku, $field, sprintf( 'El enlace %s no es válido.', $ref ), 'warning' );
 				}
-			} elseif ( ! Omio_Importer_Store::attachment_by_filename( $ref ) ) {
+			} elseif ( ! Arosa_Importer_Store::attachment_by_filename( $ref ) ) {
 				$this->issue( $num, $sku, $field, sprintf( 'La imagen «%s» todavía no está en la tienda. El producto se importa igual: después subila con «Subir fotos».', $ref ), 'warning' );
 			}
 		}
@@ -292,11 +292,11 @@ class Omio_Importer {
 			return null;
 		}
 
-		$existing = Omio_Importer_Store::product_by_sku( $sku );
+		$existing = Arosa_Importer_Store::product_by_sku( $sku );
 
 		// Nuevo producto simple
 		if ( ! $existing ) {
-			if ( Omio_Importer_Store::trashed_sku( $sku ) ) {
+			if ( Arosa_Importer_Store::trashed_sku( $sku ) ) {
 				$this->issue( $num, $sku, 'SKU', 'Hay un producto en la papelera con este SKU. Restauralo o vacía la papelera de Productos antes de importar.' );
 				return null;
 			}
@@ -326,12 +326,12 @@ class Omio_Importer {
 			$parent = wc_get_product( $existing->get_parent_id() );
 			foreach ( array( 'name', 'category', 'subcategory', 'short_description', 'description', 'gallery' ) as $k ) {
 				if ( ! empty( $row[ $k ] ) ) {
-					$this->issue( $num, $sku, Omio_Importer_Columns::label( $k ), sprintf( 'Este SKU es una variante de «%s»: este dato se ignora. Para cambiarlo, usá el código de modelo%s.', $parent ? $parent->get_name() : '', $parent && $parent->get_sku() ? ' (' . $parent->get_sku() . ')' : '' ), 'warning' );
+					$this->issue( $num, $sku, Arosa_Importer_Columns::label( $k ), sprintf( 'Este SKU es una variante de «%s»: este dato se ignora. Para cambiarlo, usá el código de modelo%s.', $parent ? $parent->get_name() : '', $parent && $parent->get_sku() ? ' (' . $parent->get_sku() . ')' : '' ), 'warning' );
 				}
 			}
 			$this->check_sale( $row, null !== $row['regular_price'] ? $row['regular_price'] : $existing->get_regular_price( 'edit' ) );
 			if ( $row['attrs'] ) {
-				$this->issue( $num, $sku, 'Potencia / Color de luz', 'En una actualización por SKU de variante, los atributos se ignoran. Para cambiarlos, completá también la columna Modelo.', 'warning' );
+				$this->issue( $num, $sku, 'Color / Talle o medida', 'En una actualización por SKU de variante, los atributos se ignoran. Para cambiarlos, completá también la columna Modelo.', 'warning' );
 				$row['attrs'] = array();
 			}
 			if ( $this->is_rejected( $num ) ) {
@@ -355,7 +355,7 @@ class Omio_Importer {
 		if ( 'variable' === $type ) {
 			foreach ( array( 'regular_price', 'sale_price', 'stock' ) as $k ) {
 				if ( null !== $row[ $k ] ) {
-					$this->issue( $num, $sku, Omio_Importer_Columns::label( $k ), 'Este SKU es un producto con variantes: el precio y el stock se cargan en cada variante (con su propio SKU). Este dato se ignora.', 'warning' );
+					$this->issue( $num, $sku, Arosa_Importer_Columns::label( $k ), 'Este SKU es un producto con variantes: el precio y el stock se cargan en cada variante (con su propio SKU). Este dato se ignora.', 'warning' );
 					$row[ $k ] = null;
 				}
 			}
@@ -434,12 +434,12 @@ class Omio_Importer {
 			return $unit;
 		}
 
-		$parent = Omio_Importer_Store::product_by_sku( $model );
+		$parent = Arosa_Importer_Store::product_by_sku( $model );
 		if ( $parent && ! $parent->is_type( 'variable' ) ) {
 			$this->issue( $first, $rows[0]['sku'], 'Modelo (agrupa variantes)', sprintf( 'Ya existe un producto «%s» con el código %s y no tiene variantes. Usá otro código de modelo.', $parent->get_name(), $model ) );
 			return $unit;
 		}
-		if ( ! $parent && Omio_Importer_Store::trashed_sku( $model ) ) {
+		if ( ! $parent && Arosa_Importer_Store::trashed_sku( $model ) ) {
 			$this->issue( $first, $rows[0]['sku'], 'Modelo (agrupa variantes)', 'Hay un producto en la papelera con este código de modelo. Restauralo o vacía la papelera antes de importar.' );
 			return $unit;
 		}
@@ -462,11 +462,11 @@ class Omio_Importer {
 		$cats = $this->resolve_categories( $parent_data, $rows[0], ! $parent );
 
 		// --- ¿Qué atributos forman las variantes? ---
-		$labels   = Omio_Importer_Columns::attributes();
+		$labels   = Arosa_Importer_Columns::attributes();
 		$distinct = array();
 		foreach ( $rows as $row ) {
 			foreach ( $row['attrs'] as $k => $v ) {
-				$distinct[ $k ][ Omio_Importer_Columns::normalize( $v ) ] = $v;
+				$distinct[ $k ][ Arosa_Importer_Columns::normalize( $v ) ] = $v;
 			}
 		}
 		$var_attrs = array();
@@ -495,14 +495,14 @@ class Omio_Importer {
 				}
 				$combo = array();
 				foreach ( $var_attrs as $k ) {
-					$combo[ $k ] = Omio_Importer_Store::current_attribute( $child, $labels[ $k ] );
+					$combo[ $k ] = Arosa_Importer_Store::current_attribute( $child, $labels[ $k ] );
 				}
 				$existing_vars[ $child_id ] = $combo;
 			}
 		}
 		if ( ! $var_attrs ) {
-			// Una sola fila o todas iguales: se usan potencia / color de luz si están.
-			foreach ( array( 'attr_potencia', 'attr_color_luz', 'attr_material', 'attr_proteccion' ) as $k ) {
+			// Una sola fila o todas iguales: se usan talle / color si están.
+			foreach ( array( 'attr_talle', 'attr_color', 'attr_material' ) as $k ) {
 				if ( isset( $distinct[ $k ] ) ) {
 					$var_attrs[] = $k;
 					break;
@@ -511,7 +511,7 @@ class Omio_Importer {
 		}
 		if ( ! $var_attrs ) {
 			foreach ( $rows as $row ) {
-				$this->issue( $row['row'], $row['sku'], 'Modelo (agrupa variantes)', 'Las variantes de un modelo tienen que diferenciarse por Potencia, Color de luz, Material o Protección IP. Completá esas columnas o dejá vacío el Modelo si es un producto sin variantes.' );
+				$this->issue( $row['row'], $row['sku'], 'Modelo (agrupa variantes)', 'Las variantes de un modelo tienen que diferenciarse por Color, Talle o medida o Material. Completá esas columnas o dejá vacío el Modelo si es un producto sin variantes.' );
 			}
 			return $unit;
 		}
@@ -529,7 +529,7 @@ class Omio_Importer {
 			if ( $this->is_rejected( $num ) || '' === $row['sku'] ) {
 				continue;
 			}
-			$existing = Omio_Importer_Store::product_by_sku( $row['sku'] );
+			$existing = Arosa_Importer_Store::product_by_sku( $row['sku'] );
 			$var      = array(
 				'row'    => $row,
 				'action' => 'create',
@@ -547,7 +547,7 @@ class Omio_Importer {
 				}
 				$var['action'] = 'update';
 				$var['id']     = $existing->get_id();
-			} elseif ( Omio_Importer_Store::trashed_sku( $row['sku'] ) ) {
+			} elseif ( Arosa_Importer_Store::trashed_sku( $row['sku'] ) ) {
 				$this->issue( $num, $row['sku'], 'SKU', 'Hay un producto en la papelera con este SKU. Restauralo o vacía la papelera antes de importar.' );
 				continue;
 			}
@@ -576,7 +576,7 @@ class Omio_Importer {
 				}
 				$combo[ $k ] = $v;
 			}
-			$combo_key = Omio_Importer_Columns::normalize( implode( '|', $combo ) );
+			$combo_key = Arosa_Importer_Columns::normalize( implode( '|', $combo ) );
 			if ( isset( $combos[ $combo_key ] ) ) {
 				$this->issue( $num, $row['sku'], $labels[ $var_attrs[0] ], sprintf( 'Hay dos variantes iguales (%s) en el modelo %s: filas %d y %d.', implode( ' / ', array_filter( $combo ) ), $model, $combos[ $combo_key ], $num ) );
 			}
@@ -585,7 +585,7 @@ class Omio_Importer {
 				if ( $var['id'] === $vid ) {
 					continue;
 				}
-				if ( Omio_Importer_Columns::normalize( implode( '|', $ecombo ) ) === $combo_key ) {
+				if ( Arosa_Importer_Columns::normalize( implode( '|', $ecombo ) ) === $combo_key ) {
 					$other = wc_get_product( $vid );
 					$this->issue( $num, $row['sku'], $labels[ $var_attrs[0] ], sprintf( 'Ya existe una variante %s en este producto (SKU %s).', implode( ' / ', array_filter( $combo ) ), $other ? $other->get_sku() : $vid ) );
 				}
@@ -633,7 +633,7 @@ class Omio_Importer {
 					$data[ $f ] = $v;
 					$from[ $f ] = $row['row'];
 				} elseif ( $data[ $f ] !== $v && count( $rows ) > 1 ) {
-					$this->issue( $row['row'], $row['sku'], Omio_Importer_Columns::label( $f ), sprintf( 'Las variantes de un mismo modelo comparten este dato: se usa el de la fila %d y este se ignora.', $from[ $f ] ), 'warning' );
+					$this->issue( $row['row'], $row['sku'], Arosa_Importer_Columns::label( $f ), sprintf( 'Las variantes de un mismo modelo comparten este dato: se usa el de la fila %d y este se ignora.', $from[ $f ] ), 'warning' );
 				}
 			}
 		}
@@ -669,7 +669,7 @@ class Omio_Importer {
 
 	private function check_sale( array $row, $regular ) {
 		if ( is_float( $row['sale_price'] ) && '' !== $regular && null !== $regular && $row['sale_price'] >= (float) $regular ) {
-			$this->issue( $row['row'], $row['sku'], 'Precio promocional', sprintf( 'El precio promocional (%s) tiene que ser menor al precio de venta (%s).', Omio_Importer_Columns::format_price( $row['sale_price'] ), Omio_Importer_Columns::format_price( $regular ) ) );
+			$this->issue( $row['row'], $row['sku'], 'Precio promocional', sprintf( 'El precio promocional (%s) tiene que ser menor al precio de venta (%s).', Arosa_Importer_Columns::format_price( $row['sale_price'] ), Arosa_Importer_Columns::format_price( $regular ) ) );
 		}
 	}
 
@@ -691,11 +691,11 @@ class Omio_Importer {
 			return $out;
 		}
 
-		$term = Omio_Importer_Store::find_category( $cat, 0 );
+		$term = Arosa_Importer_Store::find_category( $cat, 0 );
 		if ( ! $term ) {
 			// ¿Escribió una subcategoría existente en la columna Categoría?
-			foreach ( Omio_Importer_Store::categories() as $t ) {
-				if ( Omio_Importer_Columns::normalize( html_entity_decode( $t->name ) ) === Omio_Importer_Columns::normalize( $cat ) ) {
+			foreach ( Arosa_Importer_Store::categories() as $t ) {
+				if ( Arosa_Importer_Columns::normalize( html_entity_decode( $t->name ) ) === Arosa_Importer_Columns::normalize( $cat ) ) {
 					$term = $t;
 					break;
 				}
@@ -704,13 +704,13 @@ class Omio_Importer {
 		if ( $term ) {
 			$out['main'] = array( (int) $term->term_id, html_entity_decode( $term->name ), false, 0 );
 		} else {
-			$similar = Omio_Importer_Store::similar_category( $cat, 0 );
+			$similar = Arosa_Importer_Store::similar_category( $cat, 0 );
 			if ( $similar ) {
 				$this->issue( $num, $sku, 'Categoría', sprintf( 'La categoría «%s» no existe. ¿Quisiste decir «%s»? Elegila de la lista desplegable.', $cat, html_entity_decode( $similar->name ) ) );
 				return $out;
 			}
 			$out['main'] = array( 0, $cat, true, 0 );
-			$key         = 'c:' . Omio_Importer_Columns::normalize( $cat );
+			$key         = 'c:' . Arosa_Importer_Columns::normalize( $cat );
 			if ( ! isset( $this->new_terms[ $key ] ) ) { // se avisa una sola vez por categoría
 				$this->new_terms[ $key ] = $cat;
 				$this->issue( $num, $sku, 'Categoría', sprintf( 'La categoría «%s» no existe en la tienda: se va a crear.', $cat ), 'warning' );
@@ -719,17 +719,17 @@ class Omio_Importer {
 
 		if ( '' !== $sub ) {
 			$parent_id = $out['main'][0];
-			$sterm     = $parent_id ? Omio_Importer_Store::find_category( $sub, $parent_id ) : null;
+			$sterm     = $parent_id ? Arosa_Importer_Store::find_category( $sub, $parent_id ) : null;
 			if ( $sterm ) {
 				$out['sub'] = array( (int) $sterm->term_id, html_entity_decode( $sterm->name ), false, $parent_id );
 			} else {
-				$similar = $parent_id ? Omio_Importer_Store::similar_category( $sub, $parent_id ) : null;
-				if ( $similar && Omio_Importer_Columns::normalize( $similar->name ) !== Omio_Importer_Columns::normalize( $sub ) ) {
+				$similar = $parent_id ? Arosa_Importer_Store::similar_category( $sub, $parent_id ) : null;
+				if ( $similar && Arosa_Importer_Columns::normalize( $similar->name ) !== Arosa_Importer_Columns::normalize( $sub ) ) {
 					$this->issue( $num, $sku, 'Subcategoría', sprintf( 'La subcategoría «%s» no existe dentro de «%s». ¿Quisiste decir «%s»?', $sub, $out['main'][1], html_entity_decode( $similar->name ) ) );
 					return $out;
 				}
 				$out['sub'] = array( 0, $sub, true, $parent_id );
-				$key        = 's:' . Omio_Importer_Columns::normalize( $out['main'][1] . '>' . $sub );
+				$key        = 's:' . Arosa_Importer_Columns::normalize( $out['main'][1] . '>' . $sub );
 				if ( ! isset( $this->new_terms[ $key ] ) ) {
 					$this->new_terms[ $key ] = $out['main'][1] . ' › ' . $sub;
 					$this->issue( $num, $sku, 'Subcategoría', sprintf( 'La subcategoría «%s» no existe dentro de «%s»: se va a crear.', $sub, $out['main'][1] ), 'warning' );
@@ -739,11 +739,11 @@ class Omio_Importer {
 		return $out;
 	}
 
-	/** "pa_potencia" / "potencia" → "attr_potencia". */
+	/** "pa_color" / "color" → "attr_color". */
 	private function attr_key_from_name( $name ) {
-		foreach ( Omio_Importer_Columns::attributes() as $key => $label ) {
-			$tax = Omio_Importer_Store::global_attribute( $label );
-			if ( ( $tax && $tax === $name ) || sanitize_title( $label ) === sanitize_title( $name ) || Omio_Importer_Columns::normalize( $label ) === Omio_Importer_Columns::normalize( $name ) ) {
+		foreach ( Arosa_Importer_Columns::attributes() as $key => $label ) {
+			$tax = Arosa_Importer_Store::global_attribute( $label );
+			if ( ( $tax && $tax === $name ) || sanitize_title( $label ) === sanitize_title( $name ) || Arosa_Importer_Columns::normalize( $label ) === Arosa_Importer_Columns::normalize( $name ) ) {
 				return $key;
 			}
 		}
@@ -762,9 +762,9 @@ class Omio_Importer {
 		$c = array_merge( $c, $this->diff_prices_stock( $p, $row ) );
 		$c = array_merge( $c, $this->diff_common( $p, $row, $cats ) );
 		foreach ( $row['attrs'] as $k => $v ) {
-			$label = Omio_Importer_Columns::attributes()[ $k ];
-			$cur   = Omio_Importer_Store::current_attribute( $p, $label );
-			if ( Omio_Importer_Columns::normalize( $cur ) !== Omio_Importer_Columns::normalize( $v ) ) {
+			$label = Arosa_Importer_Columns::attributes()[ $k ];
+			$cur   = Arosa_Importer_Store::current_attribute( $p, $label );
+			if ( Arosa_Importer_Columns::normalize( $cur ) !== Arosa_Importer_Columns::normalize( $v ) ) {
 				$c[] = sprintf( '%s: %s → %s', $label, '' === $cur ? '—' : $cur, $v );
 			}
 		}
@@ -777,8 +777,8 @@ class Omio_Importer {
 			$c[] = 'Imagen de la variante';
 		}
 		foreach ( $combo as $k => $val ) {
-			$cur = Omio_Importer_Store::current_attribute( $v, $labels[ $k ] );
-			if ( Omio_Importer_Columns::normalize( $cur ) !== Omio_Importer_Columns::normalize( $val ) ) {
+			$cur = Arosa_Importer_Store::current_attribute( $v, $labels[ $k ] );
+			if ( Arosa_Importer_Columns::normalize( $cur ) !== Arosa_Importer_Columns::normalize( $val ) ) {
 				$c[] = sprintf( '%s: %s → %s', $labels[ $k ], '' === $cur ? '—' : $cur, $val );
 			}
 		}
@@ -792,9 +792,9 @@ class Omio_Importer {
 		}
 		$c = array_merge( $c, $this->diff_common( $p, $data, $cats ) );
 		foreach ( $const_attrs as $k => $v ) {
-			$label = Omio_Importer_Columns::attributes()[ $k ];
-			$cur   = Omio_Importer_Store::current_attribute( $p, $label );
-			if ( Omio_Importer_Columns::normalize( $cur ) !== Omio_Importer_Columns::normalize( $v ) ) {
+			$label = Arosa_Importer_Columns::attributes()[ $k ];
+			$cur   = Arosa_Importer_Store::current_attribute( $p, $label );
+			if ( Arosa_Importer_Columns::normalize( $cur ) !== Arosa_Importer_Columns::normalize( $v ) ) {
 				$c[] = sprintf( '%s: %s → %s', $label, '' === $cur ? '—' : $cur, $v );
 			}
 		}
@@ -805,13 +805,13 @@ class Omio_Importer {
 		$c   = array();
 		$cur = $p->get_regular_price( 'edit' );
 		if ( null !== $row['regular_price'] && ( '' === $cur || abs( (float) $cur - $row['regular_price'] ) > 0.001 ) ) {
-			$c[] = sprintf( 'Precio: %s → %s', Omio_Importer_Columns::format_price( $cur ), Omio_Importer_Columns::format_price( $row['regular_price'] ) );
+			$c[] = sprintf( 'Precio: %s → %s', Arosa_Importer_Columns::format_price( $cur ), Arosa_Importer_Columns::format_price( $row['regular_price'] ) );
 		}
 		$cur = $p->get_sale_price( 'edit' );
 		if ( 'remove' === $row['sale_price'] && '' !== $cur ) {
-			$c[] = sprintf( 'Se quita la oferta de %s', Omio_Importer_Columns::format_price( $cur ) );
+			$c[] = sprintf( 'Se quita la oferta de %s', Arosa_Importer_Columns::format_price( $cur ) );
 		} elseif ( is_float( $row['sale_price'] ) && ( '' === $cur || abs( (float) $cur - $row['sale_price'] ) > 0.001 ) ) {
-			$c[] = sprintf( 'Precio promocional: %s → %s', Omio_Importer_Columns::format_price( $cur ), Omio_Importer_Columns::format_price( $row['sale_price'] ) );
+			$c[] = sprintf( 'Precio promocional: %s → %s', Arosa_Importer_Columns::format_price( $cur ), Arosa_Importer_Columns::format_price( $row['sale_price'] ) );
 		}
 		if ( null !== $row['stock'] ) {
 			$managed = $p->get_manage_stock( 'edit' ) && 'parent' !== $p->get_manage_stock();
@@ -838,7 +838,7 @@ class Omio_Importer {
 				}
 			}
 			$norm = function ( $list ) {
-				$list = array_map( array( 'Omio_Importer_Columns', 'normalize' ), $list );
+				$list = array_map( array( 'Arosa_Importer_Columns', 'normalize' ), $list );
 				sort( $list );
 				return $list;
 			};
@@ -859,8 +859,8 @@ class Omio_Importer {
 			$c[] = 'publish' === $data['status'] ? 'Estado: Inactivo → Activo' : 'Estado: Activo → Inactivo';
 		}
 		if ( '' !== $data['image'] ) {
-			$is_url = Omio_Importer_Store::is_url( $data['image'] );
-			$id     = $is_url ? Omio_Importer_Store::attachment_by_source_url( $data['image'] ) : Omio_Importer_Store::attachment_by_filename( $data['image'] );
+			$is_url = Arosa_Importer_Store::is_url( $data['image'] );
+			$id     = $is_url ? Arosa_Importer_Store::attachment_by_source_url( $data['image'] ) : Arosa_Importer_Store::attachment_by_filename( $data['image'] );
 			// Un archivo que no está en Medios ya se avisó y no cambia nada.
 			if ( ( $is_url && ! $id ) || ( $id && (int) $id !== (int) $p->get_image_id( 'edit' ) ) ) {
 				$c[] = 'Imagen principal';
@@ -869,11 +869,11 @@ class Omio_Importer {
 		if ( $data['gallery'] ) {
 			$ids = array();
 			foreach ( $data['gallery'] as $g ) {
-				$ids[] = Omio_Importer_Store::is_url( $g ) ? Omio_Importer_Store::attachment_by_source_url( $g ) : Omio_Importer_Store::attachment_by_filename( $g );
+				$ids[] = Arosa_Importer_Store::is_url( $g ) ? Arosa_Importer_Store::attachment_by_source_url( $g ) : Arosa_Importer_Store::attachment_by_filename( $g );
 			}
 			$pending_url = false; // enlace que todavía no se descargó
 			foreach ( $data['gallery'] as $i => $g ) {
-				if ( ! $ids[ $i ] && Omio_Importer_Store::is_url( $g ) ) {
+				if ( ! $ids[ $i ] && Arosa_Importer_Store::is_url( $g ) ) {
 					$pending_url = true;
 				}
 			}
@@ -1003,7 +1003,7 @@ class Omio_Importer {
 			foreach ( $created_media as $mid ) {
 				wp_delete_attachment( $mid, true );
 			}
-			Omio_Importer_Store::reset_cache();
+			Arosa_Importer_Store::reset_cache();
 			if ( function_exists( 'wp_cache_flush_group' ) ) {
 				wp_cache_flush_group( 'products' );
 			}
@@ -1052,7 +1052,7 @@ class Omio_Importer {
 				return 0;
 			}
 			try {
-				return Omio_Importer_Store::resolve_image( $ref, isset( $unit['product_id'] ) ? (int) $unit['product_id'] : 0, $created );
+				return Arosa_Importer_Store::resolve_image( $ref, isset( $unit['product_id'] ) ? (int) $unit['product_id'] : 0, $created );
 			} catch ( Exception $e ) {
 				$warnings[] = $e->getMessage();
 				return 0;
@@ -1084,10 +1084,10 @@ class Omio_Importer {
 		if ( empty( $cats['main'] ) ) {
 			return null;
 		}
-		$main = $cats['main'][0] ? $cats['main'][0] : Omio_Importer_Store::ensure_category( $cats['main'][1], 0 );
+		$main = $cats['main'][0] ? $cats['main'][0] : Arosa_Importer_Store::ensure_category( $cats['main'][1], 0 );
 		$ids  = array( $main );
 		if ( ! empty( $cats['sub'] ) ) {
-			$ids[] = $cats['sub'][0] ? $cats['sub'][0] : Omio_Importer_Store::ensure_category( $cats['sub'][1], $main );
+			$ids[] = $cats['sub'][0] ? $cats['sub'][0] : Arosa_Importer_Store::ensure_category( $cats['sub'][1], $main );
 		}
 		return $ids;
 	}
@@ -1148,12 +1148,12 @@ class Omio_Importer {
 	 * @param bool  $merge  Agregar a los existentes (variantes) o reemplazar.
 	 */
 	private static function build_attribute( $label, array $values, $variation, $existing, $position ) {
-		$tax  = Omio_Importer_Store::global_attribute( $label );
+		$tax  = Arosa_Importer_Store::global_attribute( $label );
 		$attr = new WC_Product_Attribute();
 		if ( $tax ) {
 			$ids = $existing && $variation ? $existing->get_options() : array();
 			foreach ( $values as $v ) {
-				$term  = Omio_Importer_Store::ensure_attribute_term( $tax, $v );
+				$term  = Arosa_Importer_Store::ensure_attribute_term( $tax, $v );
 				$ids[] = (int) $term->term_id;
 			}
 			$attr->set_id( wc_attribute_taxonomy_id_by_name( $tax ) );
@@ -1164,7 +1164,7 @@ class Omio_Importer {
 			foreach ( $values as $v ) {
 				$found = false;
 				foreach ( $opts as $o ) {
-					if ( Omio_Importer_Columns::normalize( $o ) === Omio_Importer_Columns::normalize( $v ) ) {
+					if ( Arosa_Importer_Columns::normalize( $o ) === Arosa_Importer_Columns::normalize( $v ) ) {
 						$found = true;
 					}
 				}
@@ -1184,7 +1184,7 @@ class Omio_Importer {
 
 	/** Busca entre los atributos actuales el que corresponde a una etiqueta. */
 	private static function find_existing_attribute( array $attributes, $label ) {
-		$tax = Omio_Importer_Store::global_attribute( $label );
+		$tax = Arosa_Importer_Store::global_attribute( $label );
 		foreach ( $attributes as $key => $attr ) {
 			if ( ( $tax && $attr->get_name() === $tax ) || sanitize_title( $attr->get_name() ) === sanitize_title( $label ) ) {
 				return array( $key, $attr );
@@ -1196,11 +1196,11 @@ class Omio_Importer {
 	/** Valor que se guarda en la variante para un atributo: slug (global) o texto (propio). */
 	private static function variation_value( $label, $value, WC_Product_Attribute $attr ) {
 		if ( $attr->is_taxonomy() ) {
-			$term = Omio_Importer_Store::ensure_attribute_term( $attr->get_name(), $value );
+			$term = Arosa_Importer_Store::ensure_attribute_term( $attr->get_name(), $value );
 			return array( $attr->get_name(), $term->slug );
 		}
 		foreach ( $attr->get_options() as $o ) {
-			if ( Omio_Importer_Columns::normalize( $o ) === Omio_Importer_Columns::normalize( $value ) ) {
+			if ( Arosa_Importer_Columns::normalize( $o ) === Arosa_Importer_Columns::normalize( $value ) ) {
 				$value = $o;
 			}
 		}
@@ -1221,7 +1221,7 @@ class Omio_Importer {
 		self::apply_price_stock( $p, $row );
 
 		$attributes = $p->get_attributes( 'edit' );
-		$labels     = Omio_Importer_Columns::attributes();
+		$labels     = Arosa_Importer_Columns::attributes();
 		$pos        = count( $attributes );
 		foreach ( $row['attrs'] as $k => $v ) {
 			list( $key, $existing ) = self::find_existing_attribute( $attributes, $labels[ $k ] );
@@ -1259,7 +1259,7 @@ class Omio_Importer {
 		self::apply_common( $p, $unit['parent'], $unit['cats'], $images, $is_new );
 
 		// Atributos del producto.
-		$labels     = Omio_Importer_Columns::attributes();
+		$labels     = Arosa_Importer_Columns::attributes();
 		$attributes = $p->get_attributes( 'edit' );
 		$pos        = count( $attributes );
 		$var_objs   = array();

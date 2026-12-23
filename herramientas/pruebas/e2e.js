@@ -3,7 +3,7 @@ const fs = require('fs');
 const T = process.env.PRUEBAS_DIR || __dirname + '/salida/';
 const OUT = process.env.CAPTURAS_DIR || __dirname + '/salida/';
 const BASE = process.env.WP_URL || 'http://localhost:8080';
-const PAGE = BASE + '/wp-admin/edit.php?post_type=product&page=omio-importar';
+const PAGE = BASE + '/wp-admin/edit.php?post_type=product&page=arosa-importar';
 async function login(page, u, p) {
   await page.goto(BASE + '/wp-login.php');
   await page.fill('#user_login', u); await page.fill('#user_pass', p);
@@ -18,9 +18,9 @@ async function login(page, u, p) {
     await login(page, 'cliente', 'cliente');
     const r = await page.goto(PAGE);
     log('cliente → página:', r.status(), (await page.textContent('body')).slice(0, 120).replace(/\s+/g, ' '));
-    const aj = await page.request.post(BASE + '/wp-admin/admin-ajax.php', { form: { action: 'omio_import_run', token: 'x', offset: '0', nonce: 'x' } });
+    const aj = await page.request.post(BASE + '/wp-admin/admin-ajax.php', { form: { action: 'arosa_import_run', token: 'x', offset: '0', nonce: 'x' } });
     log('cliente → ajax:', aj.status(), (await aj.text()).slice(0, 120));
-    const tpl = await page.request.get(BASE + '/wp-admin/admin-post.php?action=omio_import_template');
+    const tpl = await page.request.get(BASE + '/wp-admin/admin-post.php?action=arosa_import_template');
     log('cliente → plantilla:', tpl.status());
     await ctx.close();
   }
@@ -41,72 +41,72 @@ async function login(page, u, p) {
   log('plantilla:', dl.suggestedFilename());
 
   // Archivo inválido → mensaje
-  await page.setInputFiles('#omio-imp-file', T + 'falso.xlsx');
-  await page.click('[data-omio-analyze]');
-  await page.waitForSelector('[data-omio-msg]:not([hidden])');
-  log('archivo falso:', await page.textContent('[data-omio-msg]'));
-  await page.setInputFiles('#omio-imp-file', { name: 'productos.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b') });
-  log('csv (front):', await page.textContent('[data-omio-msg]'), 'botón deshabilitado:', await page.isDisabled('[data-omio-analyze]'));
+  await page.setInputFiles('#arosa-imp-file', T + 'falso.xlsx');
+  await page.click('[data-arosa-analyze]');
+  await page.waitForSelector('[data-arosa-msg]:not([hidden])');
+  log('archivo falso:', await page.textContent('[data-arosa-msg]'));
+  await page.setInputFiles('#arosa-imp-file', { name: 'productos.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b') });
+  log('csv (front):', await page.textContent('[data-arosa-msg]'), 'botón deshabilitado:', await page.isDisabled('[data-arosa-analyze]'));
 
   // Planilla real
-  await page.setInputFiles('#omio-imp-file', T + 'prueba1.xlsx');
-  await page.click('[data-omio-analyze]');
-  await page.waitForSelector('[data-omio-preview]:not([hidden])');
-  log('stats:', (await page.textContent('[data-omio-stats]')).replace(/\s+/g, ' '));
-  log('botón:', await page.textContent('[data-omio-run]'));
+  await page.setInputFiles('#arosa-imp-file', T + 'prueba1.xlsx');
+  await page.click('[data-arosa-analyze]');
+  await page.waitForSelector('[data-arosa-preview]:not([hidden])');
+  log('stats:', (await page.textContent('[data-arosa-stats]')).replace(/\s+/g, ' '));
+  log('botón:', await page.textContent('[data-arosa-run]'));
   await page.screenshot({ path: OUT + '02-vista-previa.png', fullPage: true });
   await page.click('[data-filter="error"]');
   await page.screenshot({ path: OUT + '03-errores.png', fullPage: false });
   await page.click('[data-filter="all"]');
 
   // Informe de errores desde la vista previa
-  const [rep] = await Promise.all([page.waitForEvent('download'), page.click('[data-omio-report]')]);
+  const [rep] = await Promise.all([page.waitForEvent('download'), page.click('[data-arosa-report]')]);
   await rep.saveAs(OUT + 'informe-previa.xlsx');
 
   // Escenario A: sin confirmar actualizaciones → solo nuevos
   page.once('dialog', d => { log('diálogo A:', d.message().replace(/\n+/g, ' | ')); d.accept(); });
-  await page.click('[data-omio-run]');
-  await page.waitForSelector('[data-omio-result]:not([hidden])', { timeout: 120000 });
-  log('resultado A:', (await page.textContent('[data-omio-result] .omio-imp__stats')).replace(/\s+/g, ' '));
+  await page.click('[data-arosa-run]');
+  await page.waitForSelector('[data-arosa-result]:not([hidden])', { timeout: 120000 });
+  log('resultado A:', (await page.textContent('[data-arosa-result] .arosa-imp__stats')).replace(/\s+/g, ' '));
   // Escenario B: misma planilla, confirmando actualizaciones
-  await page.setInputFiles('#omio-imp-file', T + 'prueba1.xlsx');
-  await page.click('[data-omio-analyze]');
-  await page.waitForSelector('[data-omio-preview]:not([hidden])');
-  log('stats B:', (await page.textContent('[data-omio-stats]')).replace(/\s+/g, ' '));
-  await page.check('[data-omio-updates]');
-  log('botón tras confirmar:', await page.textContent('[data-omio-run]'));
+  await page.setInputFiles('#arosa-imp-file', T + 'prueba1.xlsx');
+  await page.click('[data-arosa-analyze]');
+  await page.waitForSelector('[data-arosa-preview]:not([hidden])');
+  log('stats B:', (await page.textContent('[data-arosa-stats]')).replace(/\s+/g, ' '));
+  await page.check('[data-arosa-updates]');
+  log('botón tras confirmar:', await page.textContent('[data-arosa-run]'));
   page.once('dialog', d => { log('diálogo:', d.message().replace(/\n+/g, ' | ')); d.accept(); });
-  await page.click('[data-omio-run]');
-  await page.waitForSelector('[data-omio-result]:not([hidden])', { timeout: 120000 });
-  log('resultado:', (await page.textContent('[data-omio-result]')).replace(/\s+/g, ' ').slice(0, 300));
+  await page.click('[data-arosa-run]');
+  await page.waitForSelector('[data-arosa-result]:not([hidden])', { timeout: 120000 });
+  log('resultado:', (await page.textContent('[data-arosa-result]')).replace(/\s+/g, ' ').slice(0, 300));
   await page.screenshot({ path: OUT + '04-resultado.png', fullPage: true });
-  const [rep2] = await Promise.all([page.waitForEvent('download'), page.click('[data-omio-result] >> text=Descargar informe')]);
+  const [rep2] = await Promise.all([page.waitForEvent('download'), page.click('[data-arosa-result] >> text=Descargar informe')]);
   await rep2.saveAs(OUT + 'informe-final.xlsx');
 
   // Fotos
   await page.click('[data-goto-photos]');
   const fotos = fs.readdirSync(T + 'fotos').map(f => T + 'fotos/' + f);
-  await page.setInputFiles('#omio-photos', fotos);
-  await page.waitForSelector('[data-omio-photo-preview]:not([hidden])');
-  log('fotos stats:', (await page.textContent('[data-omio-photo-stats]')).replace(/\s+/g, ' '));
-  log('fotos botón:', await page.textContent('[data-omio-photo-run]'));
+  await page.setInputFiles('#arosa-photos', fotos);
+  await page.waitForSelector('[data-arosa-photo-preview]:not([hidden])');
+  log('fotos stats:', (await page.textContent('[data-arosa-photo-stats]')).replace(/\s+/g, ' '));
+  log('fotos botón:', await page.textContent('[data-arosa-photo-run]'));
   await page.screenshot({ path: OUT + '05-fotos-previa.png', fullPage: true });
-  await page.click('[data-omio-photo-run]');
-  await page.waitForSelector('[data-omio-photo-msg]:not([hidden])', { timeout: 120000 });
-  log('fotos resultado:', await page.textContent('[data-omio-photo-msg]'));
-  const rows = await page.$$eval('[data-omio-photo-rows] tr', trs => trs.map(t => t.innerText.replace(/\s+/g, ' ')));
+  await page.click('[data-arosa-photo-run]');
+  await page.waitForSelector('[data-arosa-photo-msg]:not([hidden])', { timeout: 120000 });
+  log('fotos resultado:', await page.textContent('[data-arosa-photo-msg]'));
+  const rows = await page.$$eval('[data-arosa-photo-rows] tr', trs => trs.map(t => t.innerText.replace(/\s+/g, ' ')));
   rows.forEach(r => log('   ', r));
   await page.screenshot({ path: OUT + '06-fotos-resultado.png', fullPage: true });
 
-  // Segunda subida de REFPOLI.jpg → reemplazo requiere confirmación
-  await page.click('[data-omio-photo-cancel]');
-  await page.setInputFiles('#omio-photos', [T + 'fotos/REFPOLI.jpg']);
-  await page.waitForSelector('[data-omio-photo-preview]:not([hidden])');
-  log('reemplazo: botón deshabilitado sin confirmar:', await page.isDisabled('[data-omio-photo-run]'), '|', await page.textContent('[data-omio-replace-text]'));
+  // Segunda subida de COL-COR.jpg → reemplazo requiere confirmación
+  await page.click('[data-arosa-photo-cancel]');
+  await page.setInputFiles('#arosa-photos', [T + 'fotos/COL-COR.jpg']);
+  await page.waitForSelector('[data-arosa-photo-preview]:not([hidden])');
+  log('reemplazo: botón deshabilitado sin confirmar:', await page.isDisabled('[data-arosa-photo-run]'), '|', await page.textContent('[data-arosa-replace-text]'));
 
   // Front de la tienda sigue funcionando
   const front = await page.goto(BASE + '/?post_type=product&p=' + '');
-  const shop = await page.goto(BASE + '/?s=reflector&post_type=product');
+  const shop = await page.goto(BASE + '/?s=collar&post_type=product');
   log('tienda (búsqueda):', shop.status());
   await page.screenshot({ path: OUT + '07-tienda.png' });
   log('errores JS:', errors.length ? errors : 'ninguno');

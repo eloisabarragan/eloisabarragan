@@ -4,9 +4,9 @@
  * externas: solo ZipArchive + XMLReader/DOM, que vienen con PHP en cualquier
  * hosting de WordPress.
  *
- * - Omio_Xlsx_Reader: lee una hoja como matriz de textos.
- * - Omio_Xlsx_Writer: escribe un libro simple (informe de errores).
- * - Omio_Xlsx_Template: actualiza la hoja "Opciones" de la plantilla base
+ * - Arosa_Xlsx_Reader: lee una hoja como matriz de textos.
+ * - Arosa_Xlsx_Writer: escribe un libro simple (informe de errores).
+ * - Arosa_Xlsx_Template: actualiza la hoja "Opciones" de la plantilla base
  *   con las categorías y valores reales de la tienda.
  */
 
@@ -14,17 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class Omio_Xlsx_Exception extends Exception {}
+class Arosa_Xlsx_Exception extends Exception {}
 
 /** Utilidades compartidas. */
-class Omio_Xlsx_Package {
+class Arosa_Xlsx_Package {
 
 	/** Devuelve [ nombre de hoja => ruta interna del XML ]. */
 	public static function sheet_paths( ZipArchive $zip ) {
 		$workbook = $zip->getFromName( 'xl/workbook.xml' );
 		$rels     = $zip->getFromName( 'xl/_rels/workbook.xml.rels' );
 		if ( false === $workbook || false === $rels ) {
-			throw new Omio_Xlsx_Exception( 'El archivo no es un libro de Excel válido (.xlsx).' );
+			throw new Arosa_Xlsx_Exception( 'El archivo no es un libro de Excel válido (.xlsx).' );
 		}
 
 		$targets = array();
@@ -54,7 +54,7 @@ class Omio_Xlsx_Package {
 		$doc = new DOMDocument();
 		// LIBXML_NONET: nunca resolver entidades externas.
 		if ( ! @$doc->loadXML( $xml, LIBXML_NONET | LIBXML_COMPACT ) ) { // phpcs:ignore
-			throw new Omio_Xlsx_Exception( 'El archivo está dañado o no es un Excel válido.' );
+			throw new Arosa_Xlsx_Exception( 'El archivo está dañado o no es un Excel válido.' );
 		}
 		return $doc;
 	}
@@ -89,7 +89,7 @@ class Omio_Xlsx_Package {
 	}
 }
 
-class Omio_Xlsx_Reader {
+class Arosa_Xlsx_Reader {
 
 	private $zip;
 	private $shared = array();
@@ -97,13 +97,13 @@ class Omio_Xlsx_Reader {
 
 	public function __construct( $path ) {
 		if ( ! class_exists( 'ZipArchive' ) ) {
-			throw new Omio_Xlsx_Exception( 'El servidor no tiene habilitada la extensión ZIP de PHP, necesaria para leer archivos Excel. Pedile al hosting que la active.' );
+			throw new Arosa_Xlsx_Exception( 'El servidor no tiene habilitada la extensión ZIP de PHP, necesaria para leer archivos Excel. Pedile al hosting que la active.' );
 		}
 		$this->zip = new ZipArchive();
 		if ( true !== $this->zip->open( $path ) ) {
-			throw new Omio_Xlsx_Exception( 'No se pudo abrir el archivo. Asegurate de guardarlo como «Libro de Excel (.xlsx)».' );
+			throw new Arosa_Xlsx_Exception( 'No se pudo abrir el archivo. Asegurate de guardarlo como «Libro de Excel (.xlsx)».' );
 		}
-		$this->sheets = Omio_Xlsx_Package::sheet_paths( $this->zip );
+		$this->sheets = Arosa_Xlsx_Package::sheet_paths( $this->zip );
 		$this->load_shared_strings();
 	}
 
@@ -161,11 +161,11 @@ class Omio_Xlsx_Reader {
 	 */
 	public function rows( $name, $max_rows = 20000 ) {
 		if ( ! isset( $this->sheets[ $name ] ) ) {
-			throw new Omio_Xlsx_Exception( sprintf( 'No se encontró la hoja «%s».', $name ) );
+			throw new Arosa_Xlsx_Exception( sprintf( 'No se encontró la hoja «%s».', $name ) );
 		}
 		$xml = $this->zip->getFromName( $this->sheets[ $name ] );
 		if ( false === $xml ) {
-			throw new Omio_Xlsx_Exception( 'La hoja está vacía o dañada.' );
+			throw new Arosa_Xlsx_Exception( 'La hoja está vacía o dañada.' );
 		}
 
 		$rows   = array();
@@ -180,7 +180,7 @@ class Omio_Xlsx_Reader {
 				$r       = $reader->getAttribute( 'r' );
 				$row_num = $r ? (int) $r : $row_num + 1;
 				if ( $row_num > $max_rows ) {
-					throw new Omio_Xlsx_Exception( sprintf( 'La planilla supera el máximo de %d filas. Dividila en varios archivos.', $max_rows ) );
+					throw new Arosa_Xlsx_Exception( sprintf( 'La planilla supera el máximo de %d filas. Dividila en varios archivos.', $max_rows ) );
 				}
 				$col = -1;
 				continue;
@@ -190,7 +190,7 @@ class Omio_Xlsx_Reader {
 			}
 			$ref  = $reader->getAttribute( 'r' );
 			$type = $reader->getAttribute( 't' );
-			$col  = $ref ? Omio_Xlsx_Package::col_index( $ref ) : $col + 1;
+			$col  = $ref ? Arosa_Xlsx_Package::col_index( $ref ) : $col + 1;
 			$node = $reader->expand();
 			$val  = null;
 			if ( 'inlineStr' === $type ) {
@@ -248,7 +248,7 @@ class Omio_Xlsx_Reader {
 }
 
 /** Escritor de un libro de una hoja con encabezado destacado. */
-class Omio_Xlsx_Writer {
+class Arosa_Xlsx_Writer {
 
 	/**
 	 * @param string $path    Ruta de destino.
@@ -259,14 +259,14 @@ class Omio_Xlsx_Writer {
 	 */
 	public static function write( $path, $sheet, array $header, array $rows, array $widths = array() ) {
 		if ( ! class_exists( 'ZipArchive' ) ) {
-			throw new Omio_Xlsx_Exception( 'El servidor no tiene habilitada la extensión ZIP de PHP.' );
+			throw new Arosa_Xlsx_Exception( 'El servidor no tiene habilitada la extensión ZIP de PHP.' );
 		}
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $path, ZipArchive::CREATE | ZipArchive::OVERWRITE ) ) {
-			throw new Omio_Xlsx_Exception( 'No se pudo crear el archivo.' );
+			throw new Arosa_Xlsx_Exception( 'No se pudo crear el archivo.' );
 		}
 		$ncols = count( $header );
-		$last  = Omio_Xlsx_Package::col_letter( $ncols - 1 );
+		$last  = Arosa_Xlsx_Package::col_letter( $ncols - 1 );
 		$total = count( $rows ) + 1;
 
 		$cols = '';
@@ -318,8 +318,8 @@ class Omio_Xlsx_Writer {
 			. '</Relationships>' );
 		$zip->addFromString( 'xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 			. '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-			. '<sheets><sheet name="' . Omio_Xlsx_Package::esc( $sheet ) . '" sheetId="1" r:id="rId1"/></sheets>'
-			. '<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' . Omio_Xlsx_Package::esc( $sheet ) . '\'!$A$1:$' . $last . '$' . $total . '</definedName></definedNames>'
+			. '<sheets><sheet name="' . Arosa_Xlsx_Package::esc( $sheet ) . '" sheetId="1" r:id="rId1"/></sheets>'
+			. '<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' . Arosa_Xlsx_Package::esc( $sheet ) . '\'!$A$1:$' . $last . '$' . $total . '</definedName></definedNames>'
 			. '</workbook>' );
 		$zip->addFromString( 'xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 			. '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
@@ -334,11 +334,11 @@ class Omio_Xlsx_Writer {
 	private static function row_xml( $r, array $values, $style ) {
 		$xml = '<row r="' . $r . '">';
 		foreach ( $values as $i => $v ) {
-			$ref = Omio_Xlsx_Package::col_letter( $i ) . $r;
+			$ref = Arosa_Xlsx_Package::col_letter( $i ) . $r;
 			if ( is_int( $v ) || is_float( $v ) ) {
 				$xml .= '<c r="' . $ref . '" s="' . ( 1 === $style ? 1 : 0 ) . '"><v>' . $v . '</v></c>';
 			} else {
-				$xml .= '<c r="' . $ref . '" s="' . $style . '" t="inlineStr"><is><t xml:space="preserve">' . Omio_Xlsx_Package::esc( $v ) . '</t></is></c>';
+				$xml .= '<c r="' . $ref . '" s="' . $style . '" t="inlineStr"><is><t xml:space="preserve">' . Arosa_Xlsx_Package::esc( $v ) . '</t></is></c>';
 			}
 		}
 		return $xml . '</row>';
@@ -346,7 +346,7 @@ class Omio_Xlsx_Writer {
 }
 
 /** Actualiza la plantilla base con las opciones reales de la tienda. */
-class Omio_Xlsx_Template {
+class Arosa_Xlsx_Template {
 
 	/**
 	 * @param string $source  Plantilla base.
@@ -355,20 +355,20 @@ class Omio_Xlsx_Template {
 	 */
 	public static function build( $source, $dest, array $columns ) {
 		if ( ! copy( $source, $dest ) ) {
-			throw new Omio_Xlsx_Exception( 'No se pudo preparar la plantilla.' );
+			throw new Arosa_Xlsx_Exception( 'No se pudo preparar la plantilla.' );
 		}
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $dest ) ) {
-			throw new Omio_Xlsx_Exception( 'No se pudo abrir la plantilla base.' );
+			throw new Arosa_Xlsx_Exception( 'No se pudo abrir la plantilla base.' );
 		}
-		$sheets = Omio_Xlsx_Package::sheet_paths( $zip );
+		$sheets = Arosa_Xlsx_Package::sheet_paths( $zip );
 		if ( ! isset( $sheets['Opciones'], $sheets['Productos'] ) ) {
 			$zip->close();
-			throw new Omio_Xlsx_Exception( 'La plantilla base no tiene las hojas esperadas.' );
+			throw new Arosa_Xlsx_Exception( 'La plantilla base no tiene las hojas esperadas.' );
 		}
 
 		// 1) Reescribir los valores de "Opciones" (se conserva la fila de títulos y su estilo).
-		$doc  = Omio_Xlsx_Package::dom( $zip->getFromName( $sheets['Opciones'] ) );
+		$doc  = Arosa_Xlsx_Package::dom( $zip->getFromName( $sheets['Opciones'] ) );
 		$ns   = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 		$data = $doc->getElementsByTagNameNS( $ns, 'sheetData' )->item( 0 );
 		$style = '0';
@@ -400,7 +400,7 @@ class Omio_Xlsx_Template {
 					continue;
 				}
 				$cell = $doc->createElementNS( $ns, 'c' );
-				$cell->setAttribute( 'r', Omio_Xlsx_Package::col_letter( $c ) . $r );
+				$cell->setAttribute( 'r', Arosa_Xlsx_Package::col_letter( $c ) . $r );
 				$cell->setAttribute( 's', $style );
 				$cell->setAttribute( 't', 'inlineStr' );
 				$is = $doc->createElementNS( $ns, 'is' );
@@ -423,7 +423,7 @@ class Omio_Xlsx_Template {
 		$xml = preg_replace_callback(
 			'/Opciones!\$([A-Z])\$2:\$\1\$(\d+)/',
 			function ( $m ) use ( $columns ) {
-				$idx   = Omio_Xlsx_Package::col_index( $m[1] );
+				$idx   = Arosa_Xlsx_Package::col_index( $m[1] );
 				$count = isset( $columns[ $idx ] ) ? max( 1, count( $columns[ $idx ] ) ) : (int) $m[2] - 1;
 				return 'Opciones!$' . $m[1] . '$2:$' . $m[1] . '$' . ( $count + 1 );
 			},

@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
 """
-Genera la plantilla Excel de carga masiva de productos de Omio Iluminación.
+Genera la plantilla Excel de carga masiva de productos de Arosa.
 
 Uso:
     python3 herramientas/generar_plantilla.py
 
 Escribe:
-    omio-theme/assets/importador/plantilla-productos-omio.xlsx   (base que usa el panel)
-    entregables/Plantilla-carga-productos-Omio.xlsx               (copia para la clienta)
+    arosa-importador/assets/plantilla-productos-arosa.xlsx   (base que usa el plugin)
+    entregables/Plantilla-carga-productos-Arosa.xlsx          (copia para la clienta)
 
 IMPORTANTE: los encabezados de la hoja "Productos" son los que reconoce el
-importador (omio-theme/inc/importador/class-omio-importer-columns.php). Si se
+importador (arosa-importador/includes/class-arosa-importer-columns.php). Si se
 cambia un encabezado acá, hay que agregarlo como alias allá.
 
-Las listas de la hoja "Opciones" son valores iniciales: cuando la plantilla se
-descarga desde el panel (Productos → Importar productos), WordPress reescribe
-esa hoja con las categorías, subcategorías y valores reales de la tienda.
+Las listas de la hoja "Opciones" salen de arosa-importador/assets/opciones-iniciales.json.
+Cuando la plantilla se descarga desde el panel (Productos → Importar productos),
+WordPress reescribe esa hoja con las categorías y valores reales de la tienda.
 """
 
+import json
 import os
 import shutil
 
@@ -29,17 +30,19 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SALIDA_TEMA = os.path.join(RAIZ, "omio-theme", "assets", "importador", "plantilla-productos-omio.xlsx")
-SALIDA_ENTREGA = os.path.join(RAIZ, "entregables", "Plantilla-carga-productos-Omio.xlsx")
+PLUGIN = os.path.join(RAIZ, "arosa-importador")
+SALIDA_TEMA = os.path.join(PLUGIN, "assets", "plantilla-productos-arosa.xlsx")
+SALIDA_ENTREGA = os.path.join(RAIZ, "entregables", "Plantilla-carga-productos-Arosa.xlsx")
 
-# Identidad Omio (functions.php → omio_defaults)
-LUZ = "FFC72C"
-NOCHE = "0B0C10"
-PAPEL = "F2F0EA"
+# Identidad neutra y elegante de Arosa (misma paleta que el panel).
+LUZ = "C9A97A"      # champagne (acento, columnas obligatorias)
+NOCHE = "1C1B19"    # tinta
+PAPEL = "FAF7F2"    # marfil
+SUAVE = "EFE3D0"    # champagne claro
 GRIS = "6B6B6B"
-LINEA = "D9D5CA"
-ZEBRA = "FAF8F3"
-ERROR_FILL = "F8D7D3"
+LINEA = "DDD6CB"
+ZEBRA = "FBF9F5"
+ERROR_FILL = "F6D9D4"
 
 FUENTE = "Arial"
 FILAS = 1000            # filas preparadas para cargar
@@ -49,28 +52,15 @@ PRIMERA = 3
 ULTIMA = PRIMERA + FILAS - 1
 
 # ---------------------------------------------------------------------------
-# Opciones iniciales (la tienda real las reemplaza al descargar desde el panel)
+# Opciones iniciales (compartidas con el plugin)
 # ---------------------------------------------------------------------------
-CATEGORIAS = [
-    "Iluminación Industrial",
-    "Iluminación Hogar",
-    "Iluminación Deportiva",
-    "Iluminación Solar",
-    "Iluminación Vial",
-    "Línea Industrial y Hogar",
-]
-SUBCATEGORIAS = [
-    "Reflectores LED",
-    "Campanas LED",
-    "Reflectores solares",
-    "Luminarias viales",
-    "Luminarias viales solares",
-    "Reflectores a batería",
-]
-POTENCIAS = ["10 W", "20 W", "30 W", "50 W", "60 W", "90 W", "100 W", "150 W", "200 W"]
-COLORES_LUZ = ["Blanco frío", "Blanco neutro", "Blanco cálido"]
-MATERIALES = ["Policarbonato", "Aluminio", "Aluminio y vidrio templado", "ABS"]
-PROTECCION_IP = ["IP65", "IP66", "IP67", "IP68"]
+with open(os.path.join(PLUGIN, "assets", "opciones-iniciales.json"), encoding="utf-8") as fh:
+    _OPC = json.load(fh)
+CATEGORIAS = _OPC["categorias"]
+SUBCATEGORIAS = _OPC["subcategorias"]
+COLORES = _OPC["color"]
+TALLES = _OPC["talle"]
+MATERIALES = _OPC["material"]
 
 # ---------------------------------------------------------------------------
 # Columnas: (encabezado, obligatorio, ancho, ayuda corta, nota del encabezado)
@@ -79,35 +69,33 @@ COLUMNAS = [
     ("SKU", True, 16, "Código único",
      "Código único del artículo. No se puede repetir.\nSe respetan los ceros iniciales (ej. 00125).\nSin espacios.\nEs la llave para actualizar: si el SKU ya existe en la tienda, el producto se actualiza en vez de duplicarse."),
     ("Nombre del producto", True, 34, "Como se verá en la tienda",
-     "Nombre visible en la tienda.\nEj.: Reflector LED 50 W policarbonato"),
-    ("Categoría", True, 24, "Elegí de la lista",
+     "Nombre visible en la tienda.\nEj.: Aros argolla dorados"),
+    ("Categoría", True, 18, "Elegí de la lista",
      "Elegí una categoría de la lista desplegable."),
-    ("Subcategoría", False, 22, "Lista o escribí una nueva",
+    ("Subcategoría", False, 20, "Lista o escribí una nueva",
      "Opcional. Podés elegir de la lista o escribir una nueva: si no existe, se crea dentro de la categoría elegida (lo vas a ver en la vista previa antes de confirmar)."),
     ("Precio de venta", True, 14, "Solo números",
-     "Precio normal en pesos uruguayos (moneda de la tienda).\nSolo números, sin $ ni puntos de miles.\nEj.: 1250 o 1250,50"),
+     "Precio normal, en la moneda de la tienda.\nSolo números, sin $ ni puntos de miles.\nEj.: 1250 o 1250,50"),
     ("Precio promocional", False, 14, "Menor al precio",
      "Opcional. Precio en oferta; debe ser menor al precio de venta.\nPara quitar una oferta que ya existe, escribí QUITAR."),
     ("Stock disponible", False, 12, "Unidades",
      "Opcional. Cantidad de unidades disponibles (número entero).\nSi lo dejás vacío, el artículo se vende sin control de stock."),
     ("Modelo (agrupa variantes)", False, 20, "Solo si tiene variantes",
-     "Usalo SOLO cuando un mismo producto se vende en varias versiones (por ejemplo 50 W / 100 W / 150 W).\nEscribí el mismo código de modelo en todas las filas de ese producto: la tienda muestra un único producto con un selector.\nCada fila (variante) tiene su propio SKU, precio y stock.\nDejalo vacío para productos sin variantes."),
-    ("Potencia", False, 12, "Ej.: 50 W",
-     "Opcional. Elegí de la lista o escribí otra (ej. 75 W).\nEn productos con variantes, es una de las opciones que elige el cliente."),
-    ("Color de luz", False, 16, "Frío / neutro / cálido",
-     "Opcional. Temperatura de color de la luz.\nEn productos con variantes, es una de las opciones que elige el cliente."),
-    ("Material", False, 18, "Ej.: Policarbonato",
-     "Opcional. Material de la carcasa."),
-    ("Protección IP", False, 13, "Ej.: IP67",
-     "Opcional. Grado de protección contra polvo y agua."),
+     "Usalo SOLO cuando un mismo producto se vende en varias versiones (por ejemplo un anillo en talles 14, 16 y 18, o un collar en dorado y plateado).\nEscribí el mismo código de modelo en todas las filas de ese producto: la tienda muestra un único producto con un selector.\nCada fila (variante) tiene su propio SKU, precio y stock.\nDejalo vacío para productos sin variantes."),
+    ("Color", False, 14, "Ej.: Dorado",
+     "Opcional. Elegí de la lista o escribí otro.\nEn productos con variantes, es una de las opciones que elige el cliente."),
+    ("Talle o medida", False, 14, "Ej.: 16 / 45 cm",
+     "Opcional. Talle de anillo (16), largo (45 cm), Único o Ajustable.\nEn productos con variantes, es una de las opciones que elige el cliente."),
+    ("Material", False, 20, "Ej.: Plata 925",
+     "Opcional. Elegí de la lista o escribí otro."),
     ("Descripción corta", False, 40, "1 o 2 frases",
      "Opcional. Resumen que aparece junto al precio."),
     ("Descripción completa", False, 50, "Ficha completa",
-     "Opcional. Descripción detallada del producto.\nPara hacer un salto de línea dentro de la celda: Alt + Enter (en Mac: Option + Enter)."),
-    ("Imagen principal", False, 26, "Archivo o enlace",
-     "Opcional. Lo más fácil: dejalo vacío y subí las fotos desde el panel (\"Subir fotos\") nombradas con el SKU: REF050.jpg, REF050-2.jpg...\nTambién podés poner el nombre de un archivo que ya esté en Medios o un enlace https://"),
+     "Opcional. Descripción detallada: medidas, cuidados, cierre, etc.\nPara hacer un salto de línea dentro de la celda: Alt + Enter (en Mac: Option + Enter)."),
+    ("Imagen principal", False, 24, "Archivo o enlace",
+     "Opcional. Lo más fácil: dejalo vacío y subí las fotos desde el panel (pestaña «Fotos») nombradas con el SKU: ARO001.jpg, ARO001-2.jpg...\nTambién podés poner el nombre de un archivo que ya esté en Medios o un enlace https://"),
     ("Imágenes adicionales", False, 30, "Separadas por coma",
-     "Opcional. Varias imágenes separadas por coma.\nEj.: REF050-2.jpg, REF050-3.jpg"),
+     "Opcional. Varias imágenes separadas por coma.\nEj.: ARO001-2.jpg, ARO001-3.jpg"),
     ("Destacado", False, 11, "Sí / No",
      "Opcional. Sí = aparece como producto destacado. Si lo dejás vacío: No."),
     ("Estado", False, 11, "Activo / Inactivo",
@@ -117,36 +105,34 @@ COL = {c[0]: get_column_letter(i + 1) for i, c in enumerate(COLUMNAS)}
 ULTIMA_COL = get_column_letter(len(COLUMNAS))
 
 # ---------------------------------------------------------------------------
-# Ejemplos (catálogo Omio; precios de 10 W, 150 W y 200 W tomados del sitio)
+# Ejemplos (precios ilustrativos)
+# Orden: SKU, Nombre, Categoría, Subcategoría, Precio, Promo, Stock, Modelo,
+#        Color, Talle, Material, Desc. corta, Desc. completa, Imagen, Imágenes, Destacado, Estado
 # ---------------------------------------------------------------------------
+_ = None
 EJEMPLOS = [
-    ["REF010", "Reflector LED 10 W policarbonato", "Iluminación Hogar", "Reflectores LED", 592, None, 40, None, "10 W", "Blanco frío", "Policarbonato", "IP67",
-     "Reflector compacto para entradas, balcones y carteles.", "Reflector LED de 10 W con carcasa de policarbonato y protección IP67: protegido contra el polvo y la inmersión temporal en agua. Ideal para entradas, balcones y carteles.", "REF010.jpg", "REF010-2.jpg, REF010-3.jpg", "No", "Activo"],
-    ["REFPOLI-050", "Reflector LED de policarbonato", "Iluminación Industrial", "Reflectores LED", 1290, None, 25, "REFPOLI", "50 W", "Blanco frío", "Policarbonato", "IP67",
-     "Línea profesional, apta para intemperie.", "Reflector LED de policarbonato para instaladores, obras e industria. Disponible en 50, 100, 150 y 200 W.", "", "", "Sí", "Activo"],
-    ["REFPOLI-100", "Reflector LED de policarbonato", "Iluminación Industrial", "Reflectores LED", 2190, 1990, 18, "REFPOLI", "100 W", "Blanco frío", "Policarbonato", "IP67",
-     None, None, None, None, None, None],
-    ["REFPOLI-150", "Reflector LED de policarbonato", "Iluminación Industrial", "Reflectores LED", 3313, None, 12, "REFPOLI", "150 W", "Blanco frío", "Policarbonato", "IP67",
-     None, None, None, None, None, None],
-    ["REFPOLI-200", "Reflector LED de policarbonato", "Iluminación Industrial", "Reflectores LED", 4589, None, 8, "REFPOLI", "200 W", "Blanco frío", "Policarbonato", "IP67",
-     None, None, None, None, None, None],
-    ["UFO-100F", "Campana LED UFO galponera", "Iluminación Industrial", "Campanas LED", 3990, None, 10, "UFO", "100 W", "Blanco frío", "Aluminio", "IP67",
-     "Campana LED para galpones, depósitos y talleres.", "Campana LED tipo UFO pensada para ambientes con humedad y polvo. Sustituye a las campanas tradicionales de la industria.", "", "", "Sí", "Activo"],
-    ["UFO-100N", "Campana LED UFO galponera", "Iluminación Industrial", "Campanas LED", 3990, None, 6, "UFO", "100 W", "Blanco neutro", "Aluminio", "IP67",
-     None, None, None, None, None, None],
-    ["UFO-150F", "Campana LED UFO galponera", "Iluminación Industrial", "Campanas LED", 4890, None, 7, "UFO", "150 W", "Blanco frío", "Aluminio", "IP67",
-     None, None, None, None, None, None],
-    ["UFO-150N", "Campana LED UFO galponera", "Iluminación Industrial", "Campanas LED", 4890, None, 0, "UFO", "150 W", "Blanco neutro", "Aluminio", "IP67",
-     None, None, None, None, None, None],
-    ["00125", "Linterna reflector recargable", "Iluminación Solar", "Reflectores a batería", 1490, 1290, 30, None, None, None, "ABS", None,
-     "Portátil y recargable.", "Linterna reflector LED recargable, portátil, para emergencias y trabajos al aire libre.", "", "", "No", "Inactivo"],
+    ["ARO001", "Aros argolla dorados", "Aros", "Argollas", 690, _, 25, _, "Dorado", "Único", "Acero dorado",
+     "Argollas livianas de 2 cm, para usar todos los días.", "Argollas de acero dorado de 2 cm de diámetro con cierre a presión. No se oscurecen ni dan alergia.", "ARO001.jpg", "ARO001-2.jpg, ARO001-3.jpg", "Sí", "Activo"],
+    ["ARO002", "Aros pasantes perla", "Aros", "Pasantes", 450, 390, 40, _, "Blanco", "Único", "Plata 925",
+     "Pasantes clásicos con perla.", "Pasantes de plata 925 con perla de 6 mm.", _, _, "No", "Activo"],
+    ["COL-COR-40", "Collar corazón", "Collares", "Cadenas", 1290, _, 10, "COL-COR", "Dorado", "40 cm", "Baño de oro 18k",
+     "Cadena fina con dije de corazón.", "Cadena tipo forzada con dije de corazón. Disponible en 40, 45 y 50 cm.", _, _, "Sí", "Activo"],
+    ["COL-COR-45", "Collar corazón", _, _, 1390, _, 8, "COL-COR", "Dorado", "45 cm", "Baño de oro 18k", _, _, _, _, _, _],
+    ["COL-COR-50", "Collar corazón", _, _, 1490, _, 5, "COL-COR", "Dorado", "50 cm", "Baño de oro 18k", _, _, _, _, _, _],
+    ["ANI-LISO-14P", "Anillo liso", "Anillos", "Solitarios", 890, _, 6, "ANI-LISO", "Plateado", "14", "Acero quirúrgico",
+     "Anillo liso de 3 mm.", "Anillo liso de acero quirúrgico, 3 mm de ancho. Talles 14 y 16, en plateado y dorado.", _, _, "No", "Activo"],
+    ["ANI-LISO-16P", "Anillo liso", _, _, 890, _, 4, "ANI-LISO", "Plateado", "16", "Acero quirúrgico", _, _, _, _, _, _],
+    ["ANI-LISO-14D", "Anillo liso", _, _, 990, _, 3, "ANI-LISO", "Dorado", "14", "Acero quirúrgico", _, _, _, _, _, _],
+    ["ANI-LISO-16D", "Anillo liso", _, _, 990, _, 0, "ANI-LISO", "Dorado", "16", "Acero quirúrgico", _, _, _, _, _, _],
+    ["00125", "Pulsera esclava", "Pulseras", "Esclavas", 980, 850, 12, _, "Plateado", "Ajustable", "Acero quirúrgico",
+     "Esclava rígida ajustable.", "Pulsera esclava rígida de acero quirúrgico, abertura ajustable.", _, _, "No", "Inactivo"],
 ]
 NOTAS_EJEMPLOS = {
-    "REF010": "Producto simple (sin variantes): la columna Modelo queda vacía.",
-    "REFPOLI-050": "Producto con 4 variantes de potencia: todas las filas llevan Modelo = REFPOLI. Las descripciones y fotos van en la primera fila.",
-    "REFPOLI-100": "Variante con precio promocional (oferta).",
-    "UFO-100F": "Producto con variantes de potencia Y color de luz (4 combinaciones).",
-    "UFO-150N": "Variante agotada: stock 0.",
+    "ARO001": "Producto simple (sin variantes): la columna Modelo queda vacía. Fotos: ARO001.jpg es la principal.",
+    "ARO002": "Producto con precio promocional (oferta).",
+    "COL-COR-40": "Producto con 3 variantes de largo: todas las filas llevan Modelo = COL-COR. Categoría y descripciones alcanza con ponerlas en la primera fila.",
+    "ANI-LISO-14P": "Producto con variantes de talle Y color (4 combinaciones).",
+    "ANI-LISO-16D": "Variante agotada: stock 0.",
     "00125": "SKU con ceros iniciales: se conservan. Estado Inactivo: se guarda pero no se ve en la tienda.",
 }
 
@@ -184,7 +170,7 @@ def encabezados(ws, fila_ayuda=True):
         if fila_ayuda:
             c = ws.cell(row=FILA_AYUDA, column=i, value=("● OBLIGATORIO\n" if req else "Opcional\n") + ayuda)
             c.font = f(8, bold=req, color=NOCHE if req else GRIS)
-            c.fill = relleno("FFE9A8" if req else "ECE9E1")
+            c.fill = relleno(SUAVE if req else "F1EEE9")
             c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
             c.border = BORDE
         h = ws.cell(row=FILA_ENCABEZADO, column=i, value=nombre + (" *" if req else ""))
@@ -192,7 +178,7 @@ def encabezados(ws, fila_ayuda=True):
         h.fill = relleno(LUZ if req else NOCHE)
         h.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         h.border = Border(left=fino, right=fino, top=fino, bottom=Side(style="medium", color=NOCHE))
-        com = Comment(nota, "Omio")
+        com = Comment(nota, "Arosa")
         com.width = 320
         com.height = 160
         h.comment = com
@@ -249,8 +235,8 @@ def validaciones(ws, primera, ultima):
                         showErrorMessage=True, errorTitle="Stock", error="Escribí un número entero (0 o más).")
     add(dv, "Stock disponible")
 
-    for col, letra, cant in (("Potencia", "C", len(POTENCIAS)), ("Color de luz", "D", len(COLORES_LUZ)),
-                             ("Material", "E", len(MATERIALES)), ("Protección IP", "F", len(PROTECCION_IP))):
+    for col, letra, cant in (("Color", "C", len(COLORES)), ("Talle o medida", "D", len(TALLES)),
+                             ("Material", "E", len(MATERIALES))):
         dv = DataValidation(type="list", formula1=lista(letra, cant), allow_blank=True,
                             showErrorMessage=True, errorStyle="information", errorTitle=col,
                             error="Este valor no está en la lista. Si es correcto, continuá.")
@@ -316,11 +302,11 @@ def hoja_instrucciones(wb):
     for r in range(1, 4):
         for c in range(1, 6):
             ws.cell(row=r, column=c).fill = relleno(NOCHE)
-    ws["B2"] = "OMIO"
+    ws["B2"] = "AROSA"
     ws["B2"].font = Font(name=FUENTE, size=24, bold=True, color=LUZ)
     ws["C2"] = "Carga masiva de productos"
     ws["C2"].font = Font(name=FUENTE, size=16, bold=True, color=PAPEL)
-    ws["C3"] = "Iluminamos tu mundo · Plantilla para el panel de la tienda"
+    ws["C3"] = "Plantilla para el panel de la tienda"
     ws["C3"].font = Font(name=FUENTE, size=9, color="BFBBB0")
     ws.row_dimensions[2].height = 34
     ws.row_dimensions[3].height = 18
@@ -358,10 +344,10 @@ def hoja_instrucciones(wb):
     titulo("Cómo cargar tus productos en 5 pasos")
     pasos = [
         "Completá la hoja «Productos»: una fila por artículo. Mirá la hoja «Ejemplos» si tenés dudas.",
-        "Las columnas amarillas con * son obligatorias para productos nuevos. Las oscuras son opcionales.",
+        "Las columnas doradas con * son obligatorias para productos nuevos. Las oscuras son opcionales.",
         "Guardá el archivo (Excel .xlsx). No cambies los nombres de las columnas ni de las hojas.",
         "En la tienda: Productos → Importar productos → «Subir planilla». Vas a ver una vista previa: nada se guarda hasta que confirmes.",
-        "Subí las fotos en la misma pantalla («Subir fotos»), nombradas con el SKU: REF010.jpg, REF010-2.jpg, REF010-3.jpg.",
+        "Subí las fotos en la misma pantalla (pestaña «Fotos»), nombradas con el SKU: ARO001.jpg, ARO001-2.jpg, ARO001-3.jpg.",
     ]
     for i, p in enumerate(pasos, start=1):
         parrafo(p, num=f"Paso {i}", alto=30)
@@ -373,7 +359,7 @@ def hoja_instrucciones(wb):
         "• El SKU es el código único de cada artículo. Si un SKU ya existe en la tienda, ese producto se ACTUALIZA (no se duplica). La vista previa te muestra qué cambia antes de confirmar.",
         "• Al actualizar, las celdas vacías NO borran nada: el dato actual se mantiene. Solo se cambia lo que escribas.",
         "• Para quitar una oferta, escribí QUITAR en «Precio promocional».",
-        "• Los precios van en pesos uruguayos, solo con números (1250 o 1250,50). Sin el signo $.",
+        "• Los precios van en la moneda de la tienda, solo con números (1250 o 1250,50). Sin el signo $.",
         "• Los SKU con ceros adelante (00125) se conservan tal cual: la columna ya está preparada como texto.",
         "• Si una celda se pone roja, falta un dato obligatorio o el SKU está repetido.",
         "• Podés cargar cientos de productos en un mismo archivo. Las filas con errores se informan y las demás se importan igual.",
@@ -382,18 +368,18 @@ def hoja_instrucciones(wb):
         parrafo(t)
     r += 1
 
-    titulo("Productos con variantes (potencias o colores de luz)")
-    parrafo("Cuando un mismo producto se vende en varias versiones (por ejemplo un reflector de 50 W, 100 W, 150 W y 200 W):")
+    titulo("Productos con variantes (talles, largos o colores)")
+    parrafo("Cuando un mismo producto se vende en varias versiones (por ejemplo un collar de 40, 45 y 50 cm, o un anillo en talles 14 y 16, dorado y plateado):")
     parrafo("1. Cargá una fila por cada versión, cada una con su propio SKU, precio y stock.")
-    parrafo("2. Escribí el MISMO código en la columna «Modelo (agrupa variantes)» en todas esas filas (ej.: REFPOLI).")
-    parrafo("3. Completá en cada fila la Potencia y/o el Color de luz que la diferencia.")
+    parrafo("2. Escribí el MISMO código en la columna «Modelo (agrupa variantes)» en todas esas filas (ej.: COL-COR).")
+    parrafo("3. Completá en cada fila el Color y/o el Talle o medida que la diferencia.")
     parrafo("4. Nombre, categoría, descripciones y fotos generales alcanza con ponerlos en la primera fila.")
-    parrafo("En la tienda se ve un solo producto con un selector para elegir la versión. Ver ejemplos REFPOLI y UFO en la hoja «Ejemplos».", negrita=True)
+    parrafo("En la tienda se ve un solo producto con un selector para elegir la versión. Ver ejemplos COL-COR y ANI-LISO en la hoja «Ejemplos».", negrita=True)
     r += 1
 
     titulo("Fotos")
     parrafo("La forma más fácil: nombrá cada foto con el SKU del producto y subilas todas juntas desde «Subir fotos».")
-    parrafo("REF010.jpg → foto principal        REF010-2.jpg → segunda foto        REF010-3.jpg → tercera foto")
+    parrafo("ARO001.jpg → foto principal        ARO001-2.jpg → segunda foto        ARO001-3.jpg → tercera foto")
     parrafo("Formatos: JPG, PNG o WEBP. Antes de guardar, la pantalla te muestra a qué producto va cada foto.")
     r += 1
 
@@ -405,17 +391,17 @@ def hoja_instrucciones(wb):
         c.alignment = Alignment(vertical="center")
     ws.row_dimensions[r].height = 22
     r += 1
-    ejemplo_de = dict(zip([c[0] for c in COLUMNAS], EJEMPLOS[1]))
-    ejemplo_de["Precio promocional"] = 1990
-    ejemplo_de["Descripción completa"] = "Reflector LED de policarbonato para instaladores…"
-    ejemplo_de["Imagen principal"] = "REFPOLI-050.jpg (o vacío)"
-    ejemplo_de["Imágenes adicionales"] = "REFPOLI-050-2.jpg, REFPOLI-050-3.jpg"
+    ejemplo_de = dict(zip([c[0] for c in COLUMNAS], EJEMPLOS[2]))
+    ejemplo_de["Precio promocional"] = 1190
+    ejemplo_de["Descripción completa"] = "Cadena tipo forzada con dije de corazón…"
+    ejemplo_de["Imagen principal"] = "COL-COR-40.jpg (o vacío)"
+    ejemplo_de["Imágenes adicionales"] = "COL-COR-40-2.jpg, COL-COR-40-3.jpg"
     for nombre, req, _a, _ay, nota in COLUMNAS:
         ws.cell(row=r, column=2, value=nombre).font = f(10, bold=True)
         o = ws.cell(row=r, column=3, value="Sí (productos nuevos)" if req else "No")
         o.font = f(9, bold=req, color=NOCHE if req else GRIS)
         if req:
-            o.fill = relleno("FFE9A8")
+            o.fill = relleno(SUAVE)
         d = ws.cell(row=r, column=4, value=nota)
         d.font = f(9)
         d.alignment = Alignment(wrap_text=True, vertical="top")
@@ -477,8 +463,8 @@ def hoja_opciones(wb):
     ws = wb.create_sheet("Opciones")
     ws.sheet_properties.tabColor = NOCHE
     columnas = [
-        ("Categorías", CATEGORIAS), ("Subcategorías", SUBCATEGORIAS), ("Potencia", POTENCIAS),
-        ("Color de luz", COLORES_LUZ), ("Material", MATERIALES), ("Protección IP", PROTECCION_IP),
+        ("Categorías", CATEGORIAS), ("Subcategorías", SUBCATEGORIAS), ("Color", COLORES),
+        ("Talle o medida", TALLES), ("Material", MATERIALES),
     ]
     for i, (titulo, valores) in enumerate(columnas, start=1):
         letra = get_column_letter(i)
@@ -516,8 +502,8 @@ def main():
         wb[nombre].print_title_rows = "2:2"
     imprimir(wb["Opciones"], horizontal=True)
     wb.active = 0
-    wb.properties.title = "Plantilla de carga de productos — Omio Iluminación"
-    wb.properties.creator = "Omio Iluminación"
+    wb.properties.title = "Plantilla de carga de productos — Arosa"
+    wb.properties.creator = "Arosa"
     os.makedirs(os.path.dirname(SALIDA_TEMA), exist_ok=True)
     os.makedirs(os.path.dirname(SALIDA_ENTREGA), exist_ok=True)
     wb.save(SALIDA_TEMA)
