@@ -1,4 +1,4 @@
-#cerv-inicial-natacion { width: 100%; margin: 0; padding: 0; background: none; font-family: var(--f-texto); color: var(--azul); position: relative; }
+#cerv-inicial-natacion { width: 100%; margin: 0; padding: 0; background: none; color: var(--azul); position: relative; font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 #cerv-inicial-natacion .nat-bleed {
   width: 100vw; position: relative; left: 50%; right: 50%;
@@ -18,7 +18,7 @@
 #cerv-inicial-natacion .nat-wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; position: relative; z-index: 1; }
 
 #cerv-inicial-natacion .nat-eyebrow { text-transform: uppercase; letter-spacing: .14em; font-weight: 500; font-size: 16px; color: var(--oro); margin: 0 0 8px; }
-#cerv-inicial-natacion .nat-title { margin: 0 0 28px; font-size: 48px; font-weight: 600; line-height: 1.1; color: var(--azul); font-family: var(--f-titulos); }
+#cerv-inicial-natacion .nat-title { margin: 0 0 28px; font-size: 48px; line-height: 1.1; color: var(--azul); font-weight: 600; }
 
 #cerv-inicial-natacion .nat-grid { display: grid; grid-template-columns: repeat(12,1fr); gap: clamp(18px,2.6vw,28px); align-items: start; }
 

@@ -1,9 +1,7 @@
 #cerv-primaria-ingles {
       
   width: 100vw; margin-left: calc(50% - 50vw);
-  font-family: var(--f-texto);
-  color: var(--azul); overflow: hidden; background: #fff;
-}
+  color: var(--azul); overflow: hidden; background: #fff; font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 .pi-split { display: grid; grid-template-columns: 1fr 1fr; min-height: 560px; }
 
@@ -27,7 +25,7 @@
 
 .pi-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--oro); margin-bottom: 16px; position: relative; z-index: 1; }
 .pi-eyebrow::before { content: ""; display: block; width: 24px; height: 2px; background: var(--oro); border-radius: 2px; }
-.pi-text h2 { font-size: clamp(26px,3.2vw,42px); font-weight: 600; color: var(--azul); line-height: 1.1; margin: 0 0 20px; letter-spacing: -0.01em; position: relative; z-index: 1; font-family: var(--f-titulos); }
+.pi-text h2 { font-size: clamp(26px,3.2vw,42px); color: var(--azul); line-height: 1.1; margin: 0 0 20px; position: relative; z-index: 1; font-weight: 800; letter-spacing: -.02em; }
 .pi-text h2 em { font-style: normal; color: var(--oro); }
 .pi-divider { width: 48px; height: 3px; background: linear-gradient(to right,var(--oro),var(--rojo)); border-radius: 3px; margin-bottom: 20px; position: relative; z-index: 1; }
 .pi-parrafos { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 1; margin-bottom: 28px; }

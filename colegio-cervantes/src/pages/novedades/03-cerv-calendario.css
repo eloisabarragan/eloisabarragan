@@ -7,10 +7,8 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
   background: #fff;
-  font-family: var(--f-texto);
   color: var(--azul);
-  overflow: hidden;
-}
+  overflow: hidden; font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 .cal-inner {
   max-width: 1200px;
@@ -48,11 +46,9 @@
 
 .cal-title {
   font-size: clamp(28px,3.6vw,46px);
-  font-weight: 600;
   line-height: 1.06;
-  letter-spacing: -0.01em;
   color: var(--azul);
-  margin: 0 0 14px; font-family: var(--f-titulos); }
+  margin: 0 0 14px; font-weight: 800; letter-spacing: -.03em; }
 
 .cal-title em { font-style: normal; color: var(--oro); }
 

@@ -2,16 +2,14 @@
      
   width: 100vw; margin-left: calc(50% - 50vw);
   background: var(--calido);
-  font-family: var(--f-texto);
-  color: var(--azul); overflow: hidden;
-}
+  color: var(--azul); overflow: hidden; font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 .nc-inner { max-width: 1200px; margin: 0 auto; padding: clamp(64px,8vw,100px) clamp(20px,4vw,48px); }
 
 .nc-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 48px; flex-wrap: wrap; }
 .nc-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--oro); margin-bottom: 12px; }
 .nc-eyebrow::before { content: ""; display: block; width: 28px; height: 2px; background: var(--oro); border-radius: 2px; }
-.nc-title { font-size: clamp(28px,3.2vw,42px); font-weight: 600; line-height: 1.08; letter-spacing: -0.01em; margin: 0; color: var(--azul); font-family: var(--f-titulos); }
+.nc-title { font-size: clamp(28px,3.2vw,42px); line-height: 1.08; margin: 0; color: var(--azul); font-weight: 700; letter-spacing: -.02em; }
 .nc-title em { font-style: normal; color: var(--oro); }
 .nc-sub { font-size: 15px; line-height: 1.65; color: var(--gris); margin: 10px 0 0; max-width: 480px; }
 

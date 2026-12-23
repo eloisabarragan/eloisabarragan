@@ -7,13 +7,11 @@
   margin-left: calc(50% - 50vw);
   min-height: 100vh;
   position: relative;
-  font-family: var(--f-texto);
   color: #fff;
   overflow: hidden;
   background: var(--azul-profundo);
   display: flex;
-  align-items: center;
-}
+  align-items: center; font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 /* ── Slides ── */
 .nh-slider {
@@ -121,14 +119,12 @@
 /* Título */
 .nh-title {
   font-size: clamp(28px,4.6vw,52px);
-  font-weight: 600;
   line-height: 1.06;
-  letter-spacing: -0.01em;
   margin: 0 0 12px;
 
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity .35s ease .35s, transform .35s ease .35s; font-family: var(--f-titulos); }
+  transition: opacity .35s ease .35s, transform .35s ease .35s; font-weight: 800; letter-spacing: -.03em; }
 
 .hero-revealed .nh-title { opacity: 1; transform: none; }
 

@@ -27,15 +27,21 @@
             <input id="trTel" name="telefono" type="tel" placeholder="Ej.: 09 123 456">
           </div>
           <div class="tr-field">
-            <label for="trArea">Área de interés</label>
-            <select id="trArea" name="area" required>
-              <option value="" selected disabled>Seleccioná un área…</option>
-              <option value="inicial">Inicial (La Cigüeña)</option>
-              <option value="primaria">Primaria</option>
-              <option value="secundaria">Secundaria / Bachillerato</option>
-              <option value="administracion">Administración</option>
-              <option value="otro">Otro</option>
-            </select>
+            <label id="trAreaLbl" for="trAreaBtn">Área de interés <small>(podés elegir más de una)</small></label>
+            <details class="tr-multi" id="trArea">
+              <summary id="trAreaBtn" aria-labelledby="trAreaLbl trAreaTxt"><span id="trAreaTxt" data-vacio="Seleccioná una o más áreas…">Seleccioná una o más áreas…</span></summary>
+              <fieldset class="tr-multi-panel">
+                <legend class="cerv-oculto">Área de interés</legend>
+                <label class="tr-multi-op"><input type="checkbox" name="area[]" value="inicial"><span>Inicial (La Cigüeña)</span></label>
+                <label class="tr-multi-op"><input type="checkbox" name="area[]" value="primaria"><span>Primaria</span></label>
+                <label class="tr-multi-op"><input type="checkbox" name="area[]" value="secundaria"><span>Secundaria / Bachillerato</span></label>
+                <label class="tr-multi-op"><input type="checkbox" name="area[]" value="psicopedagogia"><span>Área psicopedagógica</span></label>
+                <label class="tr-multi-op"><input type="checkbox" name="area[]" value="educacion-fisica"><span>Educación física y deportes</span></label>
+                <label class="tr-multi-op"><input type="checkbox" name="area[]" value="ingles"><span>Inglés</span></label>
+                <label class="tr-multi-op"><input type="checkbox" name="area[]" value="administracion"><span>Administración</span></label>
+                <label class="tr-multi-op"><input type="checkbox" name="area[]" value="otro"><span>Otro</span></label>
+              </fieldset>
+            </details>
           </div>
           <div class="tr-field full">
             <label>CV en PDF</label>

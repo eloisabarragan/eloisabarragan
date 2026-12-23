@@ -23,8 +23,9 @@
   --linea: rgba(0, 41, 86, .10);
 
   /* Tipografía */
-  --f-titulos: "Playfair Display", Georgia, "Times New Roman", serif;
-  --f-texto: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Tipografías originales del sitio */
+  --f-titulos: "Lama Sans", "LamaSans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --f-texto: "Lama Sans", "LamaSans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --t-h1: clamp(2.25rem, 1.6rem + 3vw, 4.25rem);
   --t-h2: clamp(1.9rem, 1.45rem + 1.9vw, 3rem);
   --t-h3: clamp(1.15rem, 1.05rem + .45vw, 1.4rem);
@@ -60,7 +61,7 @@ html, body { overflow-x: clip; }
 @supports not (overflow: clip) { html, body { overflow-x: hidden; } }
 
 body {
-  font-family: var(--f-texto);
+  font-family: 'Poppins', sans-serif;
   font-size: var(--t-cuerpo);
   line-height: 1.65;
   background-color: var(--blanco);
@@ -71,8 +72,6 @@ body {
 }
 
 h1, h2, h3, h4 { color: var(--azul); text-wrap: balance; }
-h1, h2 { font-family: var(--f-titulos); font-weight: 600; line-height: 1.12; letter-spacing: -.01em; }
-h3, h4 { font-family: var(--f-texto); font-weight: 600; line-height: 1.3; letter-spacing: -.005em; }
 p { text-wrap: pretty; }
 img { max-width: 100%; }
 ::selection { background: rgba(201, 157, 82, .28); color: var(--azul-profundo); }
@@ -129,10 +128,8 @@ ul.menu > li { position: relative; }
 ul.menu a {
   text-decoration: none;
   color: var(--azul);
-  font-family: var(--f-texto);
-  font-weight: 500;
-  font-size: .975rem;
-  letter-spacing: .005em;
+  font-weight: 600;
+  font-size: 1rem;
   position: relative;
   transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
@@ -154,7 +151,6 @@ ul.menu > li > a:hover::after,
 ul.menu > li > a:focus-visible::after,
 ul.menu > li > a.actual::after { width: 100%; }
 ul.menu > li > a:hover { color: var(--azul-profundo); }
-ul.menu > li > a.actual { font-weight: 600; }
 
 /* Admisiones destacada */
 ul.menu > li > a[href$="/admisiones/"] {
@@ -201,15 +197,15 @@ ul.submenu li a {
   gap: .7rem;
   padding: .6rem .8rem;
   border-radius: var(--radio-sm);
-  font-weight: 500;
-  font-size: .94rem;
+  font-weight: 400;
+  font-size: .95rem;
   color: var(--azul);
 }
 ul.submenu li a i { width: 18px; text-align: center; color: var(--oro); font-size: .9em; }
 ul.menu > li:last-child > ul.submenu { left: auto; right: -14px; }
 ul.submenu li a::after { display: none !important; }
 ul.submenu li a:hover, ul.submenu li a:focus-visible { background-color: var(--marfil); color: var(--azul-profundo); }
-.submenu a.activo { font-weight: 600; background-color: var(--marfil); }
+.submenu a.activo { font-weight: 700; background-color: var(--marfil); }
 
 /* ===================== HAMBURGUESA ===================== */
 .menu-toggle {

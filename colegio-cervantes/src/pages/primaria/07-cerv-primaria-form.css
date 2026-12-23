@@ -1,9 +1,7 @@
 #cerv-primaria-form {
       
   width: 100vw; margin-left: calc(50% - 50vw);
-  font-family: var(--f-texto);
-  color: var(--azul); background: var(--calido); overflow: hidden;
-}
+  color: var(--azul); background: var(--calido); overflow: hidden; font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 .pf-split { display: grid; grid-template-columns: 360px 1fr; min-height: 600px; }
 
@@ -12,7 +10,7 @@
 
 .pf-info-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--oro); margin-bottom: 14px; position: relative; z-index: 1; }
 .pf-info-eyebrow::before { content: ""; display: block; width: 20px; height: 2px; background: var(--oro); border-radius: 2px; }
-.pf-info h2 { font-size: 30px; font-weight: 600; color: #fff; line-height: 1.1; letter-spacing: -0.01em; margin: 0 0 10px; position: relative; z-index: 1; font-family: var(--f-titulos); }
+.pf-info h2 { font-size: 30px; color: #fff; line-height: 1.1; margin: 0 0 10px; position: relative; z-index: 1; font-weight: 800; letter-spacing: -.02em; }
 .pf-info h2 em { font-style: normal; color: var(--oro); }
 .pf-info-desc { font-size: 14px; color: rgba(255,255,255,.6); line-height: 1.65; margin: 0 0 32px; position: relative; z-index: 1; }
 

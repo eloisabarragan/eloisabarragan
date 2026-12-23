@@ -2,9 +2,7 @@
      
   width: 100vw; margin-left: calc(50% - 50vw);
   background: var(--calido);
-  font-family: var(--f-texto);
-  color: var(--azul); overflow: hidden;
-}
+  color: var(--azul); overflow: hidden; font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 .bi-inner { max-width: 1200px; margin: 0 auto; padding: clamp(64px,8vw,100px) clamp(20px,4vw,48px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px,5vw,72px); align-items: center; }
 
@@ -20,7 +18,7 @@
 
 .bi-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--oro); margin-bottom: 18px; }
 .bi-eyebrow::before { content: ""; display: block; width: 28px; height: 2px; background: var(--oro); border-radius: 2px; }
-.bi-title { font-size: clamp(32px,3.5vw,46px); font-weight: 600; line-height: 1.08; letter-spacing: -0.01em; color: var(--azul); margin: 0 0 20px; font-family: var(--f-titulos); }
+.bi-title { font-size: clamp(32px,3.5vw,46px); line-height: 1.08; color: var(--azul); margin: 0 0 20px; font-weight: 700; letter-spacing: -.02em; }
 .bi-title em { font-style: normal; color: var(--oro); }
 .bi-divider { width: 48px; height: 3px; background: linear-gradient(90deg,var(--oro),rgba(211,154,71,.25)); border-radius: 2px; margin-bottom: 22px; }
 .bi-body { font-size: 16px; line-height: 1.72; color: var(--gris); margin: 0 0 32px; }

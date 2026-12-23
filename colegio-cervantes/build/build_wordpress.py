@@ -11,7 +11,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import ROOT, SRC, aislar_css, config, json_src, leer, paginas, raiz_de, seccion
-from build_netlify import FAVICON, copiar_fuentes, css_completo
+from build_netlify import FAVICON, css_completo
 
 TEMA_SRC = os.path.join(ROOT, 'build', 'wp-theme')
 DIST = os.path.join(ROOT, 'dist', 'wordpress')
@@ -172,7 +172,6 @@ def main():
 
     escribir = lambda ruta, texto: open(os.path.join(TEMA, ruta), 'w', encoding='utf-8').write(texto)
     escribir('assets/css/cervantes.css', css_completo(pags))
-    copiar_fuentes(os.path.join(TEMA, 'assets', 'css', 'fuentes'))
     escribir('assets/css/editor.css', css_editor(pags))
     escribir('assets/css/editor-panel.css', PANEL_CSS)
     escribir('assets/js/cervantes.js', js_wp(pags))

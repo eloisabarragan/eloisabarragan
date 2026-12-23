@@ -4,9 +4,7 @@
   width:100%;
   background: linear-gradient(180deg, #F4F8FD 0%, #ffffff 100%);
   padding: clamp(28px,6vw,80px) 16px;
-  font-family: var(--f-texto);
-  color: #273248;
-}
+  color: #273248; font-family: "Lama Sans","LamaSans","Lama Sans Black",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 .cerv-wrap{ max-width:1200px; margin:0 auto; }
 
@@ -18,8 +16,8 @@
 }
 
 .cerv-h1{
-  font-size:48px; font-weight: 600; line-height:1.1;
-  color:var(--azul); margin:0 0 32px; text-align:center; font-family: var(--f-titulos); }
+  font-size:48px; line-height:1.1;
+  color:var(--azul); margin:0 0 32px; text-align:center; font-weight:800; }
 
 .cerv-grid{
   display:grid;

@@ -6,9 +6,7 @@
   position: relative; width: 100vw; min-height: 100vh;
   left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw;
   display: flex; align-items: center; color: var(--blanco); overflow: hidden;
-  font-family: var(--f-texto);
-  background: var(--azul-deep);
-}
+  background: var(--azul-deep); font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
 
 .bac-slider { position: absolute; inset: 0; z-index: 0; }
 
@@ -54,7 +52,7 @@
 
 .bac-acento { display: block; width: 48px; height: 4px; background: var(--oro); border-radius: 4px; margin-bottom: 20px; }
 .bac-etiqueta { display: inline-flex; align-items: center; gap: 8px; background: rgba(211,154,71,.18); border: 1px solid rgba(211,154,71,.45); color: var(--oro); font-weight: 600; font-size: clamp(11px,1.2vw,13px); padding: 5px 14px; border-radius: 999px; margin-bottom: 18px; letter-spacing: .06em; text-transform: uppercase; }
-.bac-titulo { font-size: clamp(26px,4.2vw,48px); line-height: 1.12; font-weight: 600; margin: 0 0 18px; letter-spacing: -0.01em; font-family: var(--f-titulos); }
+.bac-titulo { font-size: clamp(26px,4.2vw,48px); line-height: 1.12; margin: 0 0 18px; font-weight: 800; letter-spacing: -.01em; }
 .bac-subtitulo { font-size: clamp(15px,1.6vw,18px); line-height: 1.65; font-weight: 400; color: rgba(255,255,255,.82); max-width: 480px; }
 
 .bac-nav { position: absolute; bottom: 32px; left: clamp(24px,8vw,120px); z-index: 3; display: flex; align-items: center; gap: 10px; }

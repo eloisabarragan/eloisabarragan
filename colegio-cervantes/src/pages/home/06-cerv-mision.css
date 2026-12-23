@@ -1,10 +1,8 @@
 #cerv-mision {
       
   width:100vw; margin-left:calc(50% - 50vw);
-  font-family: var(--f-texto);
   color:var(--azul); overflow:hidden; background:var(--calido);
-  padding:clamp(56px,7vw,96px) clamp(16px,5vw,64px);
-}
+  padding:clamp(56px,7vw,96px) clamp(16px,5vw,64px); font-family:"Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
 .mis-wrap{ max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:clamp(40px,5vw,80px); align-items:center; }
 .mis-media{ position:relative; height:clamp(420px,50vw,560px); }
 .mis-foto-main{ position:absolute; top:0; left:0; width:76%; height:82%; border-radius: var(--radio-lg); overflow:hidden; box-shadow: var(--sombra-lg); border:4px solid #fff; z-index:1; }
@@ -18,7 +16,7 @@
 .mis-badge span{ font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.65); margin-top:2px; display:block; }
 .mis-eyebrow{ display:inline-flex; align-items:center; gap:8px; font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--oro); margin-bottom:16px; }
 .mis-eyebrow::before{ content:""; display:block; width:24px; height:2px; background:var(--oro); border-radius:2px; }
-.mis-content h2{ font-size:clamp(28px,3.5vw,44px); font-weight: 600; color:var(--azul); line-height:1.1; margin:0 0 18px; letter-spacing: -0.01em; font-family: var(--f-titulos); }
+.mis-content h2{ font-size:clamp(28px,3.5vw,44px); color:var(--azul); line-height:1.1; margin:0 0 18px; font-weight:800; letter-spacing:-.02em; }
 .mis-content h2 em{ font-style:normal; color:var(--oro); }
 .mis-lead{ font-size:clamp(14px,1.3vw,16px); line-height:1.75; color:var(--gris); margin:0 0 14px; }
 .mis-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:28px 0; padding:20px 0; border-top:1px solid rgba(211,154,71,.2); border-bottom:1px solid rgba(211,154,71,.2); }

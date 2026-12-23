@@ -2,9 +2,7 @@
      
   width: 100vw; margin-left: calc(50% - 50vw);
   background: #fff;
-  font-family: var(--f-texto);
-  color: var(--azul); overflow: hidden;
-}
+  color: var(--azul); overflow: hidden; font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 .sd-inner { max-width: 1200px; margin: 0 auto; padding: clamp(64px,8vw,100px) clamp(20px,4vw,48px); }
 
@@ -12,7 +10,7 @@
 
 .sd-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--oro); margin-bottom: 14px; }
 .sd-eyebrow::before { content: ""; display: block; width: 20px; height: 2px; background: var(--oro); border-radius: 2px; }
-.sd-title { font-size: clamp(28px,3.5vw,44px); font-weight: 600; line-height: 1.08; letter-spacing: -0.01em; color: var(--azul); margin: 0 0 14px; font-family: var(--f-titulos); }
+.sd-title { font-size: clamp(28px,3.5vw,44px); line-height: 1.08; color: var(--azul); margin: 0 0 14px; font-weight: 700; letter-spacing: -.02em; }
 .sd-title em { font-style: normal; color: var(--oro); }
 .sd-divider { width: 40px; height: 3px; background: linear-gradient(90deg,var(--oro),rgba(211,154,71,.2)); border-radius: 2px; margin-bottom: 20px; }
 .sd-intro { font-size: 16px; line-height: 1.72; color: var(--gris); margin: 0 0 16px; }

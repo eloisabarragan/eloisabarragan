@@ -1,11 +1,9 @@
 #niveles-cervantes {
   width:100vw; margin-left:calc(50% - 50vw);
   position:relative; overflow:hidden;
-  font-family: var(--f-texto);
   background:var(--marfil);
   padding:clamp(56px,7vw,96px) clamp(16px,5vw,64px);
-  color:#0f172a;
-}
+  color:#0f172a; font-family:"Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
 
 .niv-head{ text-align:center; max-width:640px; margin:0 auto clamp(40px,5vw,64px); }
 
@@ -16,7 +14,7 @@
 }
 .niv-eyebrow::before,.niv-eyebrow::after{ content:""; display:block; width:28px; height:2px; background:var(--oro); border-radius:2px; }
 
-.niv-head h2{ font-size:clamp(28px,4vw,44px); font-weight: 600; color:var(--azul); line-height:1.1; margin:0 0 14px; letter-spacing: -0.01em; font-family: var(--f-titulos); }
+.niv-head h2{ font-size:clamp(28px,4vw,44px); color:var(--azul); line-height:1.1; margin:0 0 14px; font-weight:800; letter-spacing:-.02em; }
 .niv-head p{ font-size:clamp(15px,1.5vw,17px); color:var(--gris); line-height:1.6; margin:0; }
 
 .niv-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(14px,2vw,24px); max-width:1320px; margin:0 auto; align-items:end; }

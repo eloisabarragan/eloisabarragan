@@ -36,11 +36,14 @@ const CERVANTES_CAMPOS = array(
 );
 
 const CERVANTES_AREAS = array(
-	'inicial'        => 'Inicial (La Cigüeña)',
-	'primaria'       => 'Primaria',
-	'secundaria'     => 'Secundaria / Bachillerato',
-	'administracion' => 'Administración',
-	'otro'           => 'Otro',
+	'inicial'          => 'Inicial (La Cigüeña)',
+	'primaria'         => 'Primaria',
+	'secundaria'       => 'Secundaria / Bachillerato',
+	'psicopedagogia'   => 'Área psicopedagógica',
+	'educacion-fisica' => 'Educación física y deportes',
+	'ingles'           => 'Inglés',
+	'administracion'   => 'Administración',
+	'otro'             => 'Otro',
 );
 
 add_action(
@@ -102,7 +105,16 @@ function cervantes_recibir_formulario() {
 			$valor = wp_unslash( $_POST[ $campo ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- se sanea abajo.
 		}
 		if ( is_array( $valor ) ) {
-			$valor = implode( ', ', array_map( 'sanitize_text_field', $valor ) );
+			$valor = array_map( 'sanitize_text_field', $valor );
+			if ( 'area' === $campo ) { // Selección múltiple: se muestran los nombres de las áreas.
+				$valor = array_map(
+					function ( $v ) {
+						return isset( CERVANTES_AREAS[ $v ] ) ? CERVANTES_AREAS[ $v ] : $v;
+					},
+					$valor
+				);
+			}
+			$valor = implode( ', ', $valor );
 		} elseif ( null !== $valor ) {
 			$valor = 'mensaje' === $campo ? sanitize_textarea_field( $valor ) : sanitize_text_field( $valor );
 		}
