@@ -503,7 +503,7 @@ a[href^="mailto:"]:hover, a[href^="tel:"]:hover { text-decoration: underline; }
   transition:background .35s ease;
 }
 #niveles-cervantes .niv-card:hover .niv-overlay { background:linear-gradient(to top, rgba(0,18,40,.96) 0%, rgba(0,18,40,.55) 55%, rgba(0,18,40,.12) 100%); }
-#niveles-cervantes .niv-num { position:absolute; top:14px; right:18px; font-size:clamp(64px,9vw,100px); font-weight:900; color:rgba(255,255,255,.06); line-height:1; pointer-events:none; user-select:none; letter-spacing:-.04em; transition:color .35s ease; }
+#niveles-cervantes.niv-num, #niveles-cervantes .niv-num { position:absolute; top:14px; right:18px; font-size:clamp(64px,9vw,100px); font-weight:900; color:rgba(255,255,255,.06); line-height:1; pointer-events:none; user-select:none; letter-spacing:-.04em; transition:color .35s ease; }
 #niveles-cervantes .niv-card:hover .niv-num { color:rgba(255,255,255,.10); }
 #niveles-cervantes .niv-sub { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#D39A47; margin-bottom:6px; }
 #niveles-cervantes .niv-info h3 { margin:0 0 8px; font-size:clamp(20px,2.2vw,26px); font-weight:800; color:#fff; line-height:1.1; letter-spacing:-.01em; }
@@ -555,7 +555,7 @@ a[href^="mailto:"]:hover, a[href^="tel:"]:hover { text-decoration: underline; }
 #cerv-mapa .nodo:nth-child(4).is-visible { transition-delay:.30s; }
 #cerv-mapa .nodo:nth-child(5).is-visible { transition-delay:.40s; }
 #cerv-mapa .nodo:hover { transform:translateY(-6px); box-shadow:0 20px 52px rgba(0,0,0,.14); }
-#cerv-mapa .nodo-num { position:absolute; top:12px; left:14px; z-index:3; width:32px; height:32px; border-radius:50%; background:var(--oro); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,.2); }
+#cerv-mapa.nodo-num, #cerv-mapa .nodo-num { position:absolute; top:12px; left:14px; z-index:3; width:32px; height:32px; border-radius:50%; background:var(--oro); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,.2); }
 #cerv-mapa .nodo-img { width:100%; height:260px; overflow:hidden; background:#dde6f0; flex-shrink:0; }
 #cerv-mapa .nodo-img img { width:100%; height:100%; object-fit:cover; object-position:center center; display:block; transition:transform .55s ease; }
 #cerv-mapa .nodo:hover .nodo-img img { transform:scale(1.07); }
@@ -771,7 +771,7 @@ a[href^="mailto:"]:hover, a[href^="tel:"]:hover { text-decoration: underline; }
 #cerv-enfoque .enf-card:nth-child(1).is-visible { transition-delay:0s; }
 #cerv-enfoque .enf-card:nth-child(2).is-visible { transition-delay:.14s; }
 #cerv-enfoque .enf-card:hover { transform:translateY(-5px); box-shadow:0 18px 48px rgba(0,0,0,.11); }
-#cerv-enfoque .enf-card-num { position:absolute; top:16px; right:22px; font-size:96px; font-weight:900; color:rgba(211,154,71,.07); line-height:1; letter-spacing:-.04em; pointer-events:none; user-select:none; }
+#cerv-enfoque.enf-card-num, #cerv-enfoque .enf-card-num { position:absolute; top:16px; right:22px; font-size:96px; font-weight:900; color:rgba(211,154,71,.07); line-height:1; letter-spacing:-.04em; pointer-events:none; user-select:none; }
 #cerv-enfoque .enf-card-ico { width:52px; height:52px; border-radius:16px; background:rgba(211,154,71,.12); border:1px solid rgba(211,154,71,.28); display:grid; place-items:center; margin-bottom:22px; }
 #cerv-enfoque .enf-card-ico svg { width:24px; height:24px; stroke:var(--azul); stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round; }
 #cerv-enfoque .enf-card h3 { font-size:clamp(18px,2vw,24px); font-weight:800; color:var(--azul); line-height:1.15; margin:0 0 12px; letter-spacing:-.01em; }
@@ -905,7 +905,7 @@ a[href^="mailto:"]:hover, a[href^="tel:"]:hover { text-decoration: underline; }
 #cerv-galeria .gal-photo:hover img { transform:scale(1.06); }
 #cerv-galeria .gal-photo-ov { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,18,45,.75) 0%,rgba(0,18,45,0) 55%); opacity:0; transition:opacity .28s ease; display:flex; align-items:flex-end; justify-content:space-between; padding:18px; }
 #cerv-galeria .gal-photo:hover .gal-photo-ov { opacity:1; }
-#cerv-galeria .gal-photo-num { font-size:11px; font-weight:800; letter-spacing:.14em; color:rgba(255,255,255,.45); }
+#cerv-galeria.gal-photo-num, #cerv-galeria .gal-photo-num { font-size:11px; font-weight:800; letter-spacing:.14em; color:rgba(255,255,255,.45); }
 #cerv-galeria .gal-photo-zoom { width:36px; height:36px; border-radius:10px; background:rgba(211,154,71,.88); display:grid; place-items:center; transform:translateY(6px); transition:transform .28s ease; }
 #cerv-galeria .gal-photo:hover .gal-photo-zoom { transform:translateY(0); }
 #cerv-galeria .gal-photo-zoom svg { width:14px; height:14px; stroke:#fff; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round; }
@@ -1794,7 +1794,7 @@ a[href^="mailto:"]:hover, a[href^="tel:"]:hover { text-decoration: underline; }
 #cerv-primaria-mosaico .pm-tile h3 { font-size: clamp(17px,2vw,24px); font-weight: 800; color: var(--azul); line-height: 1.15; margin: 0 0 10px; letter-spacing: -.01em; }
 #cerv-primaria-mosaico .pm-tile-line { width: 36px; height: 3px; background: linear-gradient(to right,var(--oro),var(--rojo)); border-radius: 3px; margin-bottom: 12px; }
 #cerv-primaria-mosaico .pm-tile p { font-size: clamp(13px,1.2vw,15px); line-height: 1.6; color: var(--gris); margin: 0; }
-#cerv-primaria-mosaico .pm-tile-num { position: absolute; top: 12px; right: 16px; font-size: 72px; font-weight: 900; line-height: 1; letter-spacing: -.04em; color: rgba(211,154,71,.10); pointer-events: none; user-select: none; }
+#cerv-primaria-mosaico.pm-tile-num, #cerv-primaria-mosaico .pm-tile-num { position: absolute; top: 12px; right: 16px; font-size: 72px; font-weight: 900; line-height: 1; letter-spacing: -.04em; color: rgba(211,154,71,.10); pointer-events: none; user-select: none; }
 #cerv-primaria-mosaico .pm-strip { display: grid; grid-template-columns: repeat(3,1fr); margin-top: 14px; border-radius: 20px; overflow: hidden; background: var(--azul); position: relative; }
 #cerv-primaria-mosaico .pm-strip::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%,rgba(211,154,71,.12) 0%,transparent 65%); pointer-events: none; }
 #cerv-primaria-mosaico .pm-strip-item { padding: clamp(20px,2.5vw,30px) clamp(16px,2vw,28px); text-align: center; position: relative; z-index: 1; opacity: 0; transform: translateY(16px); }
