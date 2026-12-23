@@ -134,7 +134,7 @@ try {
   if(!cards.length) return;
   const io=new IntersectionObserver(entries=>{
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
-  },{threshold:0.15});
+  },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   cards.forEach(c=>io.observe(c));
 })();
 } catch (e) { console.warn("[cervantes] 03-niveles-cervantes", e); }
@@ -146,7 +146,7 @@ try {
   if(!els.length) return;
   const io=new IntersectionObserver(entries=>{
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
-  },{threshold:0.12});
+  },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>io.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 04-cerv-mapa", e); }
@@ -156,7 +156,7 @@ try {
 (function(){
   const hitos=document.querySelectorAll('#cerv-nosotros .nos-hito');
   if(!hitos.length) return;
-  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } }); },{threshold:0.15});
+  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   hitos.forEach(h=>io.observe(h));
 })();
 } catch (e) { console.warn("[cervantes] 05-cerv-nosotros", e); }
@@ -166,7 +166,7 @@ try {
 (function(){
   const els=document.querySelectorAll('#cerv-enfoque .enf-card, #cerv-enfoque .enf-cinta, #cerv-enfoque .enf-grid-2 .enf-card');
   if(!els.length) return;
-  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } }); },{threshold:0.12});
+  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>io.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 08-cerv-enfoque", e); }
@@ -176,7 +176,7 @@ try {
 (function(){
   const els=document.querySelectorAll('#cerv-alianzas .ali-card, #cerv-alianzas .ali-footer');
   if(!els.length) return;
-  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } }); },{threshold:0.12});
+  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>io.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 09-cerv-alianzas", e); }
@@ -230,7 +230,7 @@ try {
   lb.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; },{passive:true});
   lb.addEventListener('touchend',e=>{ const d=tx-e.changedTouches[0].clientX; if(Math.abs(d)>50) lbGoTo(cur+(d>0?1:-1)); },{passive:true});
 
-  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } }); },{threshold:0.08});
+  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   photos.forEach(p=>io.observe(p));
 })();
 } catch (e) { console.warn("[cervantes] 10-cerv-galeria", e); }
@@ -439,7 +439,7 @@ try {
   if(!tiles.length) return;
   const io = new IntersectionObserver(entries=>{
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
-  }, {threshold: 0.1});
+  }, {threshold: 0, rootMargin: "0px 0px 15% 0px"});
   tiles.forEach(t=>io.observe(t));
 })();
 } catch (e) { console.warn("[cervantes] 03-cerv-primaria-mosaico", e); }
@@ -451,7 +451,7 @@ try {
   if(!stats.length) return;
   const io = new IntersectionObserver(entries=>{
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
-  }, {threshold: 0.2});
+  }, {threshold: 0, rootMargin: "0px 0px 15% 0px"});
   stats.forEach(s=>io.observe(s));
 })();
 } catch (e) { console.warn("[cervantes] 04-cerv-primaria-ingles", e); }
@@ -463,7 +463,7 @@ try {
   if(!items.length) return;
   const io = new IntersectionObserver(entries=>{
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
-  }, {threshold: 0.1});
+  }, {threshold: 0, rootMargin: "0px 0px 15% 0px"});
   items.forEach(el=>io.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 05-cerv-primaria-opcionales", e); }
@@ -561,7 +561,7 @@ try {
 (function(){
   const els = document.querySelectorAll('#cerv-sec-ingles .si-anim');
   if(!els.length) return;
-  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, {threshold:0.12});
+  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, {threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 02-cerv-sec-ingles", e); }
@@ -571,7 +571,7 @@ try {
 (function(){
   const els = document.querySelectorAll('#cerv-sec-deportes .sd-anim');
   if(!els.length) return;
-  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, {threshold:0.12});
+  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, {threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 03-cerv-sec-deportes", e); }
@@ -581,7 +581,7 @@ try {
 (function(){
   const els = document.querySelectorAll('#cerv-sec-mosaico .sm-anim');
   if(!els.length) return;
-  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, {threshold:0.12});
+  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, {threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 04-cerv-sec-mosaico", e); }
@@ -591,7 +591,7 @@ try {
 (function(){
   const els = document.querySelectorAll('#cerv-sec-extracurriculares .ae-anim');
   if(!els.length) return;
-  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, {threshold:0.10});
+  const obs = new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, {threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 05-cerv-sec-extracurriculares", e); }
@@ -689,7 +689,7 @@ try {
 (function(){
   const els=document.querySelectorAll('#cerv-bach-intro .bi-anim');
   if(!els.length) return;
-  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold:0.12});
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 02-cerv-bach-intro", e); }
@@ -699,7 +699,7 @@ try {
 (function(){
   const els=document.querySelectorAll('#cerv-bach-id .bid-anim');
   if(!els.length) return;
-  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold:0.12});
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 03-cerv-bach-id", e); }
@@ -709,7 +709,7 @@ try {
 (function(){
   const els=document.querySelectorAll('#cerv-bach-noticias .nc-anim');
   if(!els.length) return;
-  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold:0.10});
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 04-cerv-bach-noticias", e); }
@@ -742,7 +742,7 @@ try {
 (function(){
   const cards=document.querySelectorAll('#cerv-extracurriculares .ext-card');
   if(!cards.length) return;
-  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold:0.08});
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   cards.forEach(c=>obs.observe(c));
 })();
 } catch (e) { console.warn("[cervantes] 01-cerv-extracurriculares", e); }
@@ -752,7 +752,7 @@ try {
 (function(){
   const els=document.querySelectorAll('#cerv-salidas-didacticas .sal-media, #cerv-salidas-didacticas .sal-card');
   if(!els.length) return;
-  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold:0.08});
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 03-cerv-salidas-didacticas", e); }
@@ -762,7 +762,7 @@ try {
 (function(){
   const els=document.querySelectorAll('#cerv-deportes .dep-media, #cerv-deportes .dep-card');
   if(!els.length) return;
-  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold:0.08});
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   els.forEach(el=>obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 04-cerv-deportes", e); }
@@ -794,7 +794,7 @@ try {
   if(!items.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.12 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   items.forEach(el => obs.observe(el));
 
   // Línea de tiempo: se completa al hacer scroll y va marcando cada puntito.
@@ -836,7 +836,7 @@ try {
   if(!els.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.10 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   els.forEach(el => obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 02-cerv-proyecto-educativo", e); }
@@ -848,7 +848,7 @@ try {
   if(!cards.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.08 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   cards.forEach(c => obs.observe(c));
 })();
 } catch (e) { console.warn("[cervantes] 03-cerv-equipo-directivo", e); }
@@ -860,7 +860,7 @@ try {
   if(!els.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.08 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   els.forEach(el => obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 04-cerv-instalaciones", e); }
@@ -949,7 +949,7 @@ try {
   if(!els.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.10 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   els.forEach(el => obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 02-cerv-info-adm", e); }
@@ -961,7 +961,7 @@ try {
   if(!els.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.10 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   els.forEach(el => obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 03-cerv-requisitos-adm", e); }
@@ -997,7 +997,7 @@ try {
   const els = document.querySelectorAll('#cerv-form-adm .cfa-anim');
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.10 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   els.forEach(el => obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 04-cerv-form-adm", e); }
@@ -1080,7 +1080,7 @@ try {
   if(!cards.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.10 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   cards.forEach(c => obs.observe(c));
 })();
 } catch (e) { console.warn("[cervantes] 02-cerv-noticias", e); }
@@ -1092,7 +1092,7 @@ try {
   if(!cards.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.08 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   cards.forEach(c => obs.observe(c));
 })();
 } catch (e) { console.warn("[cervantes] 03-cerv-calendario", e); }
@@ -1104,7 +1104,7 @@ try {
   if(!cards.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.10 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   cards.forEach(c => obs.observe(c));
 })();
 } catch (e) { console.warn("[cervantes] 04-cerv-comunicados", e); }
@@ -1136,7 +1136,7 @@ try {
   const els = document.querySelectorAll('#cerv-contacto-page .cp-anim');
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.08 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   els.forEach(el => obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 01-cerv-contacto-page", e); }
@@ -1172,7 +1172,7 @@ try {
   const els = document.querySelectorAll('#cerv-trabaja .tr-anim');
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.08 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   els.forEach(el => obs.observe(el));
 })();
 } catch (e) { console.warn("[cervantes] 02-cerv-trabaja", e); }
