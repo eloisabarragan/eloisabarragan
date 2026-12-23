@@ -74,3 +74,14 @@
   .nodo,.mapa-centro{ opacity:1 !important; transform:none !important; transition:none !important; }
   .nodo-img img{ transition:none; }
 }
+
+/* Pulso suave del símbolo (Quijote y Sancho) */
+.mapa-centro-logo{ animation:mapa-pulso 3.6s ease-in-out infinite; }
+.mapa-centro-logo img{ animation:mapa-latido 3.6s ease-in-out infinite; }
+@keyframes mapa-pulso{
+  0%{ box-shadow:0 0 0 0 rgba(211,154,71,.22); }
+  70%{ box-shadow:0 0 0 14px rgba(211,154,71,0); }
+  100%{ box-shadow:0 0 0 0 rgba(211,154,71,0); }
+}
+@keyframes mapa-latido{ 0%,100%{ transform:scale(1); } 35%{ transform:scale(1.035); } }
+@media(prefers-reduced-motion:reduce){ .mapa-centro-logo, .mapa-centro-logo img{ animation:none; } }
