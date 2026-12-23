@@ -103,18 +103,35 @@
   padding-left: 52px;
 }
 
-.his-track::before {
+.his-track::before,
+.his-track::after {
   content: "";
   position: absolute;
-  left: 13px; top: 8px; bottom: 8px;
+  left: 21px;            /* centro de los puntitos (52px - 44px + 28px / 2 - 1px) */
+  top: 18px;             /* desde el centro del primer puntito */
   width: 2px;
-  background: linear-gradient(to bottom, var(--oro), rgba(211,154,71,.10));
   border-radius: 2px;
+  z-index: 0;
+}
+
+/* Línea de fondo, hasta el último puntito */
+.his-track::before {
+  bottom: var(--his-fin, 18px);
+  background: rgba(211,154,71,.18);
+}
+
+/* Línea que se completa al hacer scroll */
+.his-track::after {
+  height: var(--his-largo, 0px);
+  background: linear-gradient(to bottom, var(--oro), #e7b96f);
+  box-shadow: 0 0 10px rgba(211,154,71,.35);
+  transition: height .12s linear;
 }
 
 /* Item */
 .his-item {
   position: relative;
+  z-index: 1;             /* por encima de la línea */
   padding-bottom: 32px;
 
   opacity: 0;
@@ -135,12 +152,14 @@
   position: absolute;
   left: -44px;
   top: 4px;
+  z-index: 1;
   width: 28px; height: 28px;
   border-radius: 9px;
-  background: rgba(211,154,71,.12);
+  background: #fbf5ea;
   border: 1.5px solid rgba(211,154,71,.30);
   display: grid;
   place-items: center;
+  transition: background .35s ease, border-color .35s ease, transform .35s ease, box-shadow .35s ease;
 }
 
 .his-dot::after {
@@ -148,7 +167,17 @@
   width: 9px; height: 9px;
   border-radius: 3px;
   background: var(--oro);
+  transition: background .35s ease;
 }
+
+/* Puntito alcanzado por la línea */
+.his-item.alcanzado .his-dot {
+  background: var(--oro);
+  border-color: var(--oro);
+  transform: scale(1.08);
+  box-shadow: 0 6px 16px rgba(211,154,71,.35);
+}
+.his-item.alcanzado .his-dot::after { background: #fff; }
 
 /* Año etiqueta */
 .his-year {
@@ -283,4 +312,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .his-item, .his-aside-card { transition: none; opacity: 1; transform: none; }
+  .his-track::after, .his-dot { transition: none; }
 }
