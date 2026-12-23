@@ -572,7 +572,8 @@ a[href^="mailto:"]:hover, a[href^="tel:"]:hover { text-decoration: underline; }
 #cerv-mapa .mapa-centro.is-visible { opacity:1; transform:translateY(0); }
 #cerv-mapa .mapa-centro::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 20% 30%,rgba(211,154,71,.18) 0%,transparent 55%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.06) 0%,transparent 50%); }
 #cerv-mapa .mapa-centro-inner { position:relative; z-index:1; }
-#cerv-mapa .mapa-centro-logo { display:flex; width:56px; height:56px; background:rgba(211,154,71,.2); border-radius:50%; margin:0 auto 14px; align-items:center; justify-content:center; }
+#cerv-mapa .mapa-centro-logo { display:flex; width:96px; height:96px; background:rgba(211,154,71,.16); border:1px solid rgba(211,154,71,.35); border-radius:50%; margin:0 auto 16px; align-items:center; justify-content:center; }
+#cerv-mapa .mapa-centro-logo img { display:block; height:64px; width:auto; }
 #cerv-mapa .mapa-centro h3 { margin:0 0 8px; font-size:clamp(18px,2vw,24px); font-weight:800; color:#fff; line-height:1.1; letter-spacing:-.01em; }
 #cerv-mapa .mapa-centro p { margin:0; color:rgba(255,255,255,.72); font-size:clamp(13px,1.1vw,15px); line-height:1.5; }
 #cerv-mapa .mapa-divider { display:flex; align-items:center; gap:16px; margin:clamp(20px,3vw,32px) 0; }
