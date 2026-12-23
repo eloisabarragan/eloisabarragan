@@ -177,7 +177,7 @@ ul.submenu li a:hover { background-color: #f3f6ff; }
   text-decoration: none;
   color: #00325A;
 }
-.logotipo-link img { height: 60px; width: auto; max-width: 220px; display: block; }
+.logotipo-link img { height: 60px; width: auto; max-width: 280px; display: block; }
 .logotipo-escudo { width: 46px; height: 46px; flex-shrink: 0; }
 .logotipo-texto { display: flex; flex-direction: column; line-height: 1.05; }
 .logotipo-texto small {

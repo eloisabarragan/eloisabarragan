@@ -253,6 +253,11 @@ function cervantes_instalar_contenido( $reemplazar ) {
 
 	cervantes_instalar_menus( $ids );
 
+	$mapa = get_option( 'cervantes_imagenes', array() );
+	if ( ! get_theme_mod( 'custom_logo' ) && ! empty( $mapa['logo.png'] ) ) {
+		set_theme_mod( 'custom_logo', (int) $mapa['logo.png'] );
+	}
+
 	if ( isset( $ids['home'] ) ) {
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $ids['home'] );

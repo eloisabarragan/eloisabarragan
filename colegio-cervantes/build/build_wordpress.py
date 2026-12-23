@@ -151,7 +151,10 @@ def imagenes(destino):
         salida = os.path.join(destino, nombre)
         im = Image.open(origen)
         im.thumbnail((1600, 1600))
-        im.convert('RGB').save(salida, format='JPEG', quality=78, optimize=True, progressive=True)
+        if im.mode in ('RGBA', 'LA', 'P'):
+            im.save(salida, format='PNG', optimize=True)  # logo y otras imágenes con transparencia
+        else:
+            im.convert('RGB').save(salida, format='JPEG', quality=78, optimize=True, progressive=True)
     og = os.path.join(ROOT, 'dist', 'netlify', 'img', 'og-imagen.jpg')
     if os.path.exists(og):
         shutil.copyfile(og, os.path.join(destino, 'og-imagen.jpg'))
@@ -172,7 +175,7 @@ def main():
     escribir('assets/css/editor.css', css_editor(pags))
     escribir('assets/css/editor-panel.css', PANEL_CSS)
     escribir('assets/js/cervantes.js', js_wp(pags))
-    escribir('assets/favicon.svg', FAVICON)
+    shutil.copyfile(os.path.join(SRC, 'layout', 'favicon.png'), os.path.join(TEMA, 'assets', 'favicon.png'))
     escribir('parts/pie.html', leer(os.path.join(SRC, 'layout', 'footer.html')))
     imagenes(os.path.join(TEMA, 'assets', 'img'))
 

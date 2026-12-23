@@ -82,12 +82,12 @@ remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 remove_action( 'wp_print_styles', 'print_emoji_styles' );
 
 /**
- * Logo de texto (se usa mientras no se suba un logo en Personalizar).
+ * Logo del colegio incluido en el tema (se usa mientras no se suba otro en
+ * Apariencia > Personalizar > Identidad del sitio).
  */
 function cervantes_logo_texto() {
 	return '<a href="' . esc_url( home_url( '/' ) ) . '" class="logotipo-link" aria-label="Colegio Español Cervantes · Inicio">' .
-		'<svg class="logotipo-escudo" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 3L4 7v8c0 5.5 4.3 10.6 10 12 5.7-1.4 10-6.5 10-12V7L14 3z" fill="#00325A" stroke="#D39A47" stroke-width="1.5"/><path d="M10 14l2.5 2.5L18 11" stroke="#FFD200" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' .
-		'<span class="logotipo-texto"><small>Colegio Español</small><strong>Cervantes</strong></span></a>';
+		'<img src="' . esc_url( cervantes_imagen_url( 'logo.png' ) ) . '" alt="Colegio Español Cervantes" width="246" height="60"></a>';
 }
 
 /**

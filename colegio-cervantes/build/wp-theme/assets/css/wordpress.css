@@ -69,7 +69,7 @@
 
 /* Logo subido en Personalizar */
 .logotipo .custom-logo-link { display: inline-block; }
-.logotipo .custom-logo { height: 60px; width: auto; max-width: 240px; display: block; }
+.logotipo .custom-logo { height: 60px; width: auto; max-width: 280px; display: block; }
 @media (max-width: 768px) { .logotipo .custom-logo { height: 48px; } }
 
 /* ---------- Pantalla de contraseña (páginas privadas) ---------- */

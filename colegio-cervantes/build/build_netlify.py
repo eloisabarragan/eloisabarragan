@@ -102,7 +102,8 @@ def pagina_html(p, v, c, cuerpo):
   <meta property="og:url" content="{base}{actual}">
   <meta property="og:image" content="{base}/img/og-imagen.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -169,8 +170,7 @@ def main():
         f.write(css_completo(pags))
     with open(os.path.join(OUT, 'assets', 'cervantes.js'), 'w', encoding='utf-8') as f:
         f.write(js_completo(pags))
-    with open(os.path.join(OUT, 'favicon.svg'), 'w', encoding='utf-8') as f:
-        f.write(FAVICON)
+    shutil.copyfile(os.path.join(SRC, 'layout', 'favicon.png'), os.path.join(OUT, 'favicon.png'))
     urls = []
     for p in pags:
         if p.get('privada'):
