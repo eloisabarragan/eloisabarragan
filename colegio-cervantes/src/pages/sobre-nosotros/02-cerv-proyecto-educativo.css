@@ -1,13 +1,13 @@
 #cerv-proyecto-educativo {
-  --azul: #00325A;
-  --oro:  #D39A47;
-  --gris: #5B667A;
-  --calido: #faf7f2;
+  
+  
+  
+  
 
   width: 100vw;
   margin-left: calc(50% - 50vw);
   background: #fff;
-  font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: var(--azul);
   overflow: hidden;
 }
@@ -48,12 +48,11 @@
 
 .pe-title {
   font-size: clamp(28px,3.6vw,46px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.06;
-  letter-spacing: -.03em;
+  letter-spacing: -0.01em;
   color: var(--azul);
-  margin: 0 0 14px;
-}
+  margin: 0 0 14px; font-family: var(--f-titulos); }
 
 .pe-title em { font-style: normal; color: var(--oro); }
 
@@ -67,7 +66,7 @@
 /* ── Card base ── */
 .pe-card {
   background: var(--calido);
-  border-radius: 20px;
+  border-radius: var(--radio-lg);
   border: 1.5px solid rgba(0,50,90,.07);
   position: relative;
   overflow: hidden;
@@ -92,8 +91,8 @@
   align-items: center;
 
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity .55s ease .05s, transform .55s ease .05s;
+  transform: translateY(12px);
+  transition: opacity .35s ease .05s, transform .35s ease .05s;
 }
 
 .pe-hero.visible { opacity: 1; transform: none; }
@@ -122,12 +121,11 @@
 
 .pe-hero-title {
   font-size: clamp(20px,2.4vw,28px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.12;
   color: var(--azul);
-  letter-spacing: -.02em;
-  margin: 0 0 12px;
-}
+  letter-spacing: -0.01em;
+  margin: 0 0 12px; font-family: var(--f-titulos); }
 
 .pe-hero-divider {
   width: 28px; height: 3px;
@@ -157,14 +155,14 @@
   gap: 10px;
 
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity .55s ease, transform .55s ease;
+  transform: translateY(12px);
+  transition: opacity .35s ease, transform .35s ease;
 }
 
 .pe-pilar.visible { opacity: 1; transform: none; }
-.pe-pilar:nth-child(1) { transition-delay: .08s; }
-.pe-pilar:nth-child(2) { transition-delay: .16s; }
-.pe-pilar:nth-child(3) { transition-delay: .24s; }
+.pe-pilar:nth-child(1) { transition-delay: 0.04s; }
+.pe-pilar:nth-child(2) { transition-delay: 0.08s; }
+.pe-pilar:nth-child(3) { transition-delay: 0.12s; }
 
 /* Número decorativo */
 .pe-pilar-num {
@@ -205,7 +203,7 @@
   font-weight: 700;
   letter-spacing: .04em;
   border: 1.5px solid rgba(211,154,71,.30);
-  color: #8a6020;
+  color: var(--oro-texto);
   background: rgba(211,154,71,.08);
   margin-top: 4px;
 }
@@ -215,8 +213,8 @@
   padding: 32px 36px;
 
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity .55s ease .30s, transform .55s ease .30s;
+  transform: translateY(12px);
+  transition: opacity .35s ease .30s, transform .35s ease .30s;
 }
 
 .pe-ejes.visible { opacity: 1; transform: none; }

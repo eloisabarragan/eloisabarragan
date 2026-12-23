@@ -1,13 +1,13 @@
 #cerv-noticias {
-  --azul: #00325A;
-  --oro:  #D39A47;
-  --gris: #5B667A;
-  --calido: #faf7f2;
+  
+  
+  
+  
 
   width: 100vw;
   margin-left: calc(50% - 50vw);
   background: var(--calido);
-  font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: var(--azul);
   overflow: hidden;
 }
@@ -48,12 +48,11 @@
 
 .noti-title {
   font-size: clamp(28px,3.6vw,46px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.06;
-  letter-spacing: -.03em;
+  letter-spacing: -0.01em;
   color: var(--azul);
-  margin: 0 0 14px;
-}
+  margin: 0 0 14px; font-family: var(--f-titulos); }
 
 .noti-title em { font-style: normal; color: var(--oro); }
 
@@ -74,7 +73,7 @@
 /* ── Card ── */
 .noti-card {
   background: #fff;
-  border-radius: 20px;
+  border-radius: var(--radio-lg);
   border: 1.5px solid rgba(0,50,90,.07);
   overflow: hidden;
   display: flex;
@@ -82,18 +81,18 @@
   position: relative;
 
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity .55s ease, transform .55s ease, box-shadow .2s ease;
+  transform: translateY(12px);
+  transition: opacity .35s ease, transform .35s ease, box-shadow .2s ease;
 }
 
 .noti-card.visible { opacity: 1; transform: none; }
-.noti-card:nth-child(1) { transition-delay: .05s; }
-.noti-card:nth-child(2) { transition-delay: .15s; }
-.noti-card:nth-child(3) { transition-delay: .25s; }
-.noti-card:nth-child(4) { transition-delay: .35s; }
+.noti-card:nth-child(1) { transition-delay: 0.03s; }
+.noti-card:nth-child(2) { transition-delay: 0.07s; }
+.noti-card:nth-child(3) { transition-delay: 0.12s; }
+.noti-card:nth-child(4) { transition-delay: 0.15s; }
 
 .noti-card:hover {
-  box-shadow: 0 20px 44px rgba(0,50,90,.10);
+  box-shadow: var(--sombra-lg);
 }
 
 /* Barra dorada top */
@@ -119,7 +118,7 @@
   object-fit: cover;
   object-position: center;
   display: block;
-  transition: transform .55s cubic-bezier(.25,.46,.45,.94);
+  transition: transform .35s cubic-bezier(.25,.46,.45,.94);
 }
 
 .noti-card:hover .noti-img { transform: scale(1.05); }

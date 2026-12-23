@@ -1,13 +1,13 @@
 #cerv-requisitos-adm {
-  --azul: #00325A;
-  --oro:  #D39A47;
-  --gris: #5B667A;
-  --calido: #faf7f2;
+  
+  
+  
+  
 
   width: 100vw;
   margin-left: calc(50% - 50vw);
   background: var(--calido);
-  font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: var(--azul);
   overflow: hidden;
 }
@@ -29,10 +29,10 @@
   position: sticky;
   top: 32px;
   background: #fff;
-  border-radius: 20px;
+  border-radius: var(--radio-lg);
   border: 1.5px solid rgba(0,50,90,.07);
   padding: 36px 32px;
-  box-shadow: 0 16px 36px rgba(0,50,90,.07);
+  box-shadow: var(--sombra-lg);
 }
 
 .cra-eyebrow {
@@ -57,12 +57,11 @@
 
 .cra-title {
   font-size: clamp(24px, 2.8vw, 36px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.08;
-  letter-spacing: -.02em;
+  letter-spacing: -0.01em;
   color: var(--azul);
-  margin: 0 0 14px;
-}
+  margin: 0 0 14px; font-family: var(--f-titulos); }
 
 .cra-title em { font-style: normal; color: var(--oro); }
 
@@ -82,7 +81,7 @@
 
 .cra-note {
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radio-md);
   background: rgba(211,154,71,.06);
   border: 1px solid rgba(211,154,71,.18);
   font-size: 14px;
@@ -97,10 +96,10 @@
 ════════════════════ */
 .cra-card {
   background: #fff;
-  border-radius: 20px;
+  border-radius: var(--radio-lg);
   border: 1.5px solid rgba(0,50,90,.07);
   padding: 36px 32px;
-  box-shadow: 0 16px 36px rgba(0,50,90,.07);
+  box-shadow: var(--sombra-lg);
   position: relative;
   overflow: hidden;
 }
@@ -202,20 +201,20 @@
 
 .cra-tag-nivel {
   background: rgba(211,154,71,.10);
-  color: #8a6020;
+  color: var(--oro-texto);
   border: 1px solid rgba(211,154,71,.25);
 }
 
 /* ── Animaciones ── */
 .cra-anim {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity .6s ease, transform .6s ease;
+  transform: translateY(12px);
+  transition: opacity .35s ease, transform .35s ease;
 }
 
 .cra-anim.visible { opacity: 1; transform: none; }
-.cra-d1 { transition-delay: .05s; }
-.cra-d2 { transition-delay: .18s; }
+.cra-d1 { transition-delay: 0.03s; }
+.cra-d2 { transition-delay: 0.09s; }
 
 /* ── Responsive ── */
 @media (max-width: 900px) {

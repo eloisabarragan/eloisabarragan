@@ -45,6 +45,6 @@
   lb.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; },{passive:true});
   lb.addEventListener('touchend',e=>{ const d=tx-e.changedTouches[0].clientX; if(Math.abs(d)>50) lbGoTo(cur+(d>0?1:-1)); },{passive:true});
 
-  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } }); },{threshold:0.08});
+  const io=new IntersectionObserver(entries=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } }); },{threshold: 0, rootMargin: "0px 0px 15% 0px"});
   photos.forEach(p=>io.observe(p));
 })();

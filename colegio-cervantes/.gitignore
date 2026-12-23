@@ -3,3 +3,4 @@ __pycache__/
 dist/wordpress/cervantes/
 dist/cervantes-netlify.zip
 .netlify/
+dist/previa/

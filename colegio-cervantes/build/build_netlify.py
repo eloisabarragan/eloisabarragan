@@ -12,6 +12,11 @@ from lib import (ROOT, SRC, LOGO_TEXTO, WHATSAPP_SVG, aislar_css, aplicar_requis
                  json_src, leer, paginas, raiz_de, reemplazar, seccion, valores)
 
 OUT = os.path.join(ROOT, 'dist', 'netlify')
+# Vista previa local (control de calidad): CERV_PREVIA=1 genera en dist/previa
+# e incluye las páginas privadas, que en Netlify no se publican.
+PREVIA = os.environ.get('CERV_PREVIA') == '1'
+if PREVIA:
+    OUT = os.path.join(ROOT, 'dist', 'previa')
 
 CERV_ENVIAR = """// Envío de formularios con Netlify Forms (los avisos llegan al mail configurado en Netlify)
 window.cervEnviar = function (form) {
@@ -25,7 +30,8 @@ window.cervEnviar = function (form) {
 
 
 def css_completo(pags):
-    partes = [leer(os.path.join(SRC, 'layout', 'base.css'))]
+    partes = [leer(os.path.join(SRC, 'layout', 'fuentes', 'fuentes.css')).replace('{{fuentes}}', 'fuentes'),
+              leer(os.path.join(SRC, 'layout', 'base.css'))]
     for p in pags:
         for s in p['secciones']:
             css = seccion(p['id'], s, 'css')
@@ -33,6 +39,7 @@ def css_completo(pags):
                 partes.append(aislar_css(css, seccion(p['id'], s, 'html')))
     footer = leer(os.path.join(SRC, 'layout', 'footer.html'))
     partes.append(aislar_css(leer(os.path.join(SRC, 'layout', 'footer.css')), footer))
+    partes.append(leer(os.path.join(SRC, 'layout', 'contraste.css')))
     return '\n'.join(partes)
 
 
@@ -128,9 +135,8 @@ def pagina_html(p, v, c, cuerpo):
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/assets/fuentes/dmsans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fuentes/playfairdisplay-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="/assets/cervantes.css">
 </head>
@@ -179,6 +185,13 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><path d
 """
 
 
+def copiar_fuentes(destino):
+    os.makedirs(destino, exist_ok=True)
+    for n in os.listdir(os.path.join(SRC, 'layout', 'fuentes')):
+        if n.endswith('.woff2'):
+            shutil.copyfile(os.path.join(SRC, 'layout', 'fuentes', n), os.path.join(destino, n))
+
+
 def main():
     c = config()
     v = valores(c)
@@ -195,9 +208,10 @@ def main():
     with open(os.path.join(OUT, 'assets', 'cervantes.js'), 'w', encoding='utf-8') as f:
         f.write(js_completo(pags))
     shutil.copyfile(os.path.join(SRC, 'layout', 'favicon.png'), os.path.join(OUT, 'favicon.png'))
+    copiar_fuentes(os.path.join(OUT, 'assets', 'fuentes'))
     urls = []
     for p in pags:
-        if p.get('privada'):
+        if p.get('privada') and not PREVIA:
             continue  # Las páginas con contraseña solo existen en WordPress.
         cuerpo = '\n\n'.join(seccion(p['id'], s, 'html').strip() for s in p['secciones'])
         html = pagina_html(p, v, c, cuerpo)

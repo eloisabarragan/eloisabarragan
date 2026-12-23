@@ -1,13 +1,13 @@
 #cerv-form-adm {
-  --azul: #00325A;
-  --oro:  #D39A47;
-  --gris: #5B667A;
-  --calido: #faf7f2;
+  
+  
+  
+  
 
   width: 100vw;
   margin-left: calc(50% - 50vw);
   background: #fff;
-  font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: var(--azul);
   overflow: hidden;
 }
@@ -48,12 +48,11 @@
 
 .cfa-title {
   font-size: clamp(28px, 3.5vw, 44px);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.08;
-  letter-spacing: -.02em;
+  letter-spacing: -0.01em;
   color: var(--azul);
-  margin: 0 0 14px;
-}
+  margin: 0 0 14px; font-family: var(--f-titulos); }
 
 .cfa-title em { font-style: normal; color: var(--oro); }
 
@@ -75,7 +74,7 @@
 /* ── Card base ── */
 .cfa-card {
   background: var(--calido);
-  border-radius: 20px;
+  border-radius: var(--radio-lg);
   border: 1.5px solid rgba(0,50,90,.07);
   padding: 36px 32px;
   position: relative;
@@ -121,7 +120,7 @@
   color: var(--azul);
   background: #fff;
   border: 1.5px solid rgba(0,0,0,.08);
-  border-radius: 12px;
+  border-radius: var(--radio-md);
   padding: 12px 14px;
   outline: none;
   transition: border-color .2s, box-shadow .2s;
@@ -148,7 +147,7 @@
   border: none !important;
   border-radius: 3px !important;
   background: transparent !important;
-  box-shadow: none !important;
+  box-shadow: var(--sombra-sm);
   accent-color: var(--oro);
   cursor: pointer;
   flex-shrink: 0;
@@ -166,7 +165,7 @@
   align-items: center;
   gap: 10px;
   padding: 11px 14px;
-  border-radius: 12px;
+  border-radius: var(--radio-md);
   border: 1.5px solid rgba(0,0,0,.07);
   background: #fff;
   cursor: pointer;
@@ -225,7 +224,7 @@
   font-family: inherit;
   background: var(--azul);
   color: #fff;
-  box-shadow: 0 8px 20px rgba(0,50,90,.20);
+  box-shadow: var(--sombra-md);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -240,14 +239,14 @@
   transition: transform .18s ease;
 }
 
-.cfa-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(0,50,90,.25); }
+.cfa-btn:hover { transform: translateY(-2px); box-shadow: var(--sombra-md); }
 .cfa-btn:hover svg { transform: translateX(3px); }
 
 /* Mensajes */
 .cfa-msg {
   display: none;
   grid-column: 1 / -1;
-  border-radius: 10px;
+  border-radius: var(--radio-md);
   padding: 11px 14px;
   font-size: 14px;
   line-height: 1.5;
@@ -318,14 +317,14 @@
 /* ── Animaciones ── */
 .cfa-anim {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity .6s ease, transform .6s ease;
+  transform: translateY(12px);
+  transition: opacity .35s ease, transform .35s ease;
 }
 
 .cfa-anim.visible { opacity: 1; transform: none; }
-.cfa-d1 { transition-delay: .05s; }
-.cfa-d2 { transition-delay: .15s; }
-.cfa-d3 { transition-delay: .25s; }
+.cfa-d1 { transition-delay: 0.03s; }
+.cfa-d2 { transition-delay: 0.07s; }
+.cfa-d3 { transition-delay: 0.12s; }
 
 /* ── Responsive ── */
 @media (max-width: 900px) {

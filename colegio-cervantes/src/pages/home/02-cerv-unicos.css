@@ -4,7 +4,7 @@
   width:100%;
   background: linear-gradient(180deg, #F4F8FD 0%, #ffffff 100%);
   padding: clamp(28px,6vw,80px) 16px;
-  font-family: "Lama Sans","LamaSans","Lama Sans Black",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: #273248;
 }
 
@@ -13,14 +13,13 @@
 .cerv-eyebrow{
   font-size:16px; font-weight:600;
   letter-spacing:.12em; text-transform:uppercase; line-height:1.2;
-  color: color-mix(in oklab, #00325A 70%, #6b7a90 30%);
+  color: color-mix(in oklab, var(--azul) 70%, #6b7a90 30%);
   margin:0 0 8px; text-align:center;
 }
 
 .cerv-h1{
-  font-size:48px; font-weight:800; line-height:1.1;
-  color:#00325A; margin:0 0 32px; text-align:center;
-}
+  font-size:48px; font-weight: 600; line-height:1.1;
+  color:var(--azul); margin:0 0 32px; text-align:center; font-family: var(--f-titulos); }
 
 .cerv-grid{
   display:grid;
@@ -31,8 +30,8 @@
 .cerv-card{
   grid-column:1/-1;
   background:#fff;
-  border-radius:22px;
-  box-shadow:0 18px 40px rgba(0,50,90,.08);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-lg);
   padding:28px;
   text-align:center;
   position:relative;
@@ -43,12 +42,12 @@
 
 .cerv-card::before{
   content:""; position:absolute; inset:-14px;
-  border-radius:36px;
+  border-radius: var(--radio-xl);
   background:radial-gradient(120% 120% at 50% 0%, rgba(0,50,90,.06) 0%, rgba(0,50,90,0) 60%);
   z-index:-1; filter:blur(6px);
 }
 
-.cerv-card h3{ color:#00325A; margin:0 0 8px; font-size:28px; font-weight:600; line-height:1.15; }
-.cerv-card p { color:#5b667a; margin:0; font-size:16px; font-weight:400; line-height:1.55; }
+.cerv-card h3{ color:var(--azul); margin:0 0 8px; font-size:28px; font-weight:600; line-height:1.15; }
+.cerv-card p { color:var(--gris); margin:0; font-size:16px; font-weight:400; line-height:1.55; }
 
-.cerv-card[data-accent="oro"]{ outline:2px solid color-mix(in oklab,#D39A47 30%,transparent 70%); }
+.cerv-card[data-accent="oro"]{ outline:2px solid color-mix(in oklab,var(--oro) 30%,transparent 70%); }

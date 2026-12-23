@@ -1,16 +1,16 @@
 #novedades-hero {
-  --azul: #00325A;
-  --oro:  #D39A47;
-  --gris: #5B667A;
+  
+  
+  
 
   width: 100vw;
   margin-left: calc(50% - 50vw);
   min-height: 100vh;
   position: relative;
-  font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: #fff;
   overflow: hidden;
-  background: #071520;
+  background: var(--azul-profundo);
   display: flex;
   align-items: center;
 }
@@ -29,7 +29,7 @@
   background-position: center top;
   opacity: 0;
   transform: scale(1.04);
-  transition: opacity .85s ease, transform 4s ease;
+  transition: opacity .35s ease, transform 4s ease;
 }
 
 .nh-slide.is-active {
@@ -50,7 +50,7 @@
   );
   z-index: 1;
   opacity: 0;
-  transition: opacity .6s ease .3s;
+  transition: opacity .35s ease .3s;
 }
 
 #novedades-hero.hero-revealed::before { opacity: 1; }
@@ -90,7 +90,7 @@
 
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity .5s ease .5s, transform .5s ease .5s;
+  transition: opacity .35s ease .35s, transform .35s ease .35s;
 }
 
 .nh-tag-dot {
@@ -113,7 +113,7 @@
   opacity: 0;
   transform: scaleX(0);
   transform-origin: left;
-  transition: opacity .45s ease .65s, transform .45s ease .65s;
+  transition: opacity .35s ease .35s, transform .35s ease .35s;
 }
 
 .hero-revealed .nh-acento { opacity: 1; transform: scaleX(1); }
@@ -121,15 +121,14 @@
 /* Título */
 .nh-title {
   font-size: clamp(28px,4.6vw,52px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.06;
-  letter-spacing: -.03em;
+  letter-spacing: -0.01em;
   margin: 0 0 12px;
 
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity .55s ease .75s, transform .55s ease .75s;
-}
+  transform: translateY(12px);
+  transition: opacity .35s ease .35s, transform .35s ease .35s; font-family: var(--f-titulos); }
 
 .hero-revealed .nh-title { opacity: 1; transform: none; }
 
@@ -141,8 +140,8 @@
   margin: 0 0 10px;
 
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity .5s ease .88s, transform .5s ease .88s;
+  transform: translateY(12px);
+  transition: opacity .35s ease .35s, transform .35s ease .35s;
 }
 
 .hero-revealed .nh-subtitle { opacity: 1; transform: none; }
@@ -157,7 +156,7 @@
 
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity .5s ease .98s, transform .5s ease .98s;
+  transition: opacity .35s ease .35s, transform .35s ease .35s;
 }
 
 .hero-revealed .nh-text { opacity: 1; transform: none; }
@@ -170,7 +169,7 @@
 
   opacity: 0;
   transform: translateY(10px);
-  transition: opacity .5s ease 1.1s, transform .5s ease 1.1s;
+  transition: opacity .35s ease .35s, transform .35s ease .35s;
 }
 
 .hero-revealed .nh-buttons { opacity: 1; transform: none; }
@@ -194,10 +193,10 @@
 .nh-btn--primary {
   background: var(--oro);
   color: var(--azul);
-  box-shadow: 0 10px 28px rgba(211,154,71,.35);
+  box-shadow: var(--sombra-md);
 }
 
-.nh-btn--primary:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(211,154,71,.45); }
+.nh-btn--primary:hover { transform: translateY(-2px); box-shadow: var(--sombra-lg); }
 
 .nh-btn--ghost {
   background: rgba(255,255,255,.10);
@@ -218,7 +217,7 @@
   align-items: center;
 
   opacity: 0;
-  transition: opacity .4s ease 1.2s;
+  transition: opacity .35s ease .35s;
 }
 
 .hero-revealed .nh-dots { opacity: 1; }

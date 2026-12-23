@@ -39,7 +39,6 @@ add_action(
  * Fuentes e íconos externos.
  */
 function cervantes_estilos_externos() {
-	wp_enqueue_style( 'cervantes-fuentes', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap', array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 	wp_enqueue_style( 'cervantes-iconos', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css', array(), '6.5.0' );
 }
 

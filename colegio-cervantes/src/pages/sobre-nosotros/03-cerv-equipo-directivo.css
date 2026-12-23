@@ -1,13 +1,13 @@
 #cerv-equipo-directivo {
-  --azul: #00325A;
-  --oro:  #D39A47;
-  --gris: #5B667A;
-  --calido: #faf7f2;
+  
+  
+  
+  
 
   width: 100vw;
   margin-left: calc(50% - 50vw);
   background: #fff;
-  font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: var(--azul);
   overflow: hidden;
 }
@@ -48,12 +48,11 @@
 
 .eq-title {
   font-size: clamp(28px,3.6vw,46px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.06;
-  letter-spacing: -.03em;
+  letter-spacing: -0.01em;
   color: var(--azul);
-  margin: 0 0 14px;
-}
+  margin: 0 0 14px; font-family: var(--f-titulos); }
 
 .eq-title em { font-style: normal; color: var(--oro); }
 
@@ -74,23 +73,23 @@
 /* ── Card ── */
 .eq-card {
   background: var(--calido);
-  border-radius: 20px;
+  border-radius: var(--radio-lg);
   border: 1.5px solid rgba(0,50,90,.07);
   overflow: hidden;
   position: relative;
 
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity .55s ease, transform .55s ease;
+  transform: translateY(12px);
+  transition: opacity .35s ease, transform .35s ease;
 }
 
 .eq-card.visible { opacity: 1; transform: none; }
-.eq-card:nth-child(1) { transition-delay: .05s; }
-.eq-card:nth-child(2) { transition-delay: .13s; }
-.eq-card:nth-child(3) { transition-delay: .21s; }
-.eq-card:nth-child(4) { transition-delay: .29s; }
-.eq-card:nth-child(5) { transition-delay: .37s; }
-.eq-card:nth-child(6) { transition-delay: .45s; }
+.eq-card:nth-child(1) { transition-delay: 0.03s; }
+.eq-card:nth-child(2) { transition-delay: 0.07s; }
+.eq-card:nth-child(3) { transition-delay: 0.10s; }
+.eq-card:nth-child(4) { transition-delay: 0.14s; }
+.eq-card:nth-child(5) { transition-delay: 0.15s; }
+.eq-card:nth-child(6) { transition-delay: 0.15s; }
 
 .eq-card::before {
   content: "";
@@ -117,7 +116,7 @@
   object-fit: cover;
   object-position: center top;
   display: block;
-  transition: transform .55s cubic-bezier(.25,.46,.45,.94);
+  transition: transform .35s cubic-bezier(.25,.46,.45,.94);
 }
 
 .eq-card:hover .eq-photo img { transform: scale(1.04); }

@@ -1,8 +1,8 @@
 #cerv-bach-noticias {
-  --azul: #00325A; --oro: #D39A47; --gris: #5B667A; --calido: #faf7f2;
+     
   width: 100vw; margin-left: calc(50% - 50vw);
   background: var(--calido);
-  font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: var(--azul); overflow: hidden;
 }
 
@@ -11,7 +11,7 @@
 .nc-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 48px; flex-wrap: wrap; }
 .nc-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--oro); margin-bottom: 12px; }
 .nc-eyebrow::before { content: ""; display: block; width: 28px; height: 2px; background: var(--oro); border-radius: 2px; }
-.nc-title { font-size: clamp(28px,3.2vw,42px); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; margin: 0; color: var(--azul); }
+.nc-title { font-size: clamp(28px,3.2vw,42px); font-weight: 600; line-height: 1.08; letter-spacing: -0.01em; margin: 0; color: var(--azul); font-family: var(--f-titulos); }
 .nc-title em { font-style: normal; color: var(--oro); }
 .nc-sub { font-size: 15px; line-height: 1.65; color: var(--gris); margin: 10px 0 0; max-width: 480px; }
 
@@ -22,11 +22,11 @@
 
 .nc-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; align-items: start; }
 
-.nc-card { background: #fff; border-radius: 20px; border: 1.5px solid rgba(0,50,90,.06); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .25s ease, transform .25s ease; }
-.nc-card:hover { box-shadow: 0 20px 48px rgba(0,50,90,.10); transform: translateY(-4px); }
+.nc-card { background: #fff; border-radius: var(--radio-lg); border: 1.5px solid rgba(0,50,90,.06); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .25s ease, transform .25s ease; }
+.nc-card:hover { box-shadow: var(--sombra-lg); transform: translateY(-4px); }
 
 .nc-thumb { aspect-ratio: 3/4; overflow: hidden; position: relative; background: #e5e9ef; }
-.nc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .55s ease; }
+.nc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
 .nc-card:hover .nc-thumb img { transform: scale(1.05); }
 .nc-badge { position: absolute; top: 14px; left: 14px; background: var(--azul); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .10em; text-transform: uppercase; padding: 5px 13px; border-radius: 999px; }
 
@@ -40,9 +40,9 @@
 .nc-link:hover { gap: 10px; }
 .nc-link:hover svg { transform: translateX(3px); }
 
-.nc-anim { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.nc-anim { opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .35s ease; }
 .nc-anim.visible { opacity: 1; transform: none; }
-.nc-d1 { transition-delay: .05s; } .nc-d2 { transition-delay: .15s; } .nc-d3 { transition-delay: .25s; } .nc-d4 { transition-delay: .35s; }
+.nc-d1 { transition-delay: 0.03s; } .nc-d2 { transition-delay: 0.07s; } .nc-d3 { transition-delay: 0.12s; } .nc-d4 { transition-delay: 0.15s; }
 
 @media (max-width: 860px) { .nc-grid { grid-template-columns: 1fr 1fr; } .nc-header { flex-direction: column; align-items: flex-start; } }
 @media (max-width: 520px) { .nc-grid { grid-template-columns: 1fr; } }

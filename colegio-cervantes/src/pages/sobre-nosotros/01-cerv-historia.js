@@ -3,7 +3,7 @@
   if(!items.length) return;
   const obs = new IntersectionObserver((entries) => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
-  }, { threshold: 0.12 });
+  }, { threshold: 0, rootMargin: "0px 0px 15% 0px" });
   items.forEach(el => obs.observe(el));
 
   // Línea de tiempo: se completa al hacer scroll y va marcando cada puntito.

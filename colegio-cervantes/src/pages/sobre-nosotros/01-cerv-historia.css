@@ -1,13 +1,13 @@
 #cerv-historia {
-  --azul: #00325A;
-  --oro:  #D39A47;
-  --gris: #5B667A;
-  --calido: #faf7f2;
+  
+  
+  
+  
 
   width: 100vw;
   margin-left: calc(50% - 50vw);
   background: var(--calido);
-  font-family: "Lama Sans","LamaSans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family: var(--f-texto);
   color: var(--azul);
   overflow: hidden;
 }
@@ -48,12 +48,11 @@
 
 .his-title {
   font-size: clamp(28px,3.6vw,46px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.06;
-  letter-spacing: -.03em;
+  letter-spacing: -0.01em;
   color: var(--azul);
-  margin: 0 0 14px;
-}
+  margin: 0 0 14px; font-family: var(--f-titulos); }
 
 .his-title em { font-style: normal; color: var(--oro); }
 
@@ -75,7 +74,7 @@
 /* ── Card base ── */
 .his-card {
   background: #fff;
-  border-radius: 20px;
+  border-radius: var(--radio-lg);
   border: 1.5px solid rgba(0,50,90,.07);
   position: relative;
   overflow: hidden;
@@ -124,7 +123,7 @@
 .his-track::after {
   height: var(--his-largo, 0px);
   background: linear-gradient(to bottom, var(--oro), #e7b96f);
-  box-shadow: 0 0 10px rgba(211,154,71,.35);
+  box-shadow: var(--sombra-sm);
   transition: height .12s linear;
 }
 
@@ -135,15 +134,15 @@
   padding-bottom: 32px;
 
   opacity: 0;
-  transform: translateX(-16px);
-  transition: opacity .55s ease, transform .55s ease;
+  transform: translateX(-12px);
+  transition: opacity .35s ease, transform .35s ease;
 }
 
 .his-item.visible { opacity: 1; transform: none; }
-.his-item:nth-child(1) { transition-delay: .05s; }
-.his-item:nth-child(2) { transition-delay: .15s; }
-.his-item:nth-child(3) { transition-delay: .25s; }
-.his-item:nth-child(4) { transition-delay: .35s; }
+.his-item:nth-child(1) { transition-delay: 0.03s; }
+.his-item:nth-child(2) { transition-delay: 0.07s; }
+.his-item:nth-child(3) { transition-delay: 0.12s; }
+.his-item:nth-child(4) { transition-delay: 0.15s; }
 
 .his-item:last-child { padding-bottom: 0; }
 
@@ -175,7 +174,7 @@
   background: var(--oro);
   border-color: var(--oro);
   transform: scale(1.08);
-  box-shadow: 0 6px 16px rgba(211,154,71,.35);
+  box-shadow: var(--sombra-md);
 }
 .his-item.alcanzado .his-dot::after { background: #fff; }
 
@@ -234,20 +233,20 @@
 
 .his-aside-card {
   background: #fff;
-  border-radius: 20px;
+  border-radius: var(--radio-lg);
   border: 1.5px solid rgba(0,50,90,.07);
   padding: 28px 26px;
   position: relative;
   overflow: hidden;
 
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity .55s ease, transform .55s ease;
+  transform: translateY(12px);
+  transition: opacity .35s ease, transform .35s ease;
 }
 
 .his-aside-card.visible { opacity: 1; transform: none; }
-.his-aside-card:nth-child(1) { transition-delay: .10s; }
-.his-aside-card:nth-child(2) { transition-delay: .22s; }
+.his-aside-card:nth-child(1) { transition-delay: 0.05s; }
+.his-aside-card:nth-child(2) { transition-delay: 0.11s; }
 
 .his-aside-card::before {
   content: "";
