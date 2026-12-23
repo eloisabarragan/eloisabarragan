@@ -1,7 +1,8 @@
 <?php
 /**
  * Pie del sitio. Los textos del pie se editan en Apariencia > Personalizar >
- * Datos del colegio, y los enlaces en Apariencia > Menús.
+ * Datos del colegio, los enlaces en Apariencia > Menús y los logos de la
+ * cinta en el menú Alianzas.
  *
  * @package Cervantes
  */
@@ -17,6 +18,11 @@ foreach ( array( 'pie_niveles', 'pie_institucional' ) as $cervantes_menu ) {
 	cervantes_menu_pie( $cervantes_menu );
 	$cervantes_pie = str_replace( '{{menu_' . $cervantes_menu . '}}', ob_get_clean(), $cervantes_pie );
 }
+$cervantes_ali = cervantes_alianzas_html();
+if ( '' === $cervantes_ali ) {
+	$cervantes_pie = preg_replace( '#\s*<div class="cf-alianzas"[^>]*>.*?\{\{alianzas\}\}\s*</div>#s', '', $cervantes_pie );
+}
+$cervantes_pie = str_replace( array( '{{alianzas}}', ' data-requiere="alianzas"' ), array( $cervantes_ali, '' ), $cervantes_pie );
 $cervantes_pie = str_replace( '{{pie_texto}}', esc_html( cervantes_dato( 'pie_texto' ) ), $cervantes_pie );
 echo cervantes_reemplazar( $cervantes_pie ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- los datos se escapan en cervantes_marcadores().
 

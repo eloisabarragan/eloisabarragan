@@ -249,6 +249,7 @@ function cervantes_instalar_contenido( $reemplazar ) {
 	}
 
 	cervantes_instalar_noticias();
+	cervantes_instalar_alianzas();
 	kses_init_filters();
 
 	cervantes_instalar_menus( $ids );

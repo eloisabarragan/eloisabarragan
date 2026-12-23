@@ -44,6 +44,12 @@ Los enlaces viejos del tipo `…netlify.app/#inicial` siguen funcionando: llevan
 - **Mover, duplicar o borrar** una sección: con la barra de herramientas del bloque, como cualquier bloque de WordPress.
 - **Agregar una sección:** botón **+ → Patrones → Colegio Cervantes**. Ahí están las 61 secciones originales, para usarlas en cualquier página.
 - **Noticias:** **Entradas → Añadir nueva**. Poné título, texto, categoría e **imagen destacada**, y aparece sola en **Novedades**.
+- **Alianzas (cinta de logos del pie):** menú **Alianzas** del escritorio.
+  - **Agregar:** **Agregar alianza** → nombre → cargá el logo en el cuadro **Logo** (columna derecha; mejor PNG con fondo transparente) → **Publicar**.
+  - **Quitar:** mandala a la papelera, o pasala a **Borrador** para sacarla un tiempo sin perderla.
+  - **Cambiar el orden:** **Atributos → Orden** (los números más bajos van primero).
+  - Si una alianza no tiene logo, se muestra su nombre con el **Área**. El campo **Enlace** es opcional.
+  - La cinta se mueve sola, se frena al pasar el mouse y se ajusta sola a la cantidad de alianzas.
 - **Menú:** **Apariencia → Menús**. Para el ícono de un submenú, escribí la clase de Font Awesome (por ejemplo `fas fa-child`) en **Clases CSS** del ítem.
 - **Textos con fondo celeste en el editor** (email, teléfono, dirección, "Inscripciones 2027"): son datos del colegio y se cambian una sola vez en **Personalizar → Datos del colegio**.
 - **Google:** en cada página, el cuadro **Google y redes sociales** define el título y la descripción que muestra Google.

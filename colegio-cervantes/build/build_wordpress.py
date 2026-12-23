@@ -184,6 +184,7 @@ def main():
     c['pie_texto'] = pie['pie_texto']
     c['email_formularios'] = ''
     escribir('data/config.json', json.dumps(c, ensure_ascii=False, indent=1))
+    escribir('data/alianzas.json', json.dumps(json_src('alianzas.json'), ensure_ascii=False, indent=1))
     escribir('data/menu.json', json.dumps(json_src('menu.json'), ensure_ascii=False, indent=1))
     escribir('data/menu-pie.json', json.dumps(pie, ensure_ascii=False, indent=1))
 

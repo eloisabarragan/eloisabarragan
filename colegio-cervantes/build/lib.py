@@ -168,7 +168,7 @@ def quitar_elemento(html, inicio):
 
 def aplicar_requisitos(html, v):
     """Elementos con data-requiere="campo" se quitan si ese dato está vacío."""
-    vacio = {k for k in ('email', 'telefono', 'direccion', 'horario', 'whatsapp', 'instagram', 'facebook') if not v.get(k)}
+    vacio = {k for k in ('email', 'telefono', 'direccion', 'horario', 'whatsapp', 'instagram', 'facebook', 'alianzas') if not v.get(k)}
     if {'whatsapp', 'instagram', 'facebook'} <= vacio:
         vacio.add('redes')
     while True:

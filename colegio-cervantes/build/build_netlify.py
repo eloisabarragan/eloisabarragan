@@ -72,14 +72,38 @@ def menu_pie(lista):
     return '<ul class="cf-nav">' + ''.join('<li><a href="%s"%s>%s</a></li>' % (i['url'], EXTERNO if i.get('externo') else '', html_mod.escape(i['texto'])) for i in lista) + '</ul>'
 
 
+def alianzas_html(lista, img='/img'):
+    """Cinta infinita de alianzas: la lista se repite para que no queden huecos
+    y se duplica para que el desplazamiento empalme sin saltos.
+    (La misma estructura la arma el tema de WordPress en inc/alianzas.php.)"""
+    if not lista:
+        return ''
+    def item(a):
+        nombre = html_mod.escape(a['nombre'])
+        if a.get('logo'):
+            dentro = '<img src="%s/%s" alt="%s" loading="lazy">' % (img, a['logo'], nombre)
+        else:
+            dentro = '<span class="cf-ali-txt"><strong>%s</strong><small>%s</small></span>' % (nombre, html_mod.escape(a.get('area', '')))
+        if a.get('url'):
+            return '<li class="cf-ali"><a href="%s" title="%s"%s>%s</a></li>' % (html_mod.escape(a['url']), nombre, EXTERNO, dentro)
+        return '<li class="cf-ali"><span title="%s">%s</span></li>' % (nombre, dentro)
+    veces = max(1, -(-8 // len(lista)))
+    items = ''.join(item(a) for a in lista) * veces
+    dur = len(lista) * veces * 5
+    return ('<div class="cf-marquee" style="--ali-dur:%ds"><div class="cf-marquee-pista">'
+            '<ul class="cf-ali-lista">%s</ul><ul class="cf-ali-lista" aria-hidden="true">%s</ul>'
+            '</div></div>') % (dur, items, items.replace('<a ', '<a tabindex="-1" '))
+
+
 def pagina_html(p, v, c, cuerpo):
     pie = json_src('menu-pie.json')
     actual = url_pagina(p['slug'])
     logo = ('<a href="/" class="logotipo-link"><img src="/img/%s" alt="Colegio Español Cervantes"></a>' % c['logo']) if c.get('logo') else LOGO_TEXTO.format(inicio='/')
     extra = dict(v, logo=logo, menu=menu_html(actual), menu_pie_niveles=menu_pie(pie['niveles']),
-                 menu_pie_institucional=menu_pie(pie['institucional']), pie_texto=pie['pie_texto'], img='/img')
+                 menu_pie_institucional=menu_pie(pie['institucional']), pie_texto=pie['pie_texto'], img='/img',
+                 alianzas=alianzas_html(json_src('alianzas.json')))
     header = reemplazar(leer(os.path.join(SRC, 'layout', 'header.html')), extra)
-    footer = reemplazar(aplicar_requisitos(leer(os.path.join(SRC, 'layout', 'footer.html')), v), extra)
+    footer = reemplazar(aplicar_requisitos(leer(os.path.join(SRC, 'layout', 'footer.html')), dict(v, alianzas='1' if json_src('alianzas.json') else '')), extra)
     cuerpo = reemplazar(aplicar_requisitos(cuerpo, v), extra)
     wa = ('<a class="cerv-whatsapp" href="%s" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">%s</a>' % (v['whatsapp_link'], WHATSAPP_SVG)) if v['whatsapp'] else ''
     base = c.get('url_sitio', '').rstrip('/')
